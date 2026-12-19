@@ -32,7 +32,8 @@ before="$(state)"
 
 failed=0
 passed=0
-for script in "$ROOT"/scripts/*.sh; do
+for script in "$ROOT"/scripts/*.sh "$ROOT"/scripts/host/*/*.sh; do
+  [[ -f "$script" ]] || continue
   grep -qE '\bgit (-C|.*\bclone\b)' "$script" || continue
   # shellcheck disable=SC2016 # the line itself, not its expansion
   # The line itself, or the bash floor or the library of the self-tests, which run it on being
@@ -45,7 +46,8 @@ for script in "$ROOT"/scripts/*.sh; do
     echo "FAIL: $(basename "$script") points git at a directory and keeps git's repository variables" >&2
   fi
 done
-for test in "$ROOT"/scripts/test-*.sh; do
+for test in "$ROOT"/scripts/test-*.sh "$ROOT"/scripts/host/*/test-*.sh; do
+  [[ -f "$test" ]] || continue
   name="$(basename "$test")"
   # Itself, and the normalize self-test, which runs every self-test in a copy of the tree.
   [[ "$name" == "$SELF" || "$name" == test-normalize-remap.sh ]] && continue

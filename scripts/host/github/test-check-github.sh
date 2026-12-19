@@ -11,6 +11,7 @@
 # with the rules this check took over from it.
 #
 # Verifies: NUC-host-is-an-adapter NUC-template-learns-from-projects NUC-checks-are-bash
+# Verifies: OPS-measurements-are-no-gate
 # Inputs: scripts/host/github/ scripts/lib/
 #
 # Usage:

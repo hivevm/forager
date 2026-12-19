@@ -154,6 +154,9 @@ dir="$(repo workflow "jobs:
 $(line '      # ' 101)" .github/workflows/checks.yml)"
 expect_check "a workflow is read" "$dir" 1 ".github/workflows/checks.yml:2: 101 characters"
 
+dir="$(repo yml "$(line '# ' 101)" config.yml)"
+expect_check "a .yml file outside the workflows is read" "$dir" 1 "config.yml:1: 101 characters"
+
 dir="$(repo skill-doc "$(line '# ' 101)" .agents/skills/x/SKILL.md)"
 expect_check "a file that is no script or workflow is not read" \
   "$dir" 0 "Comment width check passed (0 files)."

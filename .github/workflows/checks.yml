@@ -72,7 +72,9 @@ concurrency:
 jobs:
   checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # On a cold cache the cargo tools compile first, and the runner then builds the workspace, the
+    # bundle, and the browser test beside every self-test.
+    timeout-minutes: 90
     steps:
       # Submodules are checked out because the link check resolves relative targets against the
       # working tree: a documentation link into a submodule would otherwise break in CI while

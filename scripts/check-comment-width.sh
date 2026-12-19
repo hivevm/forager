@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Check: a comment line of a Rust file, a shell script, or a YAML file is at most 100 characters
+# Check: a comment line of a Rust file, a shell script, or a .yml file is at most 100 characters
 # wide.
 #
 # rustfmt wraps code at 100 columns but not comments: its wrap_comments and comment_width are
@@ -10,7 +10,7 @@
 #
 #   - the line is a comment: its first characters after the indentation are '//' in a .rs file
 #     under crates/ or fuzz/, which takes in '///' and '//!', and '#' in a script
-#     scripts/**/*.sh, .agents/skills/*/*.sh, or .githooks/*, or a YAML file
+#     scripts/**/*.sh, .agents/skills/*/*.sh, or .githooks/*, or a file
 #     *.yml, the workflows of CI among them;
 #   - the line, its indentation included, is longer than 100 characters.
 #

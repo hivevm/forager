@@ -75,16 +75,15 @@ scripts/sensor-*.sh   # sensors: report for the reviewer; sensor-red-commits.sh
 scripts/test-*.sh     # self-tests of the checks, the sensors, the hooks, and the scripts run by hand
 scripts/fixtures/     # the cases of a check as a table, which its self-test reads
 scripts/lib/          # what the scripts share: bash.sh the bash floor, adr.sh the ADR header,
-                      # check.sh the findings, expect.sh the project's self-tests' expect,
-                      # verdict, and the fixtures' commit, git.sh git, host.sh the scripts of a
-                      # host's adapter, install.sh the install of a
-                      # pinned release binary, notice.sh the notices, package.sh the artefacts,
-                      # issue.sh the forms that open an issue, pin.sh the pinned hooks,
-                      # root.sh the root a script reads, which every scripts/*.sh and
-                      # scripts/host/<host>/*.sh but the
-                      # self-tests and check-all.sh takes, as check-shell.sh checks, rows.sh the
-                      # strict reader of a table, rules.sh the rules, selftest.sh the self-tests,
-                      # ticket.sh the ticket path
+                      # check.sh the findings, expect.sh the project's self-tests' expect, verdict,
+                      # and the fixtures' commit, git.sh git, host.sh the scripts of a host's
+                      # adapter, install.sh the install of a pinned release binary, notice.sh the
+                      # notices, package.sh the artefacts, issue.sh the forms that open an issue,
+                      # pin.sh the pinned hooks, root.sh the root a script reads, which every
+                      # scripts/*.sh and scripts/host/<host>/*.sh but the self-tests and
+                      # check-all.sh takes, as check-shell.sh checks, rows.sh the strict reader of a
+                      # table, rules.sh the rules, selftest.sh the self-tests, ticket.sh the ticket
+                      # path
 scripts/host/github/  # the GitHub adapter's scripts: check-all.sh runs each self-test, check, and
                       # sensor it finds there, but sensor-repo-settings.sh and
                       # sensor-scheduled-runs.sh, which run by hand;
@@ -95,7 +94,7 @@ scripts/*.sh          # run by hand, steps 7 and 8 of the integration branches:
 .githooks/            # git hooks, the pinned shims of nuc: nothing lands on main locally; checks
                       # before a commit, a merge, and a push; their blob list nuc.blobs
 nuc.toml              # the minimum nuc the hooks need and the hook/ rules they run
-.github/workflows/    # checks.yml: one job that calls scripts/check-all.sh with the PR's range
+.github/workflows/    # checks.yml: one job that calls scripts/check-all.sh with the PR's range;
                       # fuzz.yml, mutants.yml, and noise.yml run weekly
 .github/              # Dependabot, issue & pull request templates, code owners
 .devcontainer/        # Dev Container definition (base image + Features)
