@@ -18,10 +18,6 @@
 # Exit code 0, except 2 on a root that is no git repository.
 
 set -uo pipefail
-# A caller's GIT_DIR, such as a hook's in a linked worktree, would turn this script's git on its
-# repository instead of the one it names (docs/CONVENTIONS.md).
-# shellcheck disable=SC2046
-unset $(git rev-parse --local-env-vars)
 
 # shellcheck source-path=SCRIPTDIR source=lib/bash.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/bash.sh"

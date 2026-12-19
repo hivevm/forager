@@ -1,6 +1,6 @@
 # OPS-actions-by-major-tag: Workflows reference actions by major version tag, as the template ships them
 
-- **Status:** 🟢 accepted
+- **Status:** ⚪ superseded by OPS-actions-tagged-in-adapter
 - **Date:** 2026-10-24
 - **Deciders:** Markus Brigl
 - **Applies to:** every `uses:` line under `.github/workflows/`, `.github/dependabot.yml`, the `sensors` job of `.github/workflows/checks.yml`, and the sensor of the action references `scripts/sensor-action-refs.sh` with its self-test `scripts/test-sensor-action-refs.sh`

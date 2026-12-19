@@ -8,7 +8,7 @@
 # and config must be unchanged afterwards, and the self-test must pass as it does without one.
 # Every other script under scripts/ that points git at a directory with -C or clone, such as the
 # corpus fetch, which needs the network to run, must clear the variables itself, or source
-# scripts/lib/selftest.sh, which does: a script with neither fails by name.
+# scripts/lib/bash.sh or scripts/lib/selftest.sh, which do: a script with none fails by name.
 #
 # Usage:
 #     scripts/test-fixture-git-env.sh
@@ -32,19 +32,22 @@ before="$(state)"
 
 failed=0
 passed=0
-for script in "$ROOT"/scripts/*.sh; do
+for script in "$ROOT"/scripts/*.sh "$ROOT"/scripts/host/*/*.sh; do
+  [[ -f "$script" ]] || continue
   grep -qE '\bgit (-C|.*\bclone\b)' "$script" || continue
   # shellcheck disable=SC2016 # the line itself, not its expansion
-  # The line itself, or the shared library of the self-tests, which runs it on being sourced.
+  # The line itself, or the bash floor or the library of the self-tests, which run it on being
+  # sourced.
   if grep -qF 'unset $(git rev-parse --local-env-vars)' "$script" \
-    || grep -qE '^source .*/lib/selftest\.sh"$' "$script"; then
+    || grep -qE '^source .*/lib/(bash|selftest)\.sh"$' "$script"; then
     passed=$((passed + 1))
   else
     failed=$((failed + 1))
     echo "FAIL: $(basename "$script") points git at a directory and keeps git's repository variables" >&2
   fi
 done
-for test in "$ROOT"/scripts/test-*.sh; do
+for test in "$ROOT"/scripts/test-*.sh "$ROOT"/scripts/host/*/test-*.sh; do
+  [[ -f "$test" ]] || continue
   name="$(basename "$test")"
   # Itself, and the normalize self-test, which runs every self-test in a copy of the tree.
   [[ "$name" == "$SELF" || "$name" == test-normalize-remap.sh ]] && continue

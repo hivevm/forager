@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Installs what scripts/check-rust.sh needs beyond rustup (OPS-pinned-stable-rust-toolchain): the
+# Installs what scripts/check-rust.sh needs beyond rustup (OPS-toolchain-in-one-ci-job): the
 # toolchain pinned in rust-toolchain.toml, cargo-deny at the version named below, and the
 # wasm-bindgen CLI at exactly the version of the wasm-bindgen crate in Cargo.lock, which the
 # generated glue must match; and ShellCheck at the version scripts/install-shellcheck.sh pins, for
-# the shell lint (OPS-pinned-stable-rust-toolchain); and jscpd at the version
-# scripts/install-jscpd.sh pins, for the duplication sensor (OPS-pinned-stable-rust-toolchain). A
+# the shell lint (OPS-toolchain-in-one-ci-job); and jscpd at the version
+# scripts/install-jscpd.sh pins, for the duplication sensor (OPS-toolchain-in-one-ci-job). A
 # tool already at its version is skipped. The Dev Container runs this after creation
 # (OPS-dev-container-adds-rust) and CI before the build, with ~/.cargo/bin cached.
 #

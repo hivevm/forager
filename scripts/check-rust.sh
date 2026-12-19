@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds, tests, and lints the Rust workspace (OPS-pinned-stable-rust-toolchain): formatting, clippy
+# Builds, tests, and lints the Rust workspace (OPS-toolchain-in-one-ci-job): formatting, clippy
 # with warnings as errors, the tests, the style document's JSON Schema against its checked-in file
 # (IR-schema-per-format-version), the load of the msautotest suite at the pinned MapServer release
 # (G-1, fetched once into target/ by scripts/fetch-msautotest.sh) and the conformance harness over
@@ -7,9 +7,9 @@
 # (Q-4), and which render alike natively and in the bindings' wasm32 module run in wasmi (G-9,
 # TST-wasm-renders-in-wasmi), the build of every crate that must run in the browser for
 # wasm32-unknown-unknown (Q-1), the WebAssembly bindings and their size (Q-5) once they exist, and
-# cargo deny (SEC-crates-locked-and-denied). scripts/check-all.sh and the `rust` job of checks.yml
-# run it; the tools come from scripts/install-tools.sh. Two fixture workspaces show that cargo deny
-# refuses a non-permissive licence, that clippy bans hash maps, clocks, and randomness on the output
+# cargo deny (SEC-crates-locked-and-denied). scripts/check-all.sh runs it, in CI too;
+# the tools come from scripts/install-tools.sh. Two fixture workspaces show that cargo deny refuses
+# a non-permissive licence, that clippy bans hash maps, clocks, and randomness on the output
 # path, hosts and tooling free (Q-2), that it refuses a str sliced at an index it cannot see is a
 # character's boundary, and that it refuses f64::min and f64::max in the crates that port
 # MapServer's drawing.
@@ -42,7 +42,9 @@ step "Clippy"
 cargo clippy --workspace --all-targets --locked -- -D warnings
 
 step "Tests"
-cargo test --workspace --locked
+# Without the variable the browser test returns at once: scripts/check-browser.sh opens the browser,
+# after it has built the bundle.
+env -u FORAGER_BROWSER_TEST cargo test --workspace --locked
 
 step "The style document's JSON Schema is the one the IR derives (IR-schema-per-format-version)"
 cargo clippy -p forager-style-ir --features schema --all-targets --locked -- -D warnings

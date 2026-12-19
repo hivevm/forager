@@ -3,14 +3,16 @@
 # Shell lint for this repository.
 #
 # Runs ShellCheck over every shell script of the repository: every '*.sh' file git does not
-# ignore, and the git hooks under .githooks/, which git requires to be named without an extension.
+# ignore, and the git hooks under .githooks/, which git requires to be named without an extension;
+# the blob list beside them, .githooks/*.blobs, is no script. ShellCheck runs in batches, one per
+# processor, with -x: a sourced file outside this list is followed, not reported as SC1091.
 # The files come from git, as in every other check, so a script under .scratch/ or under a build
 # directory the project ignores is no part of the gate. The scripts under scripts/ and the hooks
 # are the repository's entire enforcement layer, so they are held to a lint gate themselves.
 #
 # ShellCheck is the one check dependency beyond bash + coreutils/git, held to the one version
-# scripts/install-shellcheck.sh pins (OPS-pinned-stable-rust-toolchain), which the Dev Container
-# installs on creation through scripts/install-tools.sh and the shell job of CI before the lint, so
+# scripts/install-shellcheck.sh pins (OPS-toolchain-in-one-ci-job), which the Dev Container
+# installs on creation through scripts/install-tools.sh and the job of CI before the runner, so
 # that a script passes or fails alike in both. Elsewhere, when shellcheck is not on PATH, the check
 # skips itself with a notice instead of failing (CI remains the enforcing gate); in a CI run
 # (CI=true) a missing shellcheck is an error, never a silent skip. A shellcheck of another version
@@ -37,7 +39,8 @@
 # floor does not stop it, and that the root rule does not hold, such as a self-test, runs in full.
 #
 #   shell/mode
-#      A tracked script scripts/*.sh, or a skill's .agents/skills/<name>/*.sh, has the mode 100755
+#      A tracked script scripts/*.sh or scripts/host/<host>/*.sh, or a skill's
+#      .agents/skills/<name>/*.sh, has the mode 100755
 #      in the index (NUC-checks-are-bash §9), '[shell/mode:exec]'. Each is run, and AGENTS.md calls
 #      some directly, which a file without the executable bit refuses. The rule reads the mode with
 #      git ls-files -s, so it holds on a file system that keeps no mode, as on Windows. A file below
@@ -48,13 +51,15 @@
 #      conflict is not held: it has no entry at stage 0, and its mode is open until it is resolved.
 #      A finding names the command that sets the bit, the path quoted for the shell.
 #   shell/bash-floor
-#      A script scripts/*.sh, or a skill's .agents/skills/<name>/*.sh, with a line that sources
-#      lib/bash.sh or lib/selftest.sh stops below bash 4.4 with exit 2, its file name, and both
-#      versions (NUC-checks-are-bash §1), as BASH_GUARD_VERSION=3.2 makes the floor believe.
+#      A script scripts/*.sh or scripts/host/<host>/*.sh, or a skill's .agents/skills/<name>/*.sh,
+#      with a line that sources lib/bash.sh or lib/selftest.sh stops below bash 4.4 with exit 2,
+#      its file name, and both versions (NUC-checks-are-bash §1), as BASH_GUARD_VERSION=3.2 makes
+#      the floor believe.
 #   shell/root
-#      A script scripts/*.sh but the self-tests and check-all.sh calls enter_root of
-#      scripts/lib/root.sh on a line of its own, and exits 2 with its file name on --verbose and
-#      on a --root that is no directory (NUC-checks-are-bash §9). A finding names the call and the
+#      A script scripts/*.sh or scripts/host/<host>/*.sh but the self-tests and check-all.sh calls
+#      enter_root of scripts/lib/root.sh on a line of its own, and exits 2 with its file name on
+#      --verbose and on a --root that is no directory (NUC-checks-are-bash §9). Without --root it
+#      reads the repository two levels above scripts/lib/. A finding names the call and the
 #      Project Layout of CONTRIBUTING.md, where a project reads the rule. A script that declares
 #      a positional argument and changes into it passes: the rule runs the script, and reads no
 #      cd in its text.
@@ -75,16 +80,14 @@
 # 2 on a root that is no directory.
 
 set -uo pipefail
-# A caller's GIT_DIR, such as a hook's in a linked worktree, would turn this script's git on its
-# repository instead of the one it names (docs/CONVENTIONS.md).
-# shellcheck disable=SC2046
-unset $(git rev-parse --local-env-vars)
 
 # shellcheck source-path=SCRIPTDIR source=lib/bash.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/bash.sh"
 
 # shellcheck source-path=SCRIPTDIR source=lib/root.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/root.sh"
+# shellcheck source-path=SCRIPTDIR source=lib/host.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib/host.sh"
 usage="scripts/check-shell.sh [--root <dir>]"
 enter_root "${BASH_SOURCE[0]}" "$usage" "$@"
 rest_args "${BASH_SOURCE[0]}" "$usage" 0 "${ARGS[@]}"
@@ -113,7 +116,7 @@ if ((have_shellcheck)) && [[ -n "$pinned" ]]; then
 fi
 
 # A list git cannot give is an error, not an empty gate.
-if ! listed="$(git -C "$ROOT" ls-files --cached --others --exclude-standard -- '*.sh' '.githooks/*')"; then
+if ! listed="$(git -C "$ROOT" ls-files --cached --others --exclude-standard -- '*.sh' '.githooks/*' ':!.githooks/*.blobs')"; then
   echo "Shell lint: $ROOT is not a git repository — git lists the files the lint reads." >&2
   exit 1
 fi
@@ -134,7 +137,15 @@ QUIET_PIPE='(^|[^|])[|][[:space:]]*grep([[:space:]]+-[a-zA-Z]+)*[[:space:]]+(-[a
 
 failed=0
 if ((have_shellcheck)); then
-  shellcheck "${scripts[@]}" || failed=1
+  # One ShellCheck over every script runs on one processor; the scripts are split into batches of
+  # at least 8, one per processor, and -x follows a sourced library outside the batch. A fixture
+  # of a few scripts stays one batch. xargs exits non-zero when any batch does. With -x, a script
+  # that sources a file outside this list, untracked or not a '*.sh', is followed into that file
+  # instead of failing with SC1091. The batches print in no fixed order.
+  cpus="$(nproc 2>/dev/null || getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)"
+  batch=$(((${#scripts[@]} + cpus - 1) / cpus))
+  ((batch >= 8)) || batch=8
+  printf '%s\0' "${scripts[@]}" | xargs -0 -P "$cpus" -n "$batch" shellcheck -x || failed=1
 else
   echo "shellcheck is not installed — ShellCheck skipped (CI enforces it); the sed and grep rules run."
   echo "Install it to run locally: https://www.shellcheck.net"
@@ -166,7 +177,7 @@ while IFS= read -r -d '' entry; do
   mode="${meta%% *}" stage="${meta##* }"
   [[ "$stage" == 0 ]] || continue
   if [[ "$rel" == scripts/* ]]; then
-    [[ "${rel#scripts/}" != */* ]] || continue
+    held_script "$rel" || continue
   else
     [[ "${rel#.agents/skills/*/}" != */* ]] || continue
   fi
@@ -210,7 +221,7 @@ match($0, /--[a-z][a-z0-9-]*"?[[:space:]]*(\|[^)]*)?\)|== "?--[a-z][a-z0-9-]*"?/
 }'
 for f in "${scripts[@]}"; do
   rel="${f#"$ROOT"/}" name="${f##*/}" own=0
-  [[ "$rel" == scripts/* && "${rel#scripts/}" != */* ]] && own=1
+  held_script "$rel" && own=1
   ((own)) || [[ "$rel" == .agents/skills/*/* && "${rel#.agents/skills/*/}" != */* ]] || continue
   held=""
   [[ "$own" == 1 && "$name" != test-*.sh && "$name" != check-all.sh ]] && held=1

@@ -16,10 +16,6 @@
 # Exit code 0 when every case passes, 1 otherwise.
 
 set -uo pipefail
-# A caller's GIT_DIR, such as a hook's in a linked worktree, would turn the fixtures' git on its
-# repository; they run on their own (docs/CONVENTIONS.md).
-# shellcheck disable=SC2046
-unset $(git rev-parse --local-env-vars)
 
 # shellcheck source-path=SCRIPTDIR source=lib/selftest.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/selftest.sh"

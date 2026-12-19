@@ -18,10 +18,6 @@
 # Exit code 0 when every case passes, 1 otherwise.
 
 set -uo pipefail
-# A caller's GIT_DIR, such as a hook's in a linked worktree, would turn the fixtures' git on its
-# repository; they run on their own (docs/CONVENTIONS.md).
-# shellcheck disable=SC2046
-unset $(git rev-parse --local-env-vars)
 
 # shellcheck source-path=SCRIPTDIR source=lib/selftest.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/selftest.sh"
@@ -206,7 +202,7 @@ checks_adr="$(sed -n 's/^CHECKS_ADR="\(.*\)"$/\1/p' "$CHECK")"
 check "the check names the ADR on the checks by a file of this tree" test -f "$ROOT/docs/adr/$checks_adr.md"
 n=0
 while IFS= read -r line; do
-  [[ "$line" =~ ^(pass|fail) ]] || continue
+  table_row "$line" "^(pass|fail) \\| " || continue
   n=$((n + 1))
   line="$(table_hyphens "${line//NUC:checks-are-bash/$checks_adr}")"
   IFS=$'\x1f' read -r want needle name tree <<< "${line// | /$'\x1f'}"
@@ -223,6 +219,7 @@ while IFS= read -r line; do
           > "$d/docs/adr/$file.md" ;;
       mark) mkdir -p "$(dirname "$d/$id")"; mark "${s#mark "$id" }" > "$d/$id" ;;
       file) mkdir -p "$(dirname "$d/$id")"; echo "text" > "$d/$id" ;;
+      text) mkdir -p "$(dirname "$d/$id")"; arg="${s#text "$id" }"; printf '%s\n' "${arg// ⏎ /$'\n'}" > "$d/$id" ;;
       *) echo "fixture table: unknown step '$op'" >&2; exit 1 ;;
     esac
   done <<< "${tree//; /$'\n'}"

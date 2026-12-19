@@ -28,8 +28,10 @@ statement and goals live in [`docs/SPECIFICATION.md`](docs/SPECIFICATION.md), th
   [Dev Containers](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)
   extension, or any DevContainer-compatible IDE
 - Docker / Podman (rootless) available on the host
-- Outside the Dev Container: bash 4.4 or later for the checks, 3.2 for the git hooks
-  ([NUC-checks-are-bash §1](docs/adr/NUC-checks-are-bash.md)); macOS ships 3.2
+- Outside the Dev Container: bash 4.4 or later for the checks
+  ([NUC-checks-are-bash §1](docs/adr/NUC-checks-are-bash.md)), which macOS does not ship, and
+  [`nuc`](https://github.com/hivevm/nuc-tools/releases) for the git hooks
+  ([NUC-hooks-run-nuc](docs/adr/NUC-hooks-run-nuc.md))
 
 ## Getting Started
 
@@ -45,7 +47,7 @@ statement and goals live in [`docs/SPECIFICATION.md`](docs/SPECIFICATION.md), th
 The toolchain is pinned in [`rust-toolchain.toml`](rust-toolchain.toml); rustup installs it on
 first use. [`scripts/install-tools.sh`](scripts/install-tools.sh) installs it with the cargo
 tools the checks need and the release binaries of ShellCheck and jscpd, and the Dev Container runs
-it after creation (OPS-pinned-stable-rust-toolchain, OPS-dev-container-adds-rust).
+it after creation (OPS-toolchain-in-one-ci-job, OPS-dev-container-adds-rust).
 
 - **Build:** `cargo build --workspace`
 - **Test:** `cargo test --workspace`
@@ -61,7 +63,7 @@ it after creation (OPS-pinned-stable-rust-toolchain, OPS-dev-container-adds-rust
   <http://127.0.0.1:8000/>; in VS Code, the launch configuration *Browser example* does all three
 - **Browser test:** `FORAGER_BROWSER_TEST=required bash scripts/check-browser.sh` — the example
   in headless Chrome, compared with the native render (G-14); it needs Chrome and ChromeDriver,
-  which the Dev Container lacks, so it runs in CI's browser job, and without the variable it
+  which the Dev Container lacks, so it runs in CI's job, and without the variable it
   returns at once
 - **Package:** `bash scripts/package.sh` — the CLI's archive and the browser bindings' package
   under `target/package/`, each carrying `THIRD-PARTY-NOTICES.md`, `LICENSE`, and
@@ -71,7 +73,7 @@ it after creation (OPS-pinned-stable-rust-toolchain, OPS-dev-container-adds-rust
   `bash scripts/fuzz.sh --replay <target> <input>` runs the target once on one input, such as a
   crash's under `fuzz/artifacts/`, on that toolchain, and exits with the target's result
 - **Mutants:** `bash scripts/mutants.sh [shard such as 1/20]` — the weekly mutation testing of
-  OPS-pinned-stable-rust-toolchain, locally; it reports the mutants no test caught
+  OPS-toolchain-in-one-ci-job, locally; it reports the mutants no test caught
 
 ## Usage
 
@@ -133,7 +135,7 @@ is refused in the browser.
 
 ## Template
 
-- **Template release:** v0.11.1 — the release of [NUC](https://github.com/hivevm/nuc) this
+- **Template release:** v0.13.3 — the release of [NUC](https://github.com/hivevm/nuc) this
   repository carries; a project moves the line when it takes up a later one
   ([NUC-releases-are-semver-tags §5](docs/adr/NUC-releases-are-semver-tags.md)).
 

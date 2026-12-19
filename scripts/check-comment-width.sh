@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
 #
-# Check: a comment line of a Rust file, a shell script, or a workflow is at most 100 characters
+# Check: a comment line of a Rust file, a shell script, or a .yml file is at most 100 characters
 # wide.
 #
 # rustfmt wraps code at 100 columns but not comments: its wrap_comments and comment_width are
-# unstable, and the pinned toolchain is stable (OPS-pinned-stable-rust-toolchain). No formatter
+# unstable, and the pinned toolchain is stable (OPS-toolchain-in-one-ci-job). No formatter
 # wraps the comments of the scripts and the workflows either. This check fails on each line that
 # git does not ignore, of a file it reads, where:
 #
 #   - the line is a comment: its first characters after the indentation are '//' in a .rs file
 #     under crates/ or fuzz/, which takes in '///' and '//!', and '#' in a script
-#     scripts/**/*.sh, .agents/skills/*/*.sh, or .githooks/*, or a workflow
-#     .github/workflows/*.yml;
+#     scripts/**/*.sh, .agents/skills/*/*.sh, or .githooks/*, or a file
+#     *.yml, the workflows of CI among them;
 #   - the line, its indentation included, is longer than 100 characters.
 #
 # A line that starts '# Inputs:' passes at any width: scripts/check-all.sh reads only the first
@@ -50,7 +50,7 @@ export LC_ALL=C.UTF-8
 # pathspec's '*' matches across '/', so 'scripts/*.sh' takes in scripts/lib/.
 mapfile -t -d '' files < <(git -C "$ROOT" ls-files -z --cached --others --exclude-standard -- \
   'crates/*.rs' 'fuzz/*.rs' 'scripts/*.sh' '.agents/skills/*/*.sh' '.githooks/*' \
-  '.github/workflows/*.yml' 2>/dev/null)
+  '*.yml' 2>/dev/null)
 if ! wait "$!"; then
   echo "ERROR: cannot list the files under $ROOT with git" >&2
   echo "Comment width check FAILED." >&2

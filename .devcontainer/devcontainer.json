@@ -52,7 +52,7 @@
   // Runs inside the container once it is created.
   "postCreateCommand": {
     // The pinned toolchain, cargo-deny, the wasm-bindgen CLI, and ShellCheck at the version CI runs,
-    // so that the pre-push hook runs the shell lint CI runs (OPS-pinned-stable-rust-toolchain, OPS-dev-container-adds-rust).
+    // so that the pre-push hook runs the shell lint CI runs (OPS-toolchain-in-one-ci-job, OPS-dev-container-adds-rust).
     "tools": "bash scripts/install-tools.sh",
     // git authenticates through gh's stored login, not through VS Code's helper of an earlier
     // container (SEC-gh-login-stays-on-host, restated by SEC-gh-login-outlives-rebuilds); before
@@ -71,7 +71,11 @@
     "ghcr.io/devcontainers/features/github-cli:1": {},
     // rustup, which installs the toolchain rust-toolchain.toml pins (OPS-dev-container-adds-rust).
     // The Feature also installs the latest stable, which the pin overrides.
-    "ghcr.io/devcontainers/features/rust:1": {}
+    "ghcr.io/devcontainers/features/rust:1": {},
+    // nuc — the binary the git hooks under .githooks/ hand their work to; a hook without it
+    // refuses (NUC-hooks-run-nuc §4, §5). The Feature verifies the binary against the checksums
+    // of its release.
+    "ghcr.io/hivevm/features/nuc:0": {}
   },
 
   "customizations": {
