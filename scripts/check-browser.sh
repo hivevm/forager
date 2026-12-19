@@ -6,7 +6,7 @@
 # headless Chrome over ChromeDriver, served by the dev server with the bundle of
 # scripts/build-web.sh, and compares the canvas and the list of diagnostics with the native render.
 #
-# Where FORAGER_BROWSER_TEST=required, as in the browser job of .github/workflows/checks.yml, this
+# Where FORAGER_BROWSER_TEST=required, as in the job of .github/workflows/checks.yml, this
 # script builds the bundle first, and a missing ChromeDriver (CHROMEWEBDRIVER, else PATH), Chrome,
 # or bundle fails the test. Elsewhere, as in the Dev Container, which has no browser
 # (OPS-dev-container-adds-rust), the test's cases return at once with a note on stderr, and the

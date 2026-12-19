@@ -71,7 +71,11 @@
     "ghcr.io/devcontainers/features/github-cli:1": {},
     // rustup, which installs the toolchain rust-toolchain.toml pins (OPS-dev-container-adds-rust).
     // The Feature also installs the latest stable, which the pin overrides.
-    "ghcr.io/devcontainers/features/rust:1": {}
+    "ghcr.io/devcontainers/features/rust:1": {},
+    // nuc — the binary the git hooks under .githooks/ hand their work to; a hook without it
+    // refuses (NUC-hooks-run-nuc §4, §5). The Feature verifies the binary against the checksums
+    // of its release.
+    "ghcr.io/hivevm/features/nuc:0": {}
   },
 
   "customizations": {

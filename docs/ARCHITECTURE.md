@@ -8,7 +8,8 @@
 >
 > **Last design revision:** 2026-11-19, due after 50 changes. The revision that took the count
 > moves the date; the number is this project's to set; a sensor counts the changes outside
-> `docs/` since the commit that set the date and says when the next is due
+> `docs/` since the commit that set the date, leaves out those a closed spec covers, and says when
+> the next is due
 > ([NUC-design-is-revised §4](adr/NUC-design-is-revised.md)).
 
 ## Context
@@ -23,6 +24,12 @@ host binds a feature source to each layer by the layer's name, which a layer tha
 features inline does not need, and hands the engine a renderer;
 the engine returns an RGBA image, diagnostics, and the labels of its label cache, and the host
 encodes the image or hands it to the page.
+
+The repository's own tooling meets another host, the one that holds the repository. That host is
+reached through its adapter alone: what it reads and the scripts that call it, on GitHub `.github/`
+and `scripts/host/github/`. The other scripts and their library, the git hooks, and the scripts of
+the skills need git and bash, the project's own the Rust toolchain besides, and the hooks `nuc`
+([NUC-host-is-an-adapter](adr/NUC-host-is-an-adapter.md)).
 
 ## Building blocks
 
@@ -411,7 +418,7 @@ golden path and the test pattern an agent copies from are named here.
   Its test `tests/browser.rs` opens the page in headless Chrome over ChromeDriver, with a
   WebDriver client of its own on `std` and `serde_json`, and compares the canvas and the list of
   diagnostics with the native render of `bindings-wasm` (G-14); `scripts/check-browser.sh` runs
-  it, and only where `FORAGER_BROWSER_TEST=required`, as in the browser job of CI, does it open a
+  it, and only where `FORAGER_BROWSER_TEST=required`, as in the job of CI, does it open a
   browser ([TST-browser-test-over-webdriver](adr/TST-browser-test-over-webdriver.md)).
 - **`arch-test`** — the dependency test of
   [ARCH-crates-as-ports-and-adapters](adr/ARCH-crates-as-ports-and-adapters.md): the allowed edges

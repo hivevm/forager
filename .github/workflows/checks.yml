@@ -1,38 +1,46 @@
 name: Checks
 
-# Enforces the repository's rules as CI. Pure bash + coreutils — nothing is installed but
-# ShellCheck, which the shell job installs at the version scripts/install-shellcheck.sh pins
-# (OPS-pinned-stable-rust-toolchain), jscpd, which the jobs that run its self-test install at the
-# version scripts/install-jscpd.sh pins for the duplication sensor
-# (OPS-pinned-stable-rust-toolchain), and the toolchain of the rust job. scripts/check-all.sh is the
-# local equivalent; the rule docs/check-lists of scripts/check-docs.sh holds its list, the jobs of
-# this workflow, and the required checks named in CONTRIBUTING.md together. Each job runs a check
-# after its own self-test, and each script's header says what it checks and which ADR it holds.
+# Enforces the repository's rules as CI, in one job that calls scripts/check-all.sh, the same
+# runner the git hooks run locally (NUC-host-is-an-adapter §4). The runner holds the one list of
+# checks, sensors, and self-tests; the rule github/check-lists of
+# scripts/host/github/check-github.sh holds that each job of a workflow calls it and runs no script
+# itself, and that the required checks named in CONTRIBUTING.md name this job. On a pull request
+# that changes a path under scripts/, .agents/skills/, or .githooks/, and on main, the runner
+# runs every self-test; on any other pull request it runs a self-test by its inputs
+# (NUC-checks-are-bash §6). It shows all each check and sensor printed, with --verbose, for the
+# reviewer. Each script's header says what it checks
+# and which ADR it holds.
 #
-# The sensors report for the reviewer and fail on nothing they count, except the plain rules,
-# which this workflow runs with --require, and the action references, which this project runs with
-# --require major-tag as the check of OPS-actions-by-major-tag; their self-tests fail like any
-# check's. The sensors job checks out the full history because five sensors read it. The review
-# binding sensor runs in review-binding.yml, the repository settings sensor on a human's instruction
-# (NUC-checks-are-bash §7); this workflow runs the self-test of each.
+# The job sets the toolchain up before the runner: the pinned Rust toolchain and cargo tools, with
+# ShellCheck and jscpd at the versions scripts/install-shellcheck.sh and scripts/install-jscpd.sh
+# pin, all through scripts/install-tools.sh (OPS-pinned-stable-rust-toolchain), which the runner
+# runs too. ~/.cargo/bin and the registry are cached, keyed on the files that decide their content,
+# and so is the msautotest suite check-rust.sh fetches, keyed on the script that holds its pin.
+# The runner image ships Google Chrome and ChromeDriver, which CHROMEWEBDRIVER names; the job sets
+# FORAGER_BROWSER_TEST=required, so the browser test of G-14 runs here and a missing driver,
+# browser, or bundle fails it (TST-browser-test-over-webdriver).
 #
-# The build, test, and lint job runs scripts/check-rust.sh after scripts/install-tools.sh
-# (OPS-pinned-stable-rust-toolchain), the green commits sensor after its self-test, which runs
-# rustfmt and the pinned ShellCheck on each commit since the base, and the self-test of
-# scripts/fuzz.sh, which reads manifests with the toolchain installed; the one job of this workflow
-# that installs a toolchain; ~/.cargo/bin and the registry are cached, keyed on the files that
-# decide their content, and so is the msautotest suite check-rust.sh fetches, keyed on the script
-# that holds its pin.
+# The git hooks hand their work to nuc, and
+# the runner runs the self-test of the hooks, so the job installs nuc first by the Action of
+# hivevm/nuc-tools, which verifies it against the checksums of its release (NUC-hooks-run-nuc §4).
 #
-# The browser job runs the browser test of G-14 alone, against the Google Chrome and ChromeDriver
-# of the runner image, which CHROMEWEBDRIVER names (TST-browser-test-over-webdriver). It
-# installs the toolchain as the rust job does, from the same cache, and runs
-# scripts/check-browser.sh with FORAGER_BROWSER_TEST=required, which builds the bundle first, so
-# that a missing driver, browser, or bundle fails it; elsewhere, as in the rust job and in
-# scripts/check-all.sh, the test returns at once.
+# On a pull request the runner gets its range with --ci: the branch it goes into, its base, and
+# its head. The tests-kept, binding ADRs, plain rules, and review binding sensors read it, and the
+# fixups check fails a pull request into main that carries a fixup commit. The review binding
+# sensor reads the hand-off commit at the head (AGENTS.md, section 5) and reports for the reviewer.
+# A push to main, the weekly run, and a run started by hand name no pull request, and the runner
+# reads as it does locally. The scripts that run on a human's instruction run here only as their
+# self-tests (NUC-checks-are-bash §7).
 #
-# Every job is bounded by a timeout — a hung step would otherwise occupy a runner until the
-# platform's own six-hour limit — and every checkout runs with 'persist-credentials: false': the
+# A project sets its toolchain up as steps of this job, before the runner, and adds no job of its
+# own; the runner runs its build, test, and lint script with a 'run' line. Where it needs one, the
+# job becomes a matrix, whose entries CONTRIBUTING.md then names as required checks, such as
+# 'checks (ubuntu-latest)'. A matrix runs every check of the template once per entry, so its
+# entries stay on Linux runners, where bash and ShellCheck are at hand, or the project accepts the
+# cost. The catalogue entry Toolchain of the propose-adr skill says how.
+#
+# The job is bounded by a timeout — a hung step would otherwise occupy a runner until the
+# platform's own six-hour limit — and the checkout runs with 'persist-credentials: false': the
 # workflow token is needed to fetch the code, not afterwards, and leaving it in .git/config makes
 # it readable to every later step and to anything they invoke.
 
@@ -62,254 +70,26 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  docs:
+  checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       # Submodules are checked out because the link check resolves relative targets against the
       # working tree: a documentation link into a submodule would otherwise break in CI while
       # working locally. Their *contents* are never read — check-docs.sh enumerates via
       # `git ls-files`, which lists a submodule as one gitlink entry, not as its files. The whole
-      # history is fetched: the rule docs/adr-identifiers reads the identifiers of deleted ADRs
-      # off it, and the rule docs/template-release the release line at the merge base with main.
+      # history is fetched: the sensors and the fixups check read the commits of the range, the
+      # rule docs/adr-identifiers the identifiers of deleted ADRs, and the rule
+      # docs/template-release the release line at the merge base with main.
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
           submodules: recursive
           fetch-depth: 0
-      # The check's own tests run first: a check that is wrong passes nothing worth trusting.
-      - name: Self-test the documentation checks
-        run: bash scripts/test-check-docs.sh
-      - name: Check documentation consistency
-        run: bash scripts/check-docs.sh
-      # Forager's own: the strict reader of its fixture tables, and its rule beside the
-      # template's that no superseded or rejected ADR is cited outside the record.
-      - name: Self-test the strict reader of the fixture tables
-        run: bash scripts/test-rows.sh
-      - name: Self-test the check of inactive ADR references
-        run: bash scripts/test-check-inactive-adr-refs.sh
-      - name: Check that no inactive ADR is cited outside the record
-        run: bash scripts/check-inactive-adr-refs.sh
-      # The self-test below runs every self-test, the duplication sensor's among them, which runs
-      # jscpd at the version scripts/install-jscpd.sh pins (OPS-pinned-stable-rust-toolchain).
-      - name: Install jscpd at its pinned version
-        run: |
-          bash scripts/install-jscpd.sh
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-      - name: Self-test the map script of the normalize skill
-        run: bash scripts/test-normalize-remap.sh
-      - name: Self-test the readiness script of the pull request into main
-        run: bash scripts/test-ready-for-main.sh
-      - name: Self-test the drop script of a merged branch
-        run: bash scripts/test-drop-merged-branch.sh
-
-  traceability:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
+      - name: Install nuc, which the git hooks hand their work to
+        uses: hivevm/nuc-tools@v0
         with:
-          persist-credentials: false
-      # The check's own tests run first: a check that is wrong passes nothing worth trusting.
-      - name: Self-test the traceability check
-        run: bash scripts/test-check-traceability.sh
-      - name: Check that accepted decisions and criteria are verified by tests
-        run: bash scripts/check-traceability.sh
-
-  devcontainer:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      # The check's own tests run first: a check that is wrong passes nothing worth trusting.
-      - name: Self-test the Dev Container check
-        run: bash scripts/test-check-devcontainer.sh
-      - name: Check that the Dev Container keeps the host engine out of reach
-        run: bash scripts/check-devcontainer.sh
-      # Forager's own rule beside the template's: the mount of the GitHub CLI's login.
-      - name: Self-test the GitHub CLI login check
-        run: bash scripts/test-check-gh-login.sh
-      - name: Check that the GitHub CLI login is bound from a host directory of its own
-        run: bash scripts/check-gh-login.sh
-
-  sensors:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-      # The sensor's own tests run first: a sensor that is wrong reports nothing worth reading.
-      - name: Self-test the tests-kept sensor
-        run: bash scripts/test-sensor-tests-kept.sh
-      # The base is the pull request's base branch, or the previous tip on a push to main.
-      - name: Report test files deleted and skip markers added since the base
-        run: bash scripts/sensor-tests-kept.sh "$BASE"
-        env:
-          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-      - name: Self-test the refactor tests sensor
-        run: bash scripts/test-sensor-refactor-tests.sh
-      - name: Report the commits typed refactor that change a test since the base
-        run: bash scripts/sensor-refactor-tests.sh "$BASE"
-        env:
-          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-      - name: Self-test the backlog commits sensor
-        run: bash scripts/test-sensor-backlog-commits.sh
-      - name: Report the commits that add a backlog entry beside other changes since the base
-        run: bash scripts/sensor-backlog-commits.sh "$BASE"
-        env:
-          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-      - name: Self-test the binding ADRs sensor
-        run: bash scripts/test-sensor-binding-adrs.sh
-      - name: Report the ADRs in force whose Applies to names a path the change touches
-        run: bash scripts/sensor-binding-adrs.sh "$BASE"
-        env:
-          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-      - name: Self-test the plain rules sensor
-        run: bash scripts/test-sensor-plain-rules.sh
-      - name: Check the rules the change adds to a project ADR, and report the rest
-        run: bash scripts/sensor-plain-rules.sh --require "$BASE"
-        env:
-          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-      - name: Self-test the revision-due sensor
-        run: bash scripts/test-sensor-revision-due.sh
-      - name: Report the changes since the last design revision
-        run: bash scripts/sensor-revision-due.sh
-      - name: Self-test the plan frontier sensor
-        run: bash scripts/test-sensor-plan-frontier.sh
-      - name: Report the tickets that may be claimed, the claimed, and the blocked
-        run: bash scripts/sensor-plan-frontier.sh
-      - name: Self-test the backlog sensor
-        run: bash scripts/test-sensor-backlog.sh
-      - name: Report the backlog entries on main and on unmerged local branches
-        run: bash scripts/sensor-backlog.sh
-      - name: Self-test the diagnostics untested sensor
-        run: bash scripts/test-sensor-diagnostics-untested.sh
-      - name: Report the diagnostic codes no test names
-        run: bash scripts/sensor-diagnostics-untested.sh
-      - name: Self-test the action references sensor
-        run: bash scripts/test-sensor-action-refs.sh
-      # The check of OPS-actions-by-major-tag: every action by its major version tag, kept current
-      # by Dependabot.
-      # Verifies: OPS-actions-by-major-tag
-      - name: Check that every action is referenced by its major version tag
-        run: bash scripts/sensor-action-refs.sh --require major-tag
-      # The mutation sensor itself runs weekly (mutants.yml) and in the review; its arguments are
-      # decided here, without cargo-mutants.
-      - name: Self-test the mutation sensor's arguments
-        run: bash scripts/test-mutants.sh
-      # How MapServer runs on CI for the noise measurement (noise.yml), decided without building it.
-      # Verifies: TST-noise-measured-against-mapserver
-      - name: Self-test how MapServer is built and run on CI
-        run: bash scripts/test-build-mapserver.sh
-      - name: Self-test the vendor check
-        run: bash scripts/test-check-vendor.sh
-      - name: Check the vendored JavaScript of the browser example against its checksums
-        run: bash scripts/check-vendor.sh
-      # Two runs of the generator match each other and the browser example's checked-in GeoJSON.
-      - name: Self-test the example generator against the checked-in GeoJSON
-        run: bash scripts/test-generate-example.sh
-      - name: Self-test the MapServer notice check
-        run: bash scripts/test-check-notice.sh
-      # The licence constraint: a file that follows MapServer's source keeps its notice.
-      - name: Check that every file following MapServer's source keeps its notice
-        run: bash scripts/check-notice.sh
-      - name: Self-test the guard check
-        run: bash scripts/test-check-guards.sh
-      # Every guard against a third-party crate names a version Cargo.lock holds
-      # (ARCH-third-party-failures-guarded).
-      - name: Check that every guard's marker names a version Cargo.lock holds
-        run: bash scripts/check-guards.sh
-      - name: Self-test the comment width check
-        run: bash scripts/test-check-comment-width.sh
-      # rustfmt wraps no comment on the stable toolchain, and no formatter wraps a script's or a
-      # workflow's; a comment line of a Rust file, a script, or a workflow fits in 100 characters.
-      - name: Check that every comment line of a Rust file, a script, or a workflow fits in 100 characters
-        run: bash scripts/check-comment-width.sh
-      - name: Self-test the fuzz variants check
-        run: bash scripts/test-check-fuzz-variants.sh
-      # The render fuzz target builds every node of the transform tree and every kind of symbol
-      # (Q-3).
-      - name: Check that the render fuzz target builds every variant it must
-        run: bash scripts/check-fuzz-variants.sh
-      # The packaging script itself builds the artefacts on a human's instruction.
-      - name: Self-test the check that every binary artefact carries the notices
-        run: bash scripts/test-package.sh
-      # The fidelity check itself runs in the rust job, after the harness that counts the cases.
-      - name: Self-test the fidelity check
-        run: bash scripts/test-check-fidelity.sh
-      - name: Self-test the review binding sensor
-        run: bash scripts/test-sensor-review-binding.sh
-      # The repository settings sensor itself runs on a human's instruction
-      # (NUC-checks-are-bash §7).
-      - name: Self-test the repository settings sensor
-        run: bash scripts/test-sensor-repo-settings.sh
-      # The scheduled runs sensor itself runs on a human's instruction (NUC-checks-are-bash §7).
-      - name: Self-test the scheduled runs sensor
-        run: bash scripts/test-sensor-scheduled-runs.sh
-      # The duplication sensor runs jscpd at the version scripts/install-jscpd.sh pins
-      # (OPS-pinned-stable-rust-toolchain).
-      - name: Install jscpd at its pinned version
-        run: |
-          bash scripts/install-jscpd.sh
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-      - name: Self-test the duplication sensor
-        run: bash scripts/test-sensor-duplication.sh
-      - name: Report the clones of Rust and bash in the tree, each with its two places
-        run: bash scripts/sensor-duplication.sh
-      # The work measures sensor itself runs on a human's instruction (NUC-checks-are-bash §7).
-      - name: Self-test the work measures sensor
-        run: bash scripts/test-sensor-work-measures.sh
-      # The release notes sensor itself runs on a human's instruction (NUC-checks-are-bash §7).
-      - name: Self-test the release notes sensor
-        run: bash scripts/test-sensor-release-notes.sh
-      # The red commits sensor itself runs on a human's instruction, for its cost.
-      - name: Self-test the red commits sensor
-        run: bash scripts/test-sensor-red-commits.sh
-
-  shell:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - name: Install ShellCheck at its pinned version
-        run: |
-          bash scripts/install-shellcheck.sh
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-      - name: Self-test the check runner
-        run: bash scripts/test-check-all.sh
-      - name: Self-test the git hooks
-        run: bash scripts/test-git-hooks.sh
-      - name: Self-test the ADR index's merge driver
-        run: bash scripts/test-merge-adr-index.sh
-      # The self-test below runs every self-test, the duplication sensor's among them, which runs
-      # jscpd at the version scripts/install-jscpd.sh pins (OPS-pinned-stable-rust-toolchain).
-      - name: Install jscpd at its pinned version
-        run: |
-          bash scripts/install-jscpd.sh
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-      - name: Self-test the self-tests' fixture git
-        run: bash scripts/test-fixture-git-env.sh
-      - name: Self-test the shell lint
-        run: bash scripts/test-check-shell.sh
-      - name: Lint shell scripts with ShellCheck
-        run: bash scripts/check-shell.sh
-
-  rust:
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-          # The schema check reads the release tags, whose schema files are frozen
-          # (IR-schema-per-format-version), and refuses a shallow checkout, which has none.
-          fetch-depth: 0
+          args: --version
       # The tools are compiled by cargo install on a cache miss, which takes minutes; the key
       # changes whenever a pinned version can.
       - uses: actions/cache@v6
@@ -322,49 +102,19 @@ jobs:
         with:
           path: target/msautotest
           key: msautotest-${{ hashFiles('scripts/fetch-msautotest.sh') }}
-      # ~/.local/bin holds the ShellCheck install-tools.sh pins, which the green commits sensor
-      # runs through each commit's shell lint.
-      - name: Install the toolchain and the cargo tools
+      # Before the runner, whose checks start side by side: the shell lint and the green commits
+      # sensor need the pinned ShellCheck on the PATH from the start.
+      - name: Install the toolchain, the cargo tools, ShellCheck, and jscpd
         run: |
           bash scripts/install-tools.sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-      # The green commits sensor runs here, where rustfmt and the pinned ShellCheck are, and
-      # reads the full history the checkout fetches. The base is the pull request's base branch,
-      # or the previous tip on a push to main.
-      - name: Self-test the green commits sensor
-        run: bash scripts/test-sensor-green-commits.sh
-      - name: Report the commits since the base on which a fast check fails
-        run: bash scripts/sensor-green-commits.sh "$BASE"
+      # The checkout of a pull request is the merge of its head into the target, which the
+      # sensors read as their head; the review binding sensor and the fixups check read the
+      # pull request's own head.
+      - name: Run the checks, the sensors, and the self-tests
+        run: bash scripts/check-all.sh --verbose --ci "$INTO" "$BASE" "$HEAD_SHA"
         env:
-          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-      # The fuzz targets themselves run weekly (fuzz.yml); how they are read and refused is
-      # decided here, with the pinned toolchain but without the nightly one or cargo-fuzz.
-      - name: Self-test how the fuzz script reads its targets
-        run: bash scripts/test-fuzz.sh
-      - name: Build, test, and lint the workspace
-        run: bash scripts/check-rust.sh
-
-  browser:
-    runs-on: ubuntu-latest
-    # As the rust job's: on a cache miss it compiles the same cargo tools, and it builds the
-    # bundle and the bindings beside them.
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      # The same cache as the rust job's: the toolchain, the cargo tools, wasm-bindgen among them.
-      - uses: actions/cache@v6
-        with:
-          path: |
-            ~/.cargo/bin
-            ~/.cargo/registry
-          key: rust-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock', 'scripts/install-tools.sh') }}
-      - name: Install the toolchain and the cargo tools
-        run: bash scripts/install-tools.sh
-      # Builds the bundle, then runs the browser test alone.
-      # Verifies: TST-browser-test-over-webdriver
-      - name: Open the browser example in headless Chrome and compare it with the native render
-        run: bash scripts/check-browser.sh
-        env:
+          INTO: ${{ github.base_ref }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           FORAGER_BROWSER_TEST: required

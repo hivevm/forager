@@ -3,7 +3,7 @@
 //! opens the page over WebDriver, and the canvas and the list of diagnostics are compared with
 //! the native render of the same input.
 //!
-//! The cases run only where `FORAGER_BROWSER_TEST=required`, as in the browser job of
+//! The cases run only where `FORAGER_BROWSER_TEST=required`, as in the job of
 //! `.github/workflows/checks.yml`; there a missing ChromeDriver, Chrome, or bundle fails them.
 //! Elsewhere, as in the Dev Container, which has no browser (OPS-dev-container-adds-rust), they
 //! return at once.
@@ -46,7 +46,7 @@ fn required(case: &str) -> bool {
     if !required {
         eprintln!(
             "browser test `{case}` not run: it runs where FORAGER_BROWSER_TEST=required, as in \
-             the browser job of CI"
+             the job of CI"
         );
     }
     required
