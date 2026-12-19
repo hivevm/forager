@@ -9,8 +9,8 @@
 ## Context
 
 G-14 asks that the HTML example, opened in a browser with the bundle served, displays the image
-the bindings return for its sample mapfile and GeoJSON and lists their diagnostics. No test
-verifies it, so the traceability check lists it as pending.
+the bindings return for its sample mapfile and GeoJSON and lists their diagnostics. On 2026-11-15
+no test verified it, so the traceability check listed it as pending.
 [TST-wasm-renders-in-wasmi](TST-wasm-renders-in-wasmi.md)
 left the browser test out of scope. It holds the wasm32 build of the engine bit-identical to the
 native one (G-9), but not the page, its JavaScript, or the glue wasm-bindgen generates.
@@ -57,31 +57,31 @@ the native render of the same input. It runs in the one CI job, which requires i
 
 What binds:
 
-- **The page as shipped.** The test opens `examples/web/index.html` from the dev server binary
-  Cargo builds for the test (`CARGO_BIN_EXE_forager-dev-server`), with the bundle
-  `scripts/build-web.sh` wrote, at a free port. It changes no file of the page.
-- **The client.** It makes the few WebDriver calls the test needs: a session with headless Chrome,
-  navigation, running a script, and ending the session. It adds no crate to `Cargo.lock`: the dev
-  server's dev-dependencies are `forager-bindings-wasm` and `serde_json` alone. Another one is a
-  revision of this ADR.
-- **The image.** The test waits until the status line reports the render. It then reads the
-  canvas with `getImageData`. The reference is `render_map_with_files` of `crates/bindings-wasm`,
-  compiled natively. Its input is the sample mapfile, its five GeoJSON sources, and the files the
-  page hands in, at the page's viewport. The test compares width, height, and every byte. The
-  canvas keeps its pixels premultiplied, so the bytes compare equal only where every pixel is
-  opaque, as the sample's are. This test cites G-14.
-- **The diagnostics.** A second case types a mapfile with a known fault into the page's mapfile
-  field and presses *Render*. The test checks that `#diagnostics` lists, in order, one entry per
-  diagnostic the native render returns, each with its severity, code, and message. This case cites
-  only this ADR, not G-14, because it does not use the sample.
-- **Where it runs.** The variable `FORAGER_BROWSER_TEST=required` makes the test fail when it finds
-  no ChromeDriver (`CHROMEWEBDRIVER`, else `PATH`), no Chrome, or no bundle. Without the variable,
-  the test returns at once with a note on stderr. So `cargo test --workspace` and
-  `scripts/check-all.sh` pass in the Dev Container. `scripts/check-browser.sh` runs this test
-  alone, and builds the bundle with `scripts/build-web.sh` first where the variable is set.
-  `scripts/check-all.sh` runs that script. The job `checks` of `checks.yml` sets the variable on its
-  call of `scripts/check-all.sh`. `scripts/check-rust.sh` unsets the variable for
-  `cargo test --workspace`, which does not build the bundle first.
+1. **The page as shipped.** The test opens `examples/web/index.html` from the dev server binary
+   Cargo builds for the test (`CARGO_BIN_EXE_forager-dev-server`), with the bundle
+   `scripts/build-web.sh` wrote, at a free port. It changes no file of the page.
+2. **The client.** It makes the few WebDriver calls the test needs: a session with headless Chrome,
+   navigation, running a script, and ending the session. It adds no crate to `Cargo.lock`: the dev
+   server's dev-dependencies are `forager-bindings-wasm` and `serde_json` alone. Another one is a
+   revision of this ADR.
+3. **The image.** The test waits until the status line reports the render. It then reads the
+   canvas with `getImageData`. The reference is `render_map_with_files` of `crates/bindings-wasm`,
+   compiled natively. Its input is the sample mapfile, its five GeoJSON sources, and the files the
+   page hands in, at the page's viewport. The test compares width, height, and every byte. The
+   canvas keeps its pixels premultiplied, so the bytes compare equal only where every pixel is
+   opaque, as the sample's are. This test cites G-14.
+4. **The diagnostics.** A second case types a mapfile with a known fault into the page's mapfile
+   field and presses *Render*. The test checks that `#diagnostics` lists, in order, one entry per
+   diagnostic the native render returns, each with its severity, code, and message. This case cites
+   only this ADR, not G-14, because it does not use the sample.
+5. **Where it runs.** The variable `FORAGER_BROWSER_TEST=required` makes the test fail when it finds
+   no ChromeDriver (`CHROMEWEBDRIVER`, else `PATH`), no Chrome, or no bundle. Without the variable,
+   the test returns at once with a note on stderr. So `cargo test --workspace` and
+   `scripts/check-all.sh` pass in the Dev Container. `scripts/check-browser.sh` runs this test
+   alone, and builds the bundle with `scripts/build-web.sh` first where the variable is set.
+   `scripts/check-all.sh` runs that script. The job `checks` of `checks.yml` sets the variable on
+   its call of `scripts/check-all.sh`. `scripts/check-rust.sh` unsets the variable for
+   `cargo test --workspace`, which does not build the bundle first.
 
 **Out of scope:**
 

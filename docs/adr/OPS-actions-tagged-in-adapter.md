@@ -8,30 +8,44 @@
 
 ## Context
 
-The template references `actions/*` by major version tag, updated by Dependabot; CI holds no secret
+The template references its actions by major version tag, updated by Dependabot; CI holds no secret
 of the project ([SEC-no-secrets-of-its-own](SEC-no-secrets-of-its-own.md)).
 
 The decision of 2026-10-24 chose this form. It named a script and a CI job that no longer exist:
 [NUC-host-is-an-adapter](NUC-host-is-an-adapter.md) moves each script that reads the host's files
-to `scripts/host/github/` and runs the checks in one CI job. The form stays.
+to `scripts/host/github/` and runs the checks in one CI job.
+
+Since NUC v0.13.3 the workflow runs one action outside `actions/*`. `hivevm/nuc-tools@v0` installs
+`nuc` for the git hooks ([NUC-hooks-run-nuc §4](NUC-hooks-run-nuc.md)). Whoever can move that tag
+changes the code the required job runs. The owner `hivevm` owns this repository too, so the tag
+gives no new party access. The job's token only reads the contents. An action of any other owner
+raises the question again.
 
 ## Decision
 
 We will keep the template's form and reference every action by its major version tag.
 
-**Out of scope:** nothing beyond the sentence above.
+1. **Form.** Every `uses:` line must name a major version tag, that of `hivevm/nuc-tools` included.
+2. **Updates.** Dependabot must raise the major versions, by the `github-actions` entry of
+   `.github/dependabot.yml`.
+
+**Out of scope:** an action of an owner other than `actions` and `hivevm`. A human decides whether
+to trust it before a workflow runs it.
 
 ## Alternatives considered
 
-None — cheap to reverse.
+- **A commit SHA for `hivevm/nuc-tools`, tags for `actions/*`.** A moved tag would not reach CI
+  unseen. But the sensor knows no list of owners, so a check of the mixed rule has to be written.
 
 ## Sources / Prior art
 
-None — cheap to reverse.
+- The catalogue entry *Action references* of the `propose-adr` skill, and the sources it cites on
+  tags and commit SHAs.
 
 ## Consequences
 
-None — cheap to reverse.
+- Positive: a fix within a major version reaches CI without a pull request.
+- Negative: a moved tag of `actions/*` or `hivevm/nuc-tools` runs in CI before anyone sees a diff.
 
 ## Enforcement
 

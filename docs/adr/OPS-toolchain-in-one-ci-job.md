@@ -43,8 +43,7 @@ SHA-256 of every release asset at upload and shows it with the asset.
 `scripts/sensor-tests-kept.sh` and no other sensor script. On 2026-11-13, `scripts/check-all.sh`
 ran eight more: `sensor-refactor-tests.sh`, `sensor-binding-adrs.sh`, `sensor-plain-rules.sh`,
 `sensor-revision-due.sh`, `sensor-plan-frontier.sh`, `sensor-backlog.sh`, `sensor-action-refs.sh`
-(with `--require major-tag`, as the check of
-[OPS-actions-tagged-in-adapter](OPS-actions-tagged-in-adapter.md)), and
+(with `--require major-tag`, as the check of the action references), and
 `sensor-review-binding.sh`. `sensor-repo-settings.sh` runs on a human's instruction only. The
 review skill reads "the sensors the toolchain ADR names", and then lists two sensors by name. The
 refactor tests sensor was not among those the decision of 2026-11-10 named. Each new sensor
@@ -107,63 +106,63 @@ We will build, test, and lint with the pinned tools `scripts/install-tools.sh` i
 through `scripts/check-rust.sh`, `scripts/check-shell.sh`, and the sensors `scripts/check-all.sh`
 runs:
 
-- **Rust.** `rust-toolchain.toml` pins stable Rust, 1.99.1 at setup, with the components
-  `rustfmt` and `clippy` and the target `wasm32-unknown-unknown`. The workspace uses edition 2024.
-- **Tools.** `scripts/install-tools.sh` installs these, and skips a tool already at its version:
-  - the toolchain of `rust-toolchain.toml`, with rustup;
-  - `cargo-deny` at the version the script names, by `cargo install --locked`;
-  - the `wasm-bindgen` CLI at the version of the `wasm-bindgen` crate in `Cargo.lock`, by
-    `cargo install --locked`;
-  - ShellCheck, through `scripts/install-shellcheck.sh`;
-  - jscpd, through `scripts/install-jscpd.sh`.
-- **Where it runs.** The Dev Container runs `scripts/install-tools.sh` in its `postCreateCommand`.
-  The job `checks` of `checks.yml` runs it in a step before `scripts/check-all.sh`, and caches
-  `~/.cargo/bin` with `actions/cache`. `scripts/check-all.sh` runs it too, before the Rust build.
-- **ShellCheck.** The shell lint, locally and in CI, must run ShellCheck's release binary of the
-  version `scripts/install-shellcheck.sh` names, 0.11.0:
-  - the script downloads it from the `koalaman/shellcheck` release on GitHub, through
-    `scripts/lib/install.sh`;
-  - the script refuses the download unless its SHA-256 matches the digest it pins per platform,
-    checked by `scripts/lib/install.sh`;
-  - `scripts/check-shell.sh` names the running and the pinned version where they differ, and
-    fails in a CI run.
-- **jscpd.** The duplication sensor, locally and in CI, must run jscpd's static Linux release
-  binary of the version `scripts/install-jscpd.sh` names, 5.4.3:
-  - the script downloads the `linux-x64-musl` or `linux-arm64-musl` archive from the
-    `kucherenko/jscpd` release on GitHub, through `scripts/lib/install.sh`;
-  - the script refuses the download unless its SHA-256 matches the digest it pins per platform,
-    checked by `scripts/lib/install.sh`.
-- **Commands.** `scripts/check-rust.sh` runs every build, test, and lint command of the workspace.
-  `scripts/check-all.sh` runs it, locally and in CI. It must run these in this order:
-  1. `cargo fmt --all --check`;
-  2. `cargo clippy --workspace --all-targets -- -D warnings`, with `clippy::too_many_lines` and
-     `clippy::cognitive_complexity` warned in the workspace lints;
-  3. `cargo test --workspace`;
-  4. `cargo build` for `wasm32-unknown-unknown` of every crate that must run in the browser;
-  5. `wasm-bindgen --target web` on the browser bindings, and a check of the gzipped `.wasm`
-     against Q-5;
-  6. `cargo deny check`.
+1. **Rust.** `rust-toolchain.toml` pins stable Rust, 1.99.1 at setup, with the components
+   `rustfmt` and `clippy` and the target `wasm32-unknown-unknown`. The workspace uses edition 2024.
+2. **Tools.** `scripts/install-tools.sh` installs these, and skips a tool already at its version:
+   - the toolchain of `rust-toolchain.toml`, with rustup;
+   - `cargo-deny` at the version the script names, by `cargo install --locked`;
+   - the `wasm-bindgen` CLI at the version of the `wasm-bindgen` crate in `Cargo.lock`, by
+     `cargo install --locked`;
+   - ShellCheck, through `scripts/install-shellcheck.sh`;
+   - jscpd, through `scripts/install-jscpd.sh`.
+3. **Where it runs.** The Dev Container runs `scripts/install-tools.sh` in its `postCreateCommand`.
+   The job `checks` of `checks.yml` runs it in a step before `scripts/check-all.sh`, and caches
+   `~/.cargo/bin` with `actions/cache`. `scripts/check-all.sh` runs it too, before the Rust build.
+4. **ShellCheck.** The shell lint, locally and in CI, must run ShellCheck's release binary of the
+   version `scripts/install-shellcheck.sh` names, 0.11.0:
+   - the script downloads it from the `koalaman/shellcheck` release on GitHub, through
+     `scripts/lib/install.sh`;
+   - the script refuses the download unless its SHA-256 matches the digest it pins per platform,
+     checked by `scripts/lib/install.sh`;
+   - `scripts/check-shell.sh` names the running and the pinned version where they differ, and
+     fails in a CI run.
+5. **jscpd.** The duplication sensor, locally and in CI, must run jscpd's static Linux release
+   binary of the version `scripts/install-jscpd.sh` names, 5.4.3:
+   - the script downloads the `linux-x64-musl` or `linux-arm64-musl` archive from the
+     `kucherenko/jscpd` release on GitHub, through `scripts/lib/install.sh`;
+   - the script refuses the download unless its SHA-256 matches the digest it pins per platform,
+     checked by `scripts/lib/install.sh`.
+6. **Commands.** `scripts/check-rust.sh` runs every build, test, and lint command of the workspace.
+   `scripts/check-all.sh` runs it, locally and in CI. It must run these in this order:
+   1. `cargo fmt --all --check`;
+   2. `cargo clippy --workspace --all-targets -- -D warnings`, with `clippy::too_many_lines` and
+      `clippy::cognitive_complexity` warned in the workspace lints;
+   3. `cargo test --workspace`;
+   4. `cargo build` for `wasm32-unknown-unknown` of every crate that must run in the browser;
+   5. `wasm-bindgen --target web` on the browser bindings, and a check of the gzipped `.wasm`
+      against Q-5;
+   6. `cargo deny check`.
 
-  Other ADRs add steps of their own to the script.
-- **Clippy's configuration.** `clippy.toml` holds the workspace's lists. The `clippy.toml` of
-  `crates/engine`, `crates/label`, and `crates/symbolize` must hold the same lists, with the bans
-  of `min` and `max` of `f64` and `f32` added. No other crate carries a `clippy.toml` of its own.
-- **Sensors.** The sensors of this ADR are the slow ones below and every sensor script
-  that `scripts/check-all.sh` runs. It runs a `scripts/sensor-*.sh` on a `run` line, and finds a
-  `scripts/host/<host>/sensor-*.sh` by its name. A sensor that runs only on a human's
-  instruction is none of them. By kind:
-  - Behaviour: `cargo test`, whose tests cite goals and ADRs with `// Verifies:`.
-  - Maintainability: the clippy lints above and rustc's `dead_code`, made errors by
-    `-D warnings`, and the sensor scripts above, the tests-kept sensor among them.
-  - Duplication: `scripts/sensor-duplication.sh` runs jscpd on the tracked Rust and bash files.
-    It reports each clone with its two places, and fails on no count.
-    `.jscpd.json` holds its formats, paths, and minimum clone size.
-  - Architecture fitness: the dependency test of
-    [ARCH-crates-as-ports-and-adapters](ARCH-crates-as-ports-and-adapters.md).
-  - Slow, in scheduled workflows of their own:
-    - `mutants.yml` runs `cargo-mutants` by `scripts/mutants.sh`;
-    - `fuzz.yml` runs the fuzz targets of Q-3 under `fuzz/` with `cargo-fuzz` by
-      `scripts/fuzz.sh`, on a nightly toolchain installed for that run.
+   Other ADRs add steps of their own to the script.
+7. **Clippy's configuration.** `clippy.toml` holds the workspace's lists. The `clippy.toml` of
+   `crates/engine`, `crates/label`, and `crates/symbolize` must hold the same lists, with the bans
+   of `min` and `max` of `f64` and `f32` added. No other crate carries a `clippy.toml` of its own.
+8. **Sensors.** The sensors of this ADR are the slow ones below and every sensor script
+   that `scripts/check-all.sh` runs. It runs a `scripts/sensor-*.sh` on a `run` line, and finds a
+   `scripts/host/<host>/sensor-*.sh` by its name. A sensor that runs only on a human's
+   instruction is none of them. By kind:
+   - Behaviour: `cargo test`, whose tests cite goals and ADRs with `// Verifies:`.
+   - Maintainability: the clippy lints above and rustc's `dead_code`, made errors by
+     `-D warnings`, and the sensor scripts above, the tests-kept sensor among them.
+   - Duplication: `scripts/sensor-duplication.sh` runs jscpd on the tracked Rust and bash files.
+     It reports each clone with its two places, and fails on no count.
+     `.jscpd.json` holds its formats, paths, and minimum clone size.
+   - Architecture fitness: the dependency test of
+     [ARCH-crates-as-ports-and-adapters](ARCH-crates-as-ports-and-adapters.md).
+   - Slow, in scheduled workflows of their own:
+     - `mutants.yml` runs `cargo-mutants` by `scripts/mutants.sh`;
+     - `fuzz.yml` runs the fuzz targets of Q-3 under `fuzz/` with `cargo-fuzz` by
+       `scripts/fuzz.sh`, on a nightly toolchain installed for that run.
 
 **Out of scope:**
 
@@ -197,7 +196,8 @@ runs:
   one-time cost. ShellCheck is the exception, since `cargo install` does not build it, and so is
   jscpd, whose build is no small one-time cost (below).
 - **A third-party action to install Rust or the tools** — rustup reads `rust-toolchain.toml`
-  itself, and the workflows use the `actions/*` the template ships
+  itself, and the script installs the tools in the Dev Container too. How the workflows reference
+  the actions they do run is decided apart
   ([OPS-actions-tagged-in-adapter](OPS-actions-tagged-in-adapter.md)).
 - **Unpinned stable** — a new compiler or clippy release would turn a green commit red without a
   change; the pin moves deliberately.
@@ -303,9 +303,8 @@ runs:
   longer changes the gate. The binary is checked against a digest in the repository, so a
   replaced asset fails the install.
 - Positive: a new sensor joins this ADR once `scripts/check-all.sh` runs it, without a
-  supersession. The review skill's line holds without an edit: it reads "the output of the
-  sensors the toolchain ADR names, every `scripts/sensor-*.sh` that `scripts/check-all.sh` runs,
-  as `scripts/check-all.sh --verbose` prints it".
+  supersession. The review skill reads "the output of the sensors the toolchain ADR names", so it
+  needs no edit either.
 - Positive: the reviewer sees duplicated Rust and bash with both places named, which the revision
   of 2026-11-13 found only after the merge. One tool reads both languages.
 - Negative / trade-offs: the `wasm-bindgen` CLI moves with the crate, so a crate update rebuilds
