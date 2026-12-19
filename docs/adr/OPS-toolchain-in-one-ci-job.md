@@ -45,7 +45,7 @@ ran eight more: `sensor-refactor-tests.sh`, `sensor-binding-adrs.sh`, `sensor-pl
 `sensor-revision-due.sh`, `sensor-plan-frontier.sh`, `sensor-backlog.sh`, `sensor-action-refs.sh`
 (with `--require major-tag`, as the check of the action references), and
 `sensor-review-binding.sh`. `sensor-repo-settings.sh` runs on a human's instruction only. The
-review skill reads "the sensors the toolchain ADR names", and then lists two sensors by name. The
+review skill read "the sensors the toolchain ADR names", and then listed two sensors by name. The
 refactor tests sensor was not among those the decision of 2026-11-10 named. Each new sensor
 therefore edited the skill, and one follow-up had to add a missing line (ticket 19 of the revision
 of 2026-11-13).

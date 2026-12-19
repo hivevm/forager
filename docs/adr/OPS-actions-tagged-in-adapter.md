@@ -17,9 +17,9 @@ to `scripts/host/github/` and runs the checks in one CI job.
 
 Since NUC v0.13.3 the workflow runs one action outside `actions/*`. `hivevm/nuc-tools@v0` installs
 `nuc` for the git hooks ([NUC-hooks-run-nuc §4](NUC-hooks-run-nuc.md)). Whoever can move that tag
-changes the code the required job runs. The owner `hivevm` owns this repository too, so the tag
-gives no new party access. The job's token only reads the contents. An action of any other owner
-raises the question again.
+changes the code the required job runs. On 2026-12-19 one maintainer administers both that
+repository and this one, so the tag gives no new party access. The job's token only reads the
+contents. An action of any other owner raises the question again.
 
 ## Decision
 
@@ -29,13 +29,15 @@ We will keep the template's form and reference every action by its major version
 2. **Updates.** Dependabot must raise the major versions, by the `github-actions` entry of
    `.github/dependabot.yml`.
 
-**Out of scope:** an action of an owner other than `actions` and `hivevm`. A human decides whether
-to trust it before a workflow runs it.
+**Out of scope:** nothing beyond the clauses above.
 
 ## Alternatives considered
 
 - **A commit SHA for `hivevm/nuc-tools`, tags for `actions/*`.** A moved tag would not reach CI
   unseen. But the sensor knows no list of owners, so a check of the mixed rule has to be written.
+  A tool that moves the pin also moves it to a release's source commit, which carries no checksums
+  and installs nothing (the *Latitude* of [NUC-hooks-run-nuc](NUC-hooks-run-nuc.md)). The way
+  without a tag is the installer of a `nuc` release.
 
 ## Sources / Prior art
 
