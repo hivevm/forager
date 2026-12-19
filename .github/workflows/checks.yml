@@ -13,12 +13,12 @@ name: Checks
 #
 # The job sets the toolchain up before the runner: the pinned Rust toolchain and cargo tools, with
 # ShellCheck and jscpd at the versions scripts/install-shellcheck.sh and scripts/install-jscpd.sh
-# pin, all through scripts/install-tools.sh (OPS-pinned-stable-rust-toolchain), which the runner
+# pin, all through scripts/install-tools.sh (OPS-toolchain-in-one-ci-job), which the runner
 # runs too. ~/.cargo/bin and the registry are cached, keyed on the files that decide their content,
 # and so is the msautotest suite check-rust.sh fetches, keyed on the script that holds its pin.
 # The runner image ships Google Chrome and ChromeDriver, which CHROMEWEBDRIVER names; the job sets
 # FORAGER_BROWSER_TEST=required, so the browser test of G-14 runs here and a missing driver,
-# browser, or bundle fails it (TST-browser-test-over-webdriver).
+# browser, or bundle fails it (TST-browser-test-in-ci-job).
 #
 # The git hooks hand their work to nuc, and
 # the runner runs the self-test of the hooks, so the job installs nuc first by the Action of

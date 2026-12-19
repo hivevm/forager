@@ -11,7 +11,7 @@
 # are the repository's entire enforcement layer, so they are held to a lint gate themselves.
 #
 # ShellCheck is the one check dependency beyond bash + coreutils/git, held to the one version
-# scripts/install-shellcheck.sh pins (OPS-pinned-stable-rust-toolchain), which the Dev Container
+# scripts/install-shellcheck.sh pins (OPS-toolchain-in-one-ci-job), which the Dev Container
 # installs on creation through scripts/install-tools.sh and the job of CI before the runner, so
 # that a script passes or fails alike in both. Elsewhere, when shellcheck is not on PATH, the check
 # skips itself with a notice instead of failing (CI remains the enforcing gate); in a CI run

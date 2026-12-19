@@ -183,8 +183,8 @@ else
 fi
 
 # A shellcheck of another version: named beside the pinned one, failing in CI and warning
-# elsewhere (OPS-pinned-stable-rust-toolchain).
-# Verifies: OPS-pinned-stable-rust-toolchain A stand-in reports the version and finds nothing.
+# elsewhere (OPS-toolchain-in-one-ci-job).
+# Verifies: OPS-toolchain-in-one-ci-job A stand-in reports the version and finds nothing.
 fake="$work/fake-bin"
 mkdir -p "$fake"
 # The stand-in's own "$1" is written as it stands, unexpanded.

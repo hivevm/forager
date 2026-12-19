@@ -4,7 +4,7 @@
 # major version tag passes, and one by commit SHA or by a full version tag fails. The forms
 # themselves are decided by test-sensor-action-refs.sh.
 #
-# Verifies: OPS-actions-by-major-tag
+# Verifies: OPS-actions-tagged-in-adapter
 # Inputs: scripts/host/github/check-action-refs.sh scripts/host/github/sensor-action-refs.sh scripts/lib/
 #
 # Usage:

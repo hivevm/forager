@@ -346,7 +346,7 @@ fn only_the_cli_s_tests_run_wasm_in_wasmi() {
 
 #[test]
 fn the_dev_server_s_tests_depend_on_the_bindings_and_serde_json_alone() {
-    // Verifies: TST-browser-test-over-webdriver
+    // Verifies: TST-browser-test-in-ci-job
     // The browser test's WebDriver client is the project's own, on std and serde_json: a crate
     // that drives a browser, or any other, comes in only by a revision of the ADR.
     let ws = workspace();
@@ -631,7 +631,7 @@ const NAN_BANS: [&str; 4] = [
 
 #[test]
 fn the_crates_that_port_mapservers_drawing_ban_what_the_workspace_bans() {
-    // Verifies: Q-2, OPS-pinned-stable-rust-toolchain, GEO-proj-ported-with-libm
+    // Verifies: Q-2, OPS-toolchain-in-one-ci-job, GEO-proj-ported-with-libm
     // Clippy reads the clippy.toml nearest a crate's manifest in place of the workspace's, so a
     // crate's own file would lift every ban it leaves out. The three crates that port MapServer's
     // drawing carry the workspace's lists with the bans of NAN_BANS added; no other crate, nor

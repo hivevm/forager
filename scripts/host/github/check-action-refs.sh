@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Check: every action of a workflow is referenced by its major version tag, kept current by
-# Dependabot (OPS-actions-by-major-tag). It is the action references sensor beside it, run with
+# Dependabot (OPS-actions-tagged-in-adapter). It is the action references sensor beside it, run with
 # --require major-tag, whose header says what is read and what fails.
 #
 # Usage:
@@ -10,7 +10,7 @@
 # fixtures. Exit code 0 when every reference has the form, 1 otherwise, and 2 on an argument it
 # does not read or a root that is no directory.
 #
-# Verifies: OPS-actions-by-major-tag
+# Verifies: OPS-actions-tagged-in-adapter
 
 set -uo pipefail
 

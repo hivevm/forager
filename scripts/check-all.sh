@@ -320,7 +320,7 @@ flush() {
 }
 
 # The weekly workflows measure rather than gate, and a push cannot wait for them: the fuzz run of
-# Q-3, the mutation testing of OPS-pinned-stable-rust-toolchain, and the noise measurement of G-6.
+# Q-3, the mutation testing of OPS-toolchain-in-one-ci-job, and the noise measurement of G-6.
 # Their scripts run on a human's instruction locally, and their self-tests run here.
 # Not a gate: .github/workflows/fuzz.yml
 # Not a gate: .github/workflows/mutants.yml
@@ -437,7 +437,7 @@ run "Rust build, test, lint" scripts/check-rust.sh
 # The browser test opens a browser only where FORAGER_BROWSER_TEST=required, as in CI; elsewhere it
 # returns at once. With the variable set it builds the bundle first, which the Rust build does too,
 # so it starts once that has ended.
-# Verifies: TST-browser-test-over-webdriver
+# Verifies: TST-browser-test-in-ci-job
 settle
 run "Browser test" scripts/check-browser.sh
 run "Duplication sensor self-test" scripts/test-sensor-duplication.sh
