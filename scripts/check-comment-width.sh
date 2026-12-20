@@ -62,12 +62,12 @@ if ! wait "$!"; then
   exit 1
 fi
 
-pinned="$(pinned_files "$ROOT")"
+declare -A pinned=()
+while IFS= read -r file; do pinned["$file"]=1; done < <(pinned_files "$ROOT")
 failures=0
 count=0
 for file in "${files[@]}"; do
-  [[ -f "$ROOT/$file" ]] || continue
-  [[ $'\n'"$pinned"$'\n' == *$'\n'"$file"$'\n'* ]] && continue
+  [[ -f "$ROOT/$file" && ! -v pinned["$file"] ]] || continue
   count=$((count + 1))
   comment='^[[:space:]]*#'
   [[ "$file" == *.rs ]] && comment='^[[:space:]]*//'

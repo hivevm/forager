@@ -440,13 +440,15 @@ run "Shell lint" scripts/check-shell.sh
 run "Rust toolchain and tools" scripts/install-tools.sh
 # The fuzz script's self-test reads its fixture manifests with the pinned toolchain the line
 # before installs, and the Rust build needs it; the duplication sensor and its self-test run the
-# jscpd it installs: all start once every check before has ended.
+# jscpd it installs: all start once every check before has ended. 'nuc gate', which the hooks run,
+# reads no settle line and starts these beside the installation: after a pin moves, run
+# scripts/install-tools.sh before the push.
 settle
 run "Fuzz script self-test" scripts/test-fuzz.sh
 run "Rust build, test, lint" scripts/check-rust.sh
 # The browser test opens a browser only where FORAGER_BROWSER_TEST=required, as in CI; elsewhere it
 # returns at once. With the variable set it builds the bundle first, which the Rust build does too,
-# so it starts once that has ended.
+# so it starts once that has ended, but under 'nuc gate', which may run the two at once.
 # Verifies: TST-browser-test-in-ci-job
 settle
 run "Browser test" scripts/check-browser.sh

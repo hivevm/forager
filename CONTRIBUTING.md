@@ -376,11 +376,9 @@ Doubts, in the field "A derived project acts on".
    [`scripts/sensor-rule-load.sh`](scripts/sensor-rule-load.sh) on `main`, and that of the same
    script with `--root` on a worktree of the last tag: the words a session starts from, before
    and after.
-4. Follow the draft notes in a clone of a derived project on the last tag, and correct what they
-   miss, before a review reads them.
-5. Tag the merge commit of the pull request of step 1 with those notes as its annotation:
+4. Tag the merge commit of the pull request of step 1 with those notes as its annotation:
    `git tag -a vX.Y.Z -F .scratch/<notes>.md <merge>`, then `git push origin vX.Y.Z`.
-6. Build the GitHub release from that tag, with the same notes.
+5. Build the GitHub release from that tag, with the same notes.
 
 The sensor reads git only, so [`scripts/check-all.sh`](scripts/check-all.sh) runs it and prints
 its list on every run; step 2 runs it alone, after the tags are fetched, or with `--since <tag>`.
