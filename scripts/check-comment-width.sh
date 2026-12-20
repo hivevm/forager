@@ -17,6 +17,9 @@
 # A line that starts '# Inputs:' passes at any width: scripts/check-all.sh reads only the first
 # line of a self-test that starts with it, so its paths cannot be wrapped onto a second line.
 #
+# A hook the blob list .githooks/nuc.blobs pins is not read: it is another repository's file, and
+# wrapping a line would break its pin (NUC-hooks-run-nuc §2, scripts/lib/pin.sh).
+#
 # Characters are counted, not bytes, as a comment may hold '×' or 'π'. A line that starts with
 # code is not read, so a string literal, a raw string of a fixture, and a comment after code on its
 # line are beyond this check's reach; so is a block comment. A line of a raw string or of a
@@ -39,6 +42,8 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib/bash.sh"
 
 # shellcheck source-path=SCRIPTDIR source=lib/root.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/root.sh"
+# shellcheck source-path=SCRIPTDIR source=lib/pin.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib/pin.sh"
 usage="scripts/check-comment-width.sh [--root <dir>]"
 enter_root "${BASH_SOURCE[0]}" "$usage" "$@"
 rest_args "${BASH_SOURCE[0]}" "$usage" 0 "${ARGS[@]}"
@@ -57,10 +62,12 @@ if ! wait "$!"; then
   exit 1
 fi
 
+pinned="$(pinned_files "$ROOT")"
 failures=0
 count=0
 for file in "${files[@]}"; do
   [[ -f "$ROOT/$file" ]] || continue
+  [[ $'\n'"$pinned"$'\n' == *$'\n'"$file"$'\n'* ]] && continue
   count=$((count + 1))
   comment='^[[:space:]]*#'
   [[ "$file" == *.rs ]] && comment='^[[:space:]]*//'

@@ -147,6 +147,13 @@ expect_check "a script under scripts/lib/ is read, its indentation counted" \
 dir="$(repo hook "$(line '# ' 101)" .githooks/pre-commit)"
 expect_check "a git hook is read" "$dir" 1 ".githooks/pre-commit:1: 101 characters"
 
+dir="$(repo hook-pinned "$(line '# ' 101)" .githooks/pre-commit)"
+printf '%040d pre-commit\n' 0 > "$dir/.githooks/nuc.blobs"
+printf '%s\n' "$(line '# ' 101)" > "$dir/.githooks/pre-push"
+REJECT=".githooks/pre-commit:1:" expect_check \
+  "a hook the blob list pins is not read, while one it does not name is" \
+  "$dir" 1 ".githooks/pre-push:1: 101 characters"
+
 dir="$(repo skill "$(line '# ' 101)" .agents/skills/x/claim.sh)"
 expect_check "a skill's script is read" "$dir" 1 ".agents/skills/x/claim.sh:1: 101 characters"
 
