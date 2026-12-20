@@ -220,10 +220,6 @@ trap stop EXIT
 # returns that job again, as though a running check had ended.
 drain() { while ((running > $1)); do wait -n; running=$((running - 1)); flush; done; }
 
-# settle — wait until every check started so far has ended, for a line of the list that needs
-# what an earlier one leaves behind.
-settle() { drain 0; }
-
 # One run at a time per user and machine: a second run, such as a reviewer's beside an
 # implementer's in another worktree, waits for the lock and says so, since two at once overload the
 # machine until timed tests fail. The lock is a directory, which mkdir creates or refuses at once,
@@ -342,6 +338,14 @@ flush() {
 # On instruction: scripts/generate-example.sh — its self-test runs it twice
 # On instruction: scripts/install-shellcheck.sh — install-tools.sh and the CI job run it
 # On instruction: scripts/install-jscpd.sh — install-tools.sh and the CI job run it
+# The steps that need the pinned tools run in scripts/check-toolchain.sh, after it installs them.
+# 'nuc gate', which the hooks run, starts every line of this list side by side, so their order
+# stands in that script (OPS-toolchain-in-one-ci-job §3):
+# On instruction: scripts/install-tools.sh — check-toolchain.sh and the CI job run it
+# On instruction: scripts/test-fuzz.sh — check-toolchain.sh runs it
+# On instruction: scripts/test-sensor-duplication.sh — check-toolchain.sh runs it
+# On instruction: scripts/check-rust.sh — check-toolchain.sh runs it
+# On instruction: scripts/check-browser.sh — check-toolchain.sh runs it
 
 # The hooks pre-commit and pre-merge-commit run the documentation check by its label, by 'nuc gate
 # --only "Documentation consistency"', so the label stays as it is.
@@ -437,22 +441,8 @@ run "Hooks pin self-test" scripts/test-check-hooks.sh
 run "Hooks pin" scripts/check-hooks.sh
 run "Shell lint self-test" scripts/test-check-shell.sh
 run "Shell lint" scripts/check-shell.sh
-run "Rust toolchain and tools" scripts/install-tools.sh
-# The fuzz script's self-test reads its fixture manifests with the pinned toolchain the line
-# before installs, and the Rust build needs it; the duplication sensor and its self-test run the
-# jscpd it installs: all start once every check before has ended. 'nuc gate', which the hooks run,
-# reads no settle line and starts these beside the installation: after a pin moves, run
-# scripts/install-tools.sh before the push.
-settle
-run "Fuzz script self-test" scripts/test-fuzz.sh
-run "Rust build, test, lint" scripts/check-rust.sh
-# The browser test opens a browser only where FORAGER_BROWSER_TEST=required, as in CI; elsewhere it
-# returns at once. With the variable set it builds the bundle first, which the Rust build does too,
-# so it starts once that has ended, but under 'nuc gate', which may run the two at once.
-# Verifies: TST-browser-test-in-ci-job
-settle
-run "Browser test" scripts/check-browser.sh
-run "Duplication sensor self-test" scripts/test-sensor-duplication.sh
+run "Toolchain check self-test" scripts/test-check-toolchain.sh
+run "Rust toolchain, build, test, lint, browser" scripts/check-toolchain.sh
 run "Duplication sensor" scripts/sensor-duplication.sh
 # The adapter of each host (NUC-host-is-an-adapter §3): every self-test, check, and sensor of a
 # subdirectory of scripts/host/, found by its name, but a sensor whose header says it runs on
