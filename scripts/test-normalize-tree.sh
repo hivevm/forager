@@ -6,8 +6,8 @@
 #
 # Every ADR of a copy of this repository is moved to a new identifier, its file renamed, and the
 # criteria of the specification in a cycle; every other self-test still passes in the copy. So no
-# fixture carries a literal identifier whose move by a re-cut would break it. scripts/test-fixture-git-env.sh
-# runs every self-test itself, so it is not run.
+# fixture carries a literal identifier whose move by a re-cut would break it.
+# scripts/test-fixture-git-env.sh runs every self-test itself, so it is not run.
 # scripts/test-normalize-remap.sh holds the cases of the script on fixtures.
 #
 # Inputs: .agents/skills/normalize/ scripts/lib/pin.sh docs/adr/ docs/SPECIFICATION.md
