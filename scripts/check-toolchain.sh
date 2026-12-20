@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# Check: the steps that need the pinned tools, run after the tools are installed
+# (OPS-toolchain-in-one-ci-job §3, TST-browser-test-in-ci-job).
+#
+# scripts/check-all.sh lists this script on one 'run' line. Its steps run one after another, in
+# this order:
+#   1. scripts/install-tools.sh installs the pinned toolchain, the cargo tools, ShellCheck, and
+#      jscpd; where it fails, no other step runs;
+#   2. scripts/test-fuzz.sh reads its fixture manifests with the pinned toolchain;
+#   3. scripts/test-sensor-duplication.sh runs the pinned jscpd;
+#   4. scripts/check-rust.sh builds, tests, and lints the workspace;
+#   5. scripts/check-browser.sh, once the Rust build has ended, since both may build the bundle.
+# The hooks run the runner's list by 'nuc gate', which starts every 'run' line side by side and
+# knows no order between them (NUC-checks-are-bash §3); the order stands here instead.
+# Steps 2 to 5 all run, and the check fails where any of them fails.
+#
+# Usage: bash scripts/check-toolchain.sh [--root <dir>]
+# The steps are the scripts under the root's scripts/, this repository unless --root names another;
+# scripts/test-check-toolchain.sh passes fixtures.
+# Exit code 0 when every step passes, 2 on an argument it does not read or a root that is no
+# directory, 1 otherwise.
+set -uo pipefail
+
+# shellcheck source-path=SCRIPTDIR source=lib/bash.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib/bash.sh"
+
+# shellcheck source-path=SCRIPTDIR source=lib/root.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib/root.sh"
+usage="scripts/check-toolchain.sh [--root <dir>]"
+enter_root "${BASH_SOURCE[0]}" "$usage" "$@"
+rest_args "${BASH_SOURCE[0]}" "$usage" 0 "${ARGS[@]}"
+
+step() { printf '\n--> %s\n' "$1"; }
+
+step "scripts/install-tools.sh"
+if ! bash scripts/install-tools.sh; then
+  echo "check-toolchain: the tools did not install, so no step that needs them ran" >&2
+  exit 1
+fi
+
+failed=()
+# Verifies: TST-browser-test-in-ci-job
+for script in scripts/test-fuzz.sh scripts/test-sensor-duplication.sh scripts/check-rust.sh \
+  scripts/check-browser.sh; do
+  step "$script"
+  bash "$script" || failed+=("$script")
+done
+
+if ((${#failed[@]})); then
+  echo "check-toolchain: FAILED: ${failed[*]}" >&2
+  exit 1
+fi
+echo "check-toolchain: passed (the tools and 4 steps)."

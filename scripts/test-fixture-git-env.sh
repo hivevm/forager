@@ -49,8 +49,8 @@ done
 for test in "$ROOT"/scripts/test-*.sh "$ROOT"/scripts/host/*/test-*.sh; do
   [[ -f "$test" ]] || continue
   name="$(basename "$test")"
-  # Itself, and the normalize self-test, which runs every self-test in a copy of the tree.
-  [[ "$name" == "$SELF" || "$name" == test-normalize-remap.sh ]] && continue
+  # Itself, and the normalize tree self-test, which runs every self-test in a copy of the tree.
+  [[ "$name" == "$SELF" || "$name" == test-normalize-tree.sh ]] && continue
   grep -qE '\bgit ' "$test" || continue
   if ! GIT_DIR="$decoy/.git" bash "$test" > "$work/out" 2>&1; then
     failed=$((failed + 1))

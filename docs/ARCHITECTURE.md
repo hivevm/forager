@@ -6,10 +6,7 @@
 > is updated in the same change as the structure it describes
 > ([NUC-documents-are-fixed](adr/NUC-documents-are-fixed.md)).
 >
-> **Last design revision:** 2026-11-19, due after 50 changes. The revision that took the count
-> moves the date; the number is this project's to set; a sensor counts the changes outside
-> `docs/` since the commit that set the date, leaves out those a closed spec covers, and says when
-> the next is due
+> **Last design revision:** 2026-11-19, due after 50 changes. The number is this project's to set
 > ([NUC-design-is-revised §4](adr/NUC-design-is-revised.md)).
 
 ## Context
@@ -28,8 +25,9 @@ encodes the image or hands it to the page.
 The repository's own tooling meets another host, the one that holds the repository. That host is
 reached through its adapter alone: what it reads and the scripts that call it, on GitHub `.github/`
 and `scripts/host/github/`. The other scripts and their library, the git hooks, and the scripts of
-the skills need git and bash, the project's own the Rust toolchain besides, and the hooks `nuc`
-([NUC-host-is-an-adapter](adr/NUC-host-is-an-adapter.md)).
+the skills need git and bash, and the project's own the Rust toolchain besides
+([NUC-host-is-an-adapter](adr/NUC-host-is-an-adapter.md)). The hooks hand their work to `nuc` where
+it is installed ([NUC-hooks-run-nuc](adr/NUC-hooks-run-nuc.md)).
 
 ## Building blocks
 

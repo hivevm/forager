@@ -32,11 +32,13 @@
 # tree against the merge base with origin/main, else main, untracked files included. A path in
 # that line is a file, or with a trailing '/' a directory. A self-test without the line or naming
 # a path that does not exist runs, and so does everything on main or without such a merge base.
-# The checks, the sensors, and a project's build, test, and lint always run. The hooks run this
-# mode before a push and on the conclusion of a conflicted merge. CI runs every self-test of a
+# The checks, the sensors, and a project's build, test, and lint always run. Where nuc is
+# installed, the hooks run this list in this mode, by 'nuc gate --changed', before a push and on the
+# conclusion of a conflicted merge (NUC-checks-are-bash §3). CI runs every self-test of a
 # pull request that changes a path under scripts/, .agents/skills/, or .githooks/, and on main, so
 # a change of a script is still decided before it reaches main; any other pull request runs a
-# self-test by its inputs, as this mode does.
+# self-test by its inputs, as this mode does. A self-test that repeats the others, as its header
+# says, runs by its inputs on every pull request.
 #
 # Pure bash + coreutils/git. The individual checks state their own dependencies — the shell lint
 # needs ShellCheck and skips itself with a notice where it is missing.
@@ -117,11 +119,14 @@ fi
 # On a pull request, which CI names with --ci, a self-test runs as in changed mode, by the paths
 # the pull request changes from its merge base with the target to the head checked out. A pull
 # request that changes a path under scripts/, .agents/skills/, or .githooks/ runs every self-test:
-# there an '# Inputs:' line that names too little would let a red self-test reach main. Where the
+# there an '# Inputs:' line that names too little would let a red self-test reach main. One whose
+# header has a '# Repeats the others:' line runs the other self-tests again, so it costs about what
+# they do, and it runs by its inputs on every pull request. Where the
 # checkout is the merge of the head into the target, as CI's is, the first parent is the target
 # as merged, which the base CI names may lag. A base that names no commit here runs every
 # self-test, and the runner says so. A push to main and the weekly run name no pull request, and
 # every self-test runs (NUC-checks-are-bash §6).
+every_test=0
 skipped_note="neither it nor its inputs changed against main"
 if [[ -n "${ci[0]:-}" ]]; then
   changed_mode=0
@@ -139,18 +144,20 @@ if [[ -n "${ci[0]:-}" ]]; then
     skipped_note="neither it nor its inputs changed in the pull request; the run on main runs it"
     for c in "${changed[@]}"; do
       case "$c" in
-        scripts/* | .agents/skills/* | .githooks/*) changed_mode=0; break ;;
+        scripts/* | .agents/skills/* | .githooks/*) every_test=1; break ;;
       esac
     done
   fi
 fi
 
 # needs_run <script> — whether a script runs in changed mode: it is no self-test, it names no
-# inputs or one that does not exist, or a changed path is the self-test or one of its inputs.
+# inputs or one that does not exist, or a changed path is the self-test or one of its inputs. Where
+# every self-test runs, so does each but one that repeats the others.
 needs_run() {
   local script="$1" line path c
   local -a inputs
   [[ "${script##*/}" == test-*.sh ]] || return 0
+  ((!every_test)) || grep -q '^# Repeats the others:' "$ROOT/$script" || return 0
   line="$(grep -m1 '^# Inputs:' "$ROOT/$script")" || return 0
   read -r -a inputs <<< "${line#"# Inputs:"}"
   ((${#inputs[@]})) || return 0
@@ -212,10 +219,6 @@ trap stop EXIT
 # the last check started when that check ended before 'wait' got to it, and a later 'wait -n'
 # returns that job again, as though a running check had ended.
 drain() { while ((running > $1)); do wait -n; running=$((running - 1)); flush; done; }
-
-# settle — wait until every check started so far has ended, for a line of the list that needs
-# what an earlier one leaves behind.
-settle() { drain 0; }
 
 # One run at a time per user and machine: a second run, such as a reviewer's beside an
 # implementer's in another worktree, waits for the lock and says so, since two at once overload the
@@ -335,7 +338,17 @@ flush() {
 # On instruction: scripts/generate-example.sh — its self-test runs it twice
 # On instruction: scripts/install-shellcheck.sh — install-tools.sh and the CI job run it
 # On instruction: scripts/install-jscpd.sh — install-tools.sh and the CI job run it
+# The steps that need the pinned tools run in scripts/check-toolchain.sh, after it installs them.
+# 'nuc gate', which the hooks run, starts every line of this list side by side, so their order
+# stands in that script (OPS-toolchain-in-one-ci-job §3):
+# On instruction: scripts/install-tools.sh — check-toolchain.sh and the CI job run it
+# On instruction: scripts/test-fuzz.sh — check-toolchain.sh runs it
+# On instruction: scripts/test-sensor-duplication.sh — check-toolchain.sh runs it
+# On instruction: scripts/check-rust.sh — check-toolchain.sh runs it
+# On instruction: scripts/check-browser.sh — check-toolchain.sh runs it
 
+# The hooks pre-commit and pre-merge-commit run the documentation check by its label, by 'nuc gate
+# --only "Documentation consistency"', so the label stays as it is.
 run "Documentation self-test" scripts/test-check-docs.sh
 run "Documentation consistency" scripts/check-docs.sh
 run "Budget check self-test" scripts/test-check-budget.sh
@@ -346,6 +359,7 @@ run "Table reader self-test" scripts/test-rows.sh
 run "Inactive ADR references self-test" scripts/test-check-inactive-adr-refs.sh
 run "Inactive ADR references" scripts/check-inactive-adr-refs.sh
 run "Normalize map self-test" scripts/test-normalize-remap.sh
+run "Normalize tree self-test" scripts/test-normalize-tree.sh
 # The readiness script rebases a branch on a human's instruction, as step 7 of
 # Integration branches in CONTRIBUTING.md; its self-test runs here.
 # On instruction: scripts/ready-for-main.sh
@@ -427,20 +441,8 @@ run "Hooks pin self-test" scripts/test-check-hooks.sh
 run "Hooks pin" scripts/check-hooks.sh
 run "Shell lint self-test" scripts/test-check-shell.sh
 run "Shell lint" scripts/check-shell.sh
-run "Rust toolchain and tools" scripts/install-tools.sh
-# The fuzz script's self-test reads its fixture manifests with the pinned toolchain the line
-# before installs, and the Rust build needs it; the duplication sensor and its self-test run the
-# jscpd it installs: all start once every check before has ended.
-settle
-run "Fuzz script self-test" scripts/test-fuzz.sh
-run "Rust build, test, lint" scripts/check-rust.sh
-# The browser test opens a browser only where FORAGER_BROWSER_TEST=required, as in CI; elsewhere it
-# returns at once. With the variable set it builds the bundle first, which the Rust build does too,
-# so it starts once that has ended.
-# Verifies: TST-browser-test-in-ci-job
-settle
-run "Browser test" scripts/check-browser.sh
-run "Duplication sensor self-test" scripts/test-sensor-duplication.sh
+run "Toolchain check self-test" scripts/test-check-toolchain.sh
+run "Rust toolchain, build, test, lint, browser" scripts/check-toolchain.sh
 run "Duplication sensor" scripts/sensor-duplication.sh
 # The adapter of each host (NUC-host-is-an-adapter §3): every self-test, check, and sensor of a
 # subdirectory of scripts/host/, found by its name, but a sensor whose header says it runs on
