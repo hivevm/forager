@@ -40,6 +40,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib/root.sh"
 usage="scripts/sensor-duplication.sh [--root <dir>]"
 enter_root "${BASH_SOURCE[0]}" "$usage" "$@"
 rest_args "${BASH_SOURCE[0]}" "$usage" 0 "${ARGS[@]}"
+named_jscpd="${JSCPD:-}"
 JSCPD="${JSCPD:-jscpd}"
 
 if [[ ! -f "$ROOT/.jscpd.json" ]]; then
@@ -50,6 +51,13 @@ fi
 pinned="$(sed -n 's/^JSCPD_VERSION="\(.*\)"$/\1/p' "$installer" 2>/dev/null)"
 if [[ -z "$pinned" ]]; then
   echo "Duplication sensor: no pinned version found — $installer names none on a JSCPD_VERSION=\"…\" line." >&2
+  exit 1
+fi
+# Without a jscpd the caller names, the sensor installs the pinned one first, which the installer
+# skips where it is already at its version: the hooks start this line beside
+# scripts/check-toolchain.sh, whose installation would otherwise race it (NUC-checks-are-bash §3).
+if [[ -z "$named_jscpd" ]] && ! bash "$installer" > /dev/null; then
+  echo "Duplication sensor: scripts/install-jscpd.sh did not install the pinned jscpd." >&2
   exit 1
 fi
 if ! running="$("$JSCPD" --version 2>/dev/null)"; then
