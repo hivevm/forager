@@ -93,5 +93,5 @@ What the harness relies on mechanically is already checked:
 - the required checks;
 - the Code Owners review of the repository settings, listed under **Repository settings** in
   [`CONTRIBUTING.md`](../../CONTRIBUTING.md);
-- [`scripts/sensor-plan-frontier.sh`](../../scripts/sensor-plan-frontier.sh), which lists the
+- `nuc sense plan-frontier`, which ported `scripts/sensor-plan-frontier.sh`, and which lists the
   tickets a dispatching session may claim.
