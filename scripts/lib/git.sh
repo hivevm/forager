@@ -1,4 +1,7 @@
 # shellcheck shell=bash
+# A copy of the library of NUC v0.14.5, which Forager's own scripts still source: v0.15.0 removed
+# scripts/lib/ and keeps no copy of it (step 7 of its notes). The comments below are that
+# release's and name its scripts.
 # What the checks and sensors ask git the same way. Sourced by scripts/check-all.sh and by the
 # sensors that compare a change with main.
 

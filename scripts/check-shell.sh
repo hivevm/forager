@@ -12,14 +12,14 @@
 #
 # ShellCheck is the one check dependency beyond bash + coreutils/git, held to the one version
 # scripts/install-shellcheck.sh pins (OPS-toolchain-in-one-ci-job), which the Dev Container
-# installs on creation through scripts/install-tools.sh and the job of CI before the runner, so
+# installs on creation through scripts/install-tools.sh and the job of CI before the gate step, so
 # that a script passes or fails alike in both. Elsewhere, when shellcheck is not on PATH, the check
 # skips itself with a notice instead of failing (CI remains the enforcing gate); in a CI run
 # (CI=true) a missing shellcheck is an error, never a silent skip. A shellcheck of another version
 # names both versions; in a CI run it fails the lint, elsewhere it runs with a warning.
 #
 # Beyond ShellCheck it refuses GNU sed's in-place flag, `sed -i`, which BSD sed on macOS reads as
-# taking a suffix: check-all.sh, and with it the pre-push hook, runs on any host. Comment lines are
+# taking a suffix: nuc gate, and with it the pre-push hook, runs on any host. Comment lines are
 # not read. The rule reads the options right after `sed`, so it misses a flag after a script
 # (`sed -e S -i f`), and it reads text, so it flags the words inside a quoted string or after a
 # trailing comment; spell those differently.
@@ -57,7 +57,7 @@
 #      the floor believe.
 #   shell/root
 #      A script scripts/*.sh or scripts/host/<host>/*.sh but the self-tests and check-all.sh calls
-#      enter_root of scripts/lib/root.sh on a line of its own, and exits 2 with its file name on
+#      enter_root of .agents/lib/root.sh on a line of its own, and exits 2 with its file name on
 #      --verbose and on a --root that is no directory (NUC-checks-are-bash §9). Without --root it
 #      reads the repository two levels above scripts/lib/. A finding names the call and the
 #      Project Layout of CONTRIBUTING.md, where a project reads the rule. A script that declares
@@ -70,7 +70,7 @@
 #      before ';;', a shift alone, 'set -- "${@:2}"', or a 'fi', 'done', or 'esac'; an option
 #      shifted alone is a flag. One read as
 #      'shift; x="$1"' is not seen. The usage is read from the script's first line 'usage="', with
-#      usage_valued of scripts/lib/root.sh, as enter_root reads it.
+#      usage_valued of .agents/lib/root.sh, as enter_root reads it.
 #
 # Usage:
 #     scripts/check-shell.sh [--root <dir>]        (or: bash scripts/check-shell.sh)
@@ -81,11 +81,11 @@
 
 set -uo pipefail
 
-# shellcheck source-path=SCRIPTDIR source=lib/bash.sh
-source "$(dirname "${BASH_SOURCE[0]}")/lib/bash.sh"
+# shellcheck source-path=SCRIPTDIR source=../.agents/lib/bash.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/bash.sh"
 
-# shellcheck source-path=SCRIPTDIR source=lib/root.sh
-source "$(dirname "${BASH_SOURCE[0]}")/lib/root.sh"
+# shellcheck source-path=SCRIPTDIR source=../.agents/lib/root.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/root.sh"
 # shellcheck source-path=SCRIPTDIR source=lib/host.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/host.sh"
 usage="scripts/check-shell.sh [--root <dir>]"
@@ -199,7 +199,7 @@ away="$(mktemp -d)" || { echo "Shell lint: no temporary directory." >&2; exit 1;
 trap 'rm -rf "$away"' EXIT
 ROOT_RULE="a script under scripts/ reads its own repository, or another one only as --root <dir>,"
 ROOT_RULE+=" through its own line 'enter_root \"\${BASH_SOURCE[0]}\" \"\$usage\" \"\$@\"', then"
-ROOT_RULE+=" rest_args, of scripts/lib/root.sh (CONTRIBUTING.md, Project Layout;"
+ROOT_RULE+=" rest_args, of .agents/lib/root.sh (CONTRIBUTING.md, Project Layout;"
 ROOT_RULE+=" NUC-checks-are-bash §9)"
 # Each option a script's own code reads with a value, as the header says of the rule shell/root.
 # shellcheck disable=SC2016  # the dollar signs are awk's
@@ -229,7 +229,7 @@ for f in "${scripts[@]}"; do
     out="$(cd "$away" && BASH_GUARD_VERSION=3.2 bash "$f" ${held:+--root "$away"} 2>&1)"; rc=$?
     if ((rc != 2)) || [[ "$out" != "$name: the checks need bash 4.4 or later"*"this is bash 3.2"* ]]; then
       echo "$rel: sources the bash floor and does not stop below bash 4.4 with its name (exit $rc)" \
-        "— scripts/lib/bash.sh, sourced as its first act, stops it (NUC-checks-are-bash §1)" \
+        "— .agents/lib/bash.sh, sourced as its first act, stops it (NUC-checks-are-bash §1)" \
         "[shell/bash-floor:silent]"
       failed=1
     fi
@@ -245,7 +245,7 @@ for f in "${scripts[@]}"; do
   while IFS= read -r opt; do
     [[ "$valued" == *" $opt "* ]] && continue
     echo "$rel: reads a value after '$opt', which its usage does not write as '$opt <value>' —" \
-      "enter_root reads the options that take a value from the usage (scripts/lib/root.sh)" \
+      "enter_root reads the options that take a value from the usage (.agents/lib/root.sh)" \
       "[shell/root:valued]"
     failed=1
   done < <(awk "$VALUE_READS" "$f" | sort -u)

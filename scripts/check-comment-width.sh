@@ -14,11 +14,11 @@
 #     *.yml, the workflows of CI among them;
 #   - the line, its indentation included, is longer than 100 characters.
 #
-# A line that starts '# Inputs:' passes at any width: scripts/check-all.sh reads only the first
+# A line that starts '# Inputs:' passes at any width: nuc gate reads only the first
 # line of a self-test that starts with it, so its paths cannot be wrapped onto a second line.
 #
 # A hook the blob list .githooks/nuc.blobs pins is not read: it is another repository's file, and
-# wrapping a line would break its pin (NUC-hooks-run-nuc §2, scripts/lib/pin.sh).
+# wrapping a line would break its pin (NUC-hooks-run-nuc §2, .agents/lib/pin.sh).
 #
 # Characters are counted, not bytes, as a comment may hold '×' or 'π'. A line that starts with
 # code is not read, so a string literal, a raw string of a fixture, and a comment after code on its
@@ -37,13 +37,13 @@ set -uo pipefail
 # shellcheck disable=SC2046
 unset $(git rev-parse --local-env-vars)
 
-# shellcheck source-path=SCRIPTDIR source=lib/bash.sh
-source "$(dirname "${BASH_SOURCE[0]}")/lib/bash.sh"
+# shellcheck source-path=SCRIPTDIR source=../.agents/lib/bash.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/bash.sh"
 
-# shellcheck source-path=SCRIPTDIR source=lib/root.sh
-source "$(dirname "${BASH_SOURCE[0]}")/lib/root.sh"
-# shellcheck source-path=SCRIPTDIR source=lib/pin.sh
-source "$(dirname "${BASH_SOURCE[0]}")/lib/pin.sh"
+# shellcheck source-path=SCRIPTDIR source=../.agents/lib/root.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/root.sh"
+# shellcheck source-path=SCRIPTDIR source=../.agents/lib/pin.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/pin.sh"
 usage="scripts/check-comment-width.sh [--root <dir>]"
 enter_root "${BASH_SOURCE[0]}" "$usage" "$@"
 rest_args "${BASH_SOURCE[0]}" "$usage" 0 "${ARGS[@]}"

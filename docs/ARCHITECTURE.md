@@ -24,10 +24,11 @@ encodes the image or hands it to the page.
 
 The repository's own tooling meets another host, the one that holds the repository. That host is
 reached through its adapter alone: what it reads and the scripts that call it, on GitHub `.github/`
-and `scripts/host/github/`. The other scripts and their library, the git hooks, and the scripts of
-the skills need git and bash, and the project's own the Rust toolchain besides
-([NUC-host-is-an-adapter](adr/NUC-host-is-an-adapter.md)). The hooks hand their work to `nuc` where
-it is installed ([NUC-hooks-run-nuc](adr/NUC-hooks-run-nuc.md)).
+and `scripts/host/github/`. `nuc` runs the checks, by the rules and the list it carries and the
+`[[check]]` tables of `nuc.toml`, and the git hooks hand their work to it where it is installed
+([NUC-hooks-run-nuc](adr/NUC-hooks-run-nuc.md)). Forager's own scripts under `scripts/`, the
+scripts of the skills, and their libraries need git and bash, and the project's own the Rust
+toolchain besides ([NUC-host-is-an-adapter](adr/NUC-host-is-an-adapter.md)).
 
 ## Building blocks
 

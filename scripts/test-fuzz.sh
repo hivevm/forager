@@ -70,9 +70,9 @@ fixture() {
   local dir="$work/$1" body="$2"
   shift 2
   mkdir -p "$dir/scripts" "$dir/fuzz/src" "$dir/fuzz/fuzz_targets" "$dir/fuzz/elsewhere"
-  mkdir -p "$dir/scripts/lib"
+  mkdir -p "$dir/.agents/lib"
   cp "$SCRIPT" "$dir/scripts/fuzz.sh"
-  cp "$ROOT/scripts/lib/bash.sh" "$ROOT/scripts/lib/root.sh" "$dir/scripts/lib/"
+  cp "$ROOT/.agents/lib/bash.sh" "$ROOT/.agents/lib/root.sh" "$dir/.agents/lib/"
   cp "$ROOT/rust-toolchain.toml" "$dir/rust-toolchain.toml"
   printf '[package]\nname = "fixture-fuzz"\nversion = "0.0.0"\nedition = "2021"\n' \
     > "$dir/fuzz/Cargo.toml"

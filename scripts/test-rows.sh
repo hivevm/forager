@@ -2,7 +2,7 @@
 #
 # Self-test of table_rows, the strict reader of a fixture table in scripts/lib/rows.sh, on the
 # patterns of the self-tests that read through it: a row whose first field is pass or fail, and a
-# row whose first field is a rule key of check-docs.sh or 'all'.
+# row whose first field is a rule key or 'all'.
 #
 # Each case feeds the reader one line and asserts what it prints as a row, what it says on stderr,
 # and how many lines it failed on: a row is printed and fails nothing; a blank line, a line of
@@ -17,8 +17,8 @@
 
 set -uo pipefail
 
-# shellcheck source-path=SCRIPTDIR source=lib/selftest.sh
-source "$(dirname "${BASH_SOURCE[0]}")/lib/selftest.sh"
+# shellcheck source-path=SCRIPTDIR source=../.agents/lib/selftest.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/selftest.sh"
 # shellcheck source-path=SCRIPTDIR source=lib/rows.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/rows.sh"
 

@@ -52,11 +52,11 @@ it after creation (OPS-toolchain-in-one-ci-job, OPS-dev-container-adds-rust).
 - **Build:** `cargo build --workspace`
 - **Test:** `cargo test --workspace`
 - **Lint:** `bash scripts/check-rust.sh` — formatting, clippy, tests, the `wasm32-unknown-unknown`
-  build, the WebAssembly bundle and its size, and `cargo deny`; `scripts/check-all.sh` runs it with
-  the repository's other checks
+  build, the WebAssembly bundle and its size, and `cargo deny`; `nuc gate` runs it with the
+  repository's other checks, through the check `scripts/check-toolchain.sh` of
+  [`nuc.toml`](nuc.toml)
 - **Duplication:** `bash scripts/sensor-duplication.sh` — jscpd's report of the clones in the
-  Rust and bash files, each with its two places; it fails on no count, and `scripts/check-all.sh`
-  runs it
+  Rust and bash files, each with its two places; it fails on no count, and `nuc gate` runs it
 - **Run:** `cargo run -p forager-cli -- read <mapfile>`, or
   `cargo run -p forager-cli -- render <mapfile> --source <layer>=<file.geojson> -o <image.png>`
 - **Browser example:** `bash scripts/build-web.sh`, then `cargo run -p forager-dev-server` and open
@@ -135,7 +135,7 @@ is refused in the browser.
 
 ## Template
 
-- **Template release:** v0.14.5 — the release of [NUC](https://github.com/hivevm/nuc) this
+- **Template release:** v0.15.0 — the release of [NUC](https://github.com/hivevm/nuc) this
   repository carries; a project moves the line when it takes up a later one
   ([NUC-releases-are-semver-tags §5](docs/adr/NUC-releases-are-semver-tags.md)).
 

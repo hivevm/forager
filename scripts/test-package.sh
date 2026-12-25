@@ -18,8 +18,8 @@
 # Inputs: scripts/package.sh scripts/lib/ THIRD-PARTY-NOTICES.md LICENSE LICENSE-APACHE
 # Exit code 0 when every case passes, 1 otherwise.
 
-# shellcheck source-path=SCRIPTDIR source=lib/selftest.sh
-source "$(dirname "${BASH_SOURCE[0]}")/lib/selftest.sh"
+# shellcheck source-path=SCRIPTDIR source=../.agents/lib/selftest.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/selftest.sh"
 # shellcheck source-path=SCRIPTDIR source=lib/expect.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/expect.sh"
 
@@ -126,10 +126,10 @@ check "check_archives, sourced, returns non-zero on a missing file and the shell
 # with cargo and rustc stubbed on PATH and scripts/build-web.sh stubbed in the tree: each stub
 # writes what the real one would, and records how it was called.
 tree="$work/tree"
-mkdir -p "$tree/scripts/lib" "$tree/stubs" "$tree/target/web"
+mkdir -p "$tree/scripts/lib" "$tree/.agents/lib" "$tree/stubs" "$tree/target/web"
 cp "$ROOT/scripts/package.sh" "$tree/scripts/"
-cp "$ROOT/scripts/lib/notice.sh" "$ROOT/scripts/lib/package.sh" "$ROOT/scripts/lib/bash.sh" \
-  "$ROOT/scripts/lib/root.sh" "$tree/scripts/lib/"
+cp "$ROOT/scripts/lib/notice.sh" "$ROOT/scripts/lib/package.sh" "$tree/scripts/lib/"
+cp "$ROOT/.agents/lib/bash.sh" "$ROOT/.agents/lib/root.sh" "$tree/.agents/lib/"
 cp "$ROOT/THIRD-PARTY-NOTICES.md" "$ROOT/LICENSE" "$ROOT/LICENSE-APACHE" "$tree/"
 printf '[workspace]\nmembers = []\n\n[workspace.package]\nversion = "9.9.9"\nedition = "2024"\n' \
   > "$tree/Cargo.toml"

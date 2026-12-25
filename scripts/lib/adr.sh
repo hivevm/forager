@@ -1,4 +1,7 @@
 # shellcheck shell=bash disable=SC2034 # the variables are the sourcing script's
+# A copy of the library of NUC v0.14.5, which Forager's own scripts still source: v0.15.0 removed
+# scripts/lib/ and keeps no copy of it (step 7 of its notes). The comments below are that
+# release's and name its scripts.
 # The header of an ADR, read one way by every script that reads it: a header field is the list
 # item '- **<Name>:** …' that docs/adr/template.md writes (NUC-adrs-are-named-by-category).
 # check-docs.sh fails on a field written in any other form, so every other reader may take the

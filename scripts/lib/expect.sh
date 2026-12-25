@@ -5,7 +5,7 @@
 # replaces (NUC-releases-are-semver-tags).
 #
 # The sourcing self-test holds the counters, 'passed' and 'failed', and the temporary directory
-# of its fixtures, 'work', as scripts/lib/selftest.sh defines them.
+# of its fixtures, 'work', as .agents/lib/selftest.sh defines them.
 #
 # Usage, from scripts/test-<name>.sh:
 #     # shellcheck source-path=SCRIPTDIR source=lib/expect.sh

@@ -7,7 +7,7 @@
 # (Q-4), and which render alike natively and in the bindings' wasm32 module run in wasmi (G-9,
 # TST-wasm-renders-in-wasmi), the build of every crate that must run in the browser for
 # wasm32-unknown-unknown (Q-1), the WebAssembly bindings and their size (Q-5) once they exist, and
-# cargo deny (SEC-crates-locked-and-denied). scripts/check-all.sh runs it, in CI too;
+# cargo deny (SEC-crates-locked-and-denied). scripts/check-toolchain.sh runs it, in CI too;
 # the tools come from scripts/install-tools.sh. Two fixture workspaces show that cargo deny refuses
 # a non-permissive licence, that clippy bans hash maps, clocks, and randomness on the output
 # path, hosts and tooling free (Q-2), that it refuses a str sliced at an index it cannot see is a
@@ -19,11 +19,11 @@
 # directory, non-zero otherwise.
 set -euo pipefail
 
-# shellcheck source-path=SCRIPTDIR source=lib/bash.sh
-source "$(dirname "${BASH_SOURCE[0]}")/lib/bash.sh"
+# shellcheck source-path=SCRIPTDIR source=../.agents/lib/bash.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/bash.sh"
 
-# shellcheck source-path=SCRIPTDIR source=lib/root.sh
-source "$(dirname "${BASH_SOURCE[0]}")/lib/root.sh"
+# shellcheck source-path=SCRIPTDIR source=../.agents/lib/root.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/root.sh"
 usage="scripts/check-rust.sh [--root <dir>]"
 enter_root "${BASH_SOURCE[0]}" "$usage" "$@"
 rest_args "${BASH_SOURCE[0]}" "$usage" 0 "${ARGS[@]}"

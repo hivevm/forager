@@ -17,8 +17,8 @@
 
 set -uo pipefail
 
-# shellcheck source-path=SCRIPTDIR source=lib/selftest.sh
-source "$(dirname "${BASH_SOURCE[0]}")/lib/selftest.sh"
+# shellcheck source-path=SCRIPTDIR source=../.agents/lib/selftest.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/selftest.sh"
 # shellcheck source-path=SCRIPTDIR source=lib/expect.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/expect.sh"
 
@@ -193,8 +193,8 @@ REJECT="does not declare" expect_check \
 dir="$(repo unlisted)"
 awk '{ print } /^ALLOWED=\($/ { print "  \"Unlisted::Variant a reason\"" }' "$CHECK" \
   > "$dir/check.sh"
-mkdir -p "$dir/scripts/lib" && cp "$ROOT/scripts/lib/check.sh" "$ROOT/scripts/lib/bash.sh" \
-  "$ROOT/scripts/lib/root.sh" "$dir/scripts/lib/"
+mkdir -p "$dir/scripts/lib" "$dir/.agents/lib" && cp "$ROOT/scripts/lib/check.sh" "$dir/scripts/lib/"
+cp "$ROOT/.agents/lib/bash.sh" "$ROOT/.agents/lib/root.sh" "$dir/.agents/lib/"
 mv "$dir/check.sh" "$dir/scripts/check-fuzz-variants.sh"
 expect "an allowed variant of an enum the check does not list fails" 1 \
   "the allow-list names Unlisted::Variant, but ENUMS lists no Unlisted" \

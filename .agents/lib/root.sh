@@ -1,21 +1,19 @@
 # shellcheck shell=bash
 # The root a script reads and the arguments it refuses, the same way in every script that can run
-# on a repository other than its own. Sourced after scripts/lib/bash.sh and the other libraries,
+# on a repository other than its own. Sourced after .agents/lib/bash.sh and the other libraries,
 # since enter_root changes the directory and a library is found beside the script.
 #
-# Usage, from scripts/<name>.sh:
-#     # shellcheck source-path=SCRIPTDIR source=lib/root.sh
-#     source "$(dirname "${BASH_SOURCE[0]}")/lib/root.sh"
-#     usage="scripts/<name>.sh [--root <dir>] [--own-option] [--own-valued <value>]"
+# Usage, from .agents/skills/<name>/<script>.sh:
+#     # shellcheck source-path=SCRIPTDIR source=../../lib/root.sh
+#     source "$(dirname "${BASH_SOURCE[0]}")/../../lib/root.sh"
+#     usage=".agents/skills/<name>/<script>.sh [--root <dir>] [--own-option] [--own-valued <value>]"
 #     enter_root "${BASH_SOURCE[0]}" "$usage" "$@"
 #     set -- "${ARGS[@]}"
 #     ... the script's own options, each shifted off ...
 #     rest_args "${BASH_SOURCE[0]}" "$usage" <positional arguments it reads> "$@"
 #
 # The usage string is the one place that says which of a script's options take a value: each
-# written '--<name> <value>' in it, the value in angle brackets, does. The rule shell/root of
-# scripts/check-shell.sh fails on an option whose branch in the script reads a value, '$2', that
-# the usage does not write so.
+# written '--<name> <value>' in it, the value in angle brackets, does.
 
 # usage_valued <usage> — sets USAGE_VALUED to the options the usage writes with a value,
 # '--<name> <value>', but --root, each with a space before and after it. A positional argument
@@ -59,8 +57,8 @@ enter_root() {
       shift
     fi
   done
-  # The repository it lives in is the one two levels above this library, scripts/lib/, wherever
-  # the script stands below scripts/, as a host's under scripts/host/<host>/ does.
+  # The repository it lives in is the one two levels above this library, .agents/lib/, wherever
+  # the script that sources it stands, as one under .agents/skills/<name>/ or .github/scripts/ does.
   ((given)) || root="$(dirname "${BASH_SOURCE[0]}")/../.."
   if [[ -z "$root" ]] || ! cd -- "$root" 2>/dev/null; then
     echo "$name: '$root' is not a directory — usage: $usage" >&2

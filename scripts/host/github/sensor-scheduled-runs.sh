@@ -11,9 +11,9 @@
 # state. A workflow without a scheduled run on main is listed too, since GitHub disables a schedule
 # after 60 days without activity in a public repository.
 #
-# On instruction: neither scripts/check-all.sh nor checks.yml runs it, since a red scheduled run
-# is no fault of the branch being checked, and a gate on the network would refuse work for a
-# reason the work does not have. It reports and never fails. Its self-test,
+# On instruction: no [[check]] of nuc.toml declares it, and checks.yml does not run it, since a
+# red scheduled run is no fault of the branch being checked, and a gate on the network would
+# refuse work for a reason the work does not have. It reports and never fails. Its self-test,
 # test-sensor-scheduled-runs.sh beside it, runs it on fixture responses: GH names the command that
 # stands in for gh.
 #
@@ -26,11 +26,11 @@
 
 set -uo pipefail
 
-# shellcheck source-path=SCRIPTDIR source=../../lib/bash.sh
-source "$(dirname "${BASH_SOURCE[0]}")/../../lib/bash.sh"
+# shellcheck source-path=SCRIPTDIR source=../../../.agents/lib/bash.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../../../.agents/lib/bash.sh"
 
-# shellcheck source-path=SCRIPTDIR source=../../lib/root.sh
-source "$(dirname "${BASH_SOURCE[0]}")/../../lib/root.sh"
+# shellcheck source-path=SCRIPTDIR source=../../../.agents/lib/root.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../../../.agents/lib/root.sh"
 usage="scripts/host/github/sensor-scheduled-runs.sh [--root <dir>]"
 enter_root "${BASH_SOURCE[0]}" "$usage" "$@"
 rest_args "${BASH_SOURCE[0]}" "$usage" 0 "${ARGS[@]}"

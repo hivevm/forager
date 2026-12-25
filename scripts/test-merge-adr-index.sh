@@ -4,12 +4,14 @@
 # for docs/adr/README.md (taken from NUC v0.7.0).
 #
 #   On a copy of the repository's files: two branches from the same main that each add an ADR and
-#   its row merge without a conflict on the index, and scripts/check-docs.sh holds the result.
+#   its row merge without a conflict on the index, and the documentation rules of 'nuc check' hold
+#   the result.
 #
 #   The cases on a small index, the rows both sides appended, a rule one or both sides changed, a
-#   line changed right below a row, and the merge without the driver, are the template's, in
-#   scripts/test-git-hooks.sh. That a row both sides changed comes out twice and fails
-#   check-docs.sh is decided by scripts/test-check-docs.sh.
+#   line changed right below a row, and the merge without the driver, are nuc's, as the tests of
+#   its shims and of its rule docs/adr-index. nuc must be on the PATH.
+#
+# Inputs: .githooks/merge-adr-index docs/adr/ nuc.toml
 #
 # Usage:
 #     scripts/test-merge-adr-index.sh
@@ -63,11 +65,11 @@ if g "$repo" merge -q --no-ff -m "merge two" two > /dev/null 2>&1; then
   # Without the branch CI names: the fixture's merge is into its own main, which no check of the
   # branch a pull request names is to read.
   if GITHUB_BASE_REF="" GITHUB_REF_NAME="" GITHUB_ACTIONS="" \
-    bash "$repo/scripts/check-docs.sh" --root "$repo" > "$work/out" 2>&1; then
+    nuc check --repo "$repo" > "$work/out" 2>&1; then
     passed=$((passed + 1))
   else
     failed=$((failed + 1))
-    echo "FAIL: the index two branches merged does not hold check-docs.sh:" >&2
+    echo "FAIL: the index two branches merged does not hold nuc check:" >&2
     sed 's/^/    /' "$work/out" >&2
   fi
 else

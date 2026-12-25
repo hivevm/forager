@@ -3,7 +3,8 @@
 # Packages the two binary artefacts of Forager under target/package/, and holds each to the
 # notices it must carry: W. Randolph Franklin's pnpoly licence asks in its second condition that a
 # redistribution in binary form reproduces his notice, and THIRD-PARTY-NOTICES.md holds it with
-# MapServer's.
+# MapServer's. It runs on a human's instruction, before a binary is distributed; its self-test is
+# a check of nuc.toml.
 #
 # - The CLI's archive, forager-<version>-<host>.tar.gz: the release build of the binary
 #   `forager` for the host's target.
@@ -31,8 +32,8 @@
 
 set -uo pipefail
 
-# shellcheck source-path=SCRIPTDIR source=lib/bash.sh
-source "$(dirname "${BASH_SOURCE[0]}")/lib/bash.sh"
+# shellcheck source-path=SCRIPTDIR source=../.agents/lib/bash.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/bash.sh"
 
 # shellcheck source-path=SCRIPTDIR source=lib/notice.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/notice.sh"
@@ -43,8 +44,8 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib/package.sh"
 # The directory the script is called from, which an archive to check is read from: enter_root
 # changes to the root.
 caller="$PWD"
-# shellcheck source-path=SCRIPTDIR source=lib/root.sh
-source "$(dirname "${BASH_SOURCE[0]}")/lib/root.sh"
+# shellcheck source-path=SCRIPTDIR source=../.agents/lib/root.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/root.sh"
 usage="scripts/package.sh [--root <dir>] [--check <archive>...]"
 enter_root "${BASH_SOURCE[0]}" "$usage" "$@"
 set -- "${ARGS[@]}"

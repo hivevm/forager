@@ -1,8 +1,38 @@
 # The nuc the git hooks hand their work to (NUC-hooks-run-nuc §3): the minimum release, at least
-# the one the shims under .githooks/ come from, and every hook/ rule of it, none of which a
-# project removes.
+# the one the shims under .githooks/ come from, and the rules it runs: every hook/ rule of it, none
+# of which a project removes, and each rule of the list nuc carries for the template release.
 minimum = "0.13.0"
 rules = [
+  "boundary/core",
+  "budget/list",
+  "budget/size",
+  "devcontainer/definition",
+  "devcontainer/git-settings",
+  "devcontainer/lock",
+  "devcontainer/mount-path",
+  "devcontainer/nuc",
+  "devcontainer/settings",
+  "devcontainer/socket",
+  "docs/adr-header",
+  "docs/adr-identifiers",
+  "docs/adr-index",
+  "docs/adr-link-targets",
+  "docs/adr-refs",
+  "docs/adr-supersessions",
+  "docs/base-blobs",
+  "docs/check-lists",
+  "docs/check-tables",
+  "docs/links",
+  "docs/opens-no-issue",
+  "docs/project-layout",
+  "docs/prose-width",
+  "docs/section-refs",
+  "docs/skill-pointers",
+  "docs/template-identity",
+  "docs/template-release",
+  "github/check-lists",
+  "github/opens-no-issue",
+  "github/template-identity",
   "hook/commit-docs",
   "hook/commit-on-main",
   "hook/concluded-merge-on-feat",
@@ -14,4 +44,227 @@ rules = [
   "hook/push-checks",
   "hook/push-fixups",
   "hook/push-to-main",
+  "hooks/pin",
+  "hooks/toml",
+  "shell/mode",
+  "traceability/citations",
+  "traceability/coverage",
+  "traceability/criteria",
+  "traceability/sensor-tests",
 ]
+
+# The workflows that are no gate (OPS-measurements-are-no-gate): they measure on a schedule, and a
+# push cannot wait for them: the fuzz run of Q-3, the mutation testing of
+# OPS-toolchain-in-one-ci-job, and the noise measurement of G-6. github/check-lists holds none of
+# their jobs to the gate. Their scripts run on a human's instruction locally, and their self-tests
+# run below.
+not_gates = [
+  ".github/workflows/fuzz.yml",
+  ".github/workflows/mutants.yml",
+  ".github/workflows/noise.yml",
+]
+
+# The checks the list does not carry, which nuc gate runs beside it: the self-tests of the scripts
+# under .agents/ and .github/scripts/, and ShellCheck on those scripts.
+
+[[check]]
+label = "Claim self-test"
+run = ["bash", ".agents/skills/work-tickets/test-claim.sh"]
+
+[[check]]
+label = "Normalize map self-test (skill)"
+run = ["bash", ".agents/skills/normalize/test-remap.sh"]
+
+[[check]]
+label = "Repository settings sensor self-test (adapter)"
+run = ["bash", ".github/scripts/test-sensor-repo-settings.sh"]
+
+[[check]]
+label = "ShellCheck"
+run = [
+  "shellcheck", "-x",
+  ".agents/lib/bash.sh", ".agents/lib/pin.sh", ".agents/lib/root.sh", ".agents/lib/selftest.sh",
+  ".agents/lib/ticket.sh",
+  ".agents/skills/normalize/remap.sh", ".agents/skills/normalize/test-remap.sh",
+  ".agents/skills/work-tickets/claim.sh", ".agents/skills/work-tickets/test-claim.sh",
+  ".github/scripts/sensor-repo-settings.sh", ".github/scripts/test-sensor-repo-settings.sh",
+]
+
+# Forager's own checks, sensors, and self-tests, which nuc gate runs beside the list. A script of
+# Forager's that runs inside another one or by hand is declared by no table; each names who runs
+# it in its header: fuzz.sh, mutants.sh, build-mapserver.sh, and package.sh on a human's
+# instruction, build-web.sh, check-fidelity.sh, fetch-msautotest.sh, and generate-example.sh
+# inside another script, install-tools.sh, install-shellcheck.sh, and install-jscpd.sh in the Dev
+# Container and the CI job, and the host's sensor-scheduled-runs.sh on instruction.
+
+# The shell lint of every tracked script, with the ShellCheck that scripts/install-shellcheck.sh
+# pins (OPS-toolchain-in-one-ci-job §4).
+
+[[check]]
+label = "Shell lint self-test"
+run = ["bash", "scripts/test-check-shell.sh"]
+
+[[check]]
+label = "Shell lint"
+run = ["bash", "scripts/check-shell.sh"]
+
+# Record and documents.
+
+[[check]]
+label = "Table reader self-test"
+run = ["bash", "scripts/test-rows.sh"]
+
+[[check]]
+label = "Inactive ADR references self-test"
+run = ["bash", "scripts/test-check-inactive-adr-refs.sh"]
+
+[[check]]
+label = "Inactive ADR references"
+run = ["bash", "scripts/check-inactive-adr-refs.sh"]
+
+[[check]]
+label = "GitHub CLI login self-test"
+run = ["bash", "scripts/test-check-gh-login.sh"]
+
+[[check]]
+label = "GitHub CLI login"
+run = ["bash", "scripts/check-gh-login.sh"]
+
+[[check]]
+label = "ADR index merge self-test"
+run = ["bash", "scripts/test-merge-adr-index.sh"]
+
+[[check]]
+label = "Fixture git self-test"
+run = ["bash", "scripts/test-fixture-git-env.sh"]
+
+# Sensors of Forager's own. Each reads its default range, the commits since the merge base with
+# main: a table takes no variable, so CI hands them no range of a pull request.
+
+[[check]]
+label = "Refactor tests sensor self-test"
+run = ["bash", "scripts/test-sensor-refactor-tests.sh"]
+
+[[check]]
+label = "Refactor tests sensor"
+run = ["bash", "scripts/sensor-refactor-tests.sh"]
+
+[[check]]
+label = "Backlog commits sensor self-test"
+run = ["bash", "scripts/test-sensor-backlog-commits.sh"]
+
+[[check]]
+label = "Backlog commits sensor"
+run = ["bash", "scripts/sensor-backlog-commits.sh"]
+
+[[check]]
+label = "Green commits sensor self-test"
+run = ["bash", "scripts/test-sensor-green-commits.sh"]
+
+[[check]]
+label = "Green commits sensor"
+run = ["bash", "scripts/sensor-green-commits.sh"]
+
+[[check]]
+label = "Diagnostics untested sensor self-test"
+run = ["bash", "scripts/test-sensor-diagnostics-untested.sh"]
+
+[[check]]
+label = "Diagnostics untested sensor"
+run = ["bash", "scripts/sensor-diagnostics-untested.sh"]
+
+[[check]]
+label = "Mutation sensor self-test"
+run = ["bash", "scripts/test-mutants.sh"]
+
+# The MapServer build of the noise measurement of G-6, the vendored files, the notices, the
+# guards against third-party crates, the width of Rust comments, the variants of the render fuzz
+# target (Q-3), the packaging, and the fidelity check, which itself runs in the Rust checks.
+
+[[check]]
+label = "MapServer build self-test"
+run = ["bash", "scripts/test-build-mapserver.sh"]
+
+[[check]]
+label = "Vendor check self-test"
+run = ["bash", "scripts/test-check-vendor.sh"]
+
+[[check]]
+label = "Vendor check"
+run = ["bash", "scripts/check-vendor.sh"]
+
+[[check]]
+label = "Example generator self-test"
+run = ["bash", "scripts/test-generate-example.sh"]
+
+[[check]]
+label = "Notice check self-test"
+run = ["bash", "scripts/test-check-notice.sh"]
+
+[[check]]
+label = "MapServer notice check"
+run = ["bash", "scripts/check-notice.sh"]
+
+[[check]]
+label = "Guard check self-test"
+run = ["bash", "scripts/test-check-guards.sh"]
+
+[[check]]
+label = "Guard check"
+run = ["bash", "scripts/check-guards.sh"]
+
+[[check]]
+label = "Comment width check self-test"
+run = ["bash", "scripts/test-check-comment-width.sh"]
+
+[[check]]
+label = "Comment width check"
+run = ["bash", "scripts/check-comment-width.sh"]
+
+[[check]]
+label = "Fuzz variants check self-test"
+run = ["bash", "scripts/test-check-fuzz-variants.sh"]
+
+[[check]]
+label = "Fuzz variants check"
+run = ["bash", "scripts/check-fuzz-variants.sh"]
+
+[[check]]
+label = "Package check self-test"
+run = ["bash", "scripts/test-package.sh"]
+
+[[check]]
+label = "Fidelity check self-test"
+run = ["bash", "scripts/test-check-fidelity.sh"]
+
+# The steps that need the pinned tools run in scripts/check-toolchain.sh, after it installs them:
+# nuc gate starts every table side by side, so their order stands in that script
+# (OPS-toolchain-in-one-ci-job §3). It runs install-tools.sh, test-fuzz.sh,
+# test-sensor-duplication.sh, check-rust.sh, and check-browser.sh.
+
+[[check]]
+label = "Toolchain check self-test"
+run = ["bash", "scripts/test-check-toolchain.sh"]
+
+[[check]]
+label = "Rust toolchain, build, test, lint, browser"
+run = ["bash", "scripts/check-toolchain.sh"]
+
+[[check]]
+label = "Duplication sensor"
+run = ["bash", "scripts/sensor-duplication.sh"]
+
+# The adapter of GitHub: Forager's own check of the action references and its self-test, and the
+# self-test of the scheduled runs sensor, which runs on instruction.
+
+[[check]]
+label = "github: check-action-refs.sh"
+run = ["bash", "scripts/host/github/check-action-refs.sh"]
+
+[[check]]
+label = "github: test-check-action-refs.sh"
+run = ["bash", "scripts/host/github/test-check-action-refs.sh"]
+
+[[check]]
+label = "github: test-sensor-scheduled-runs.sh"
+run = ["bash", "scripts/host/github/test-sensor-scheduled-runs.sh"]

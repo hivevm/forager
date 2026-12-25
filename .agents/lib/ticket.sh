@@ -1,8 +1,8 @@
 # shellcheck shell=bash
 # A ticket's path and the branch that claims it, written once (NUC-large-work-is-planned §4).
-# Sourced by scripts/sensor-plan-frontier.sh, which lists the tickets, and by
-# .agents/skills/work-tickets/claim.sh, which claims them, so the frontier offers no ticket the
-# claim refuses.
+# Sourced by .agents/skills/work-tickets/claim.sh, which claims them. The sensor of the plan
+# frontier, `nuc sense plan-frontier`, reads the same form, so it offers no ticket the claim
+# refuses.
 
 # shellcheck disable=SC2034 # TICKET_PATH_RE is the sourcing script's
 # A ticket: docs/plan/<spec>/<NN>-<slug>.md, its names made of letters, digits, '.', '_', and
