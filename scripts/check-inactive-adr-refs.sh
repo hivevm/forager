@@ -1,20 +1,20 @@
 #!/usr/bin/env bash
 #
 # Check: no inactive ADR cited outside the record. Forager's own check: the template's
-# scripts/check-docs.sh stays as the release ships it.
+# rules docs/* of nuc stay as the release ships them.
 #
 #   docs/inactive-adr-refs
 #      A reference to a ⚪ superseded or 🔴 rejected ADR in a file outside docs/adr/ is an error
 #      naming the file, the line, the ADR, and the ADR that supersedes it. Such an ADR explains
 #      why and is not a rule (AGENTS.md, section 2), so a reader sent to it as the decision in
-#      force is sent to one the project has left; the rule docs/adr-refs of check-docs.sh passes
+#      force is sent to one the project has left; the rule docs/adr-refs of nuc check passes
 #      it, as the file exists, and the README went on citing an ADR after its successor landed
 #      until a review found it. Inside docs/adr/ it is cited by right, as the history a successor
 #      answers. A line outside that names a superseded ADR as history names its successor too,
 #      and one that names a rejected ADR says 'rejected'. A superseded ADR whose status line names
 #      no successor is held as a rejected one.
 #
-# It reads every text file of the repository, as check-docs.sh does: the files git tracks and the
+# It reads every text file of the repository, as nuc check does: the files git tracks and the
 # new ones it does not ignore, or every file outside .git/ where git cannot answer. An ADR is a
 # file docs/adr/<CAT>-<slug>.md, its status the first '- **Status:**' line, and a citation an
 # identifier of a category the ADR index defines, as a word of its own (scripts/lib/adr.sh).
@@ -31,15 +31,15 @@ set -uo pipefail
 # shellcheck disable=SC2046
 unset $(git rev-parse --local-env-vars)
 
-# shellcheck source-path=SCRIPTDIR source=lib/bash.sh
-source "$(dirname "${BASH_SOURCE[0]}")/lib/bash.sh"
+# shellcheck source-path=SCRIPTDIR source=../.agents/lib/bash.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/bash.sh"
 # shellcheck source-path=SCRIPTDIR source=lib/adr.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/adr.sh"
 # shellcheck source-path=SCRIPTDIR source=lib/check.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/check.sh"
 
-# shellcheck source-path=SCRIPTDIR source=lib/root.sh
-source "$(dirname "${BASH_SOURCE[0]}")/lib/root.sh"
+# shellcheck source-path=SCRIPTDIR source=../.agents/lib/root.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/root.sh"
 usage="scripts/check-inactive-adr-refs.sh [--root <dir>]"
 enter_root "${BASH_SOURCE[0]}" "$usage" "$@"
 rest_args "${BASH_SOURCE[0]}" "$usage" 0 "${ARGS[@]}"

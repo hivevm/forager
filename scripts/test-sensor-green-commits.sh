@@ -23,8 +23,8 @@ set -uo pipefail
 # shellcheck disable=SC2046
 unset $(git rev-parse --local-env-vars)
 
-# shellcheck source-path=SCRIPTDIR source=lib/selftest.sh
-source "$(dirname "${BASH_SOURCE[0]}")/lib/selftest.sh"
+# shellcheck source-path=SCRIPTDIR source=../.agents/lib/selftest.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/selftest.sh"
 # shellcheck source-path=SCRIPTDIR source=lib/expect.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/expect.sh"
 SENSOR="$ROOT/scripts/sensor-green-commits.sh"
@@ -176,8 +176,9 @@ git -C "${d:?}" -c user.name=fixture -c user.email=fixture@example.invalid \
   commit -q --amend -m "fix: no todo, reworded"
 expect_sensor 0 "a rewritten commit is judged again" "$d" "1 commit(s) of 3"
 check "a rewritten commit runs the check again" [ "$(judged)" -eq 8 ]
-mkdir -p "$work/changed-sensor/scripts"
+mkdir -p "$work/changed-sensor/scripts" "$work/changed-sensor/.agents"
 cp -R "$ROOT/scripts/lib" "$work/changed-sensor/scripts/"
+cp -R "$ROOT/.agents/lib" "$work/changed-sensor/.agents/"
 { cat "$SENSOR"; echo "# changed"; } > "$work/changed-sensor/scripts/sensor-green-commits.sh"
 bash "$work/changed-sensor/scripts/sensor-green-commits.sh" --root "$d" base >/dev/null 2>&1
 check "a changed sensor judges every commit again" [ "$(judged)" -eq 11 ]

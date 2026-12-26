@@ -19,7 +19,7 @@
 # line asks for it.
 #
 # Verifies: NUC-checks-are-bash
-# Inputs: scripts/check-shell.sh scripts/lib/ scripts/fixtures/check-shell.txt scripts/check-devcontainer.sh scripts/check-docs.sh scripts/sensor-binding-adrs.sh scripts/sensor-review-binding.sh
+# Inputs: scripts/check-shell.sh scripts/lib/ .agents/lib/ scripts/fixtures/check-shell.txt scripts/mutants.sh
 #
 # Usage:
 #     scripts/test-check-shell.sh
@@ -31,8 +31,8 @@ set -uo pipefail
 # shellcheck disable=SC2046
 unset $(git rev-parse --local-env-vars)
 
-# shellcheck source-path=SCRIPTDIR source=lib/selftest.sh
-source "$(dirname "${BASH_SOURCE[0]}")/lib/selftest.sh"
+# shellcheck source-path=SCRIPTDIR source=../.agents/lib/selftest.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/selftest.sh"
 CHECK="$ROOT/scripts/check-shell.sh"
 
 # The cases of ShellCheck's own findings need ShellCheck; the sed rule's cases run without it, as
@@ -255,12 +255,12 @@ for ci in true false; do
     while IFS= read -r l; do printf '    %s\n' "$l"; done <<< "$out" >&2
   fi
 done
-# --- the root a script reads: scripts/lib/root.sh, as the rule shell/root holds it ---------
+# --- the root a script reads: .agents/lib/root.sh, as the rule shell/root holds it --------
 
 # --root given twice is refused, not read as the last one, and a directory whose name starts with
 # '-' is a root, not an option of cd.
-out="$(bash "$ROOT/scripts/check-devcontainer.sh" --root "$work/no-such-root" --root "$ROOT" 2>&1)"; rc=$?
-if ((rc == 2)) && [[ "$out" == "check-devcontainer.sh: '--root' is given twice"* ]]; then
+out="$(bash "$ROOT/scripts/check-shell.sh" --root "$work/no-such-root" --root "$ROOT" 2>&1)"; rc=$?
+if ((rc == 2)) && [[ "$out" == "check-shell.sh: '--root' is given twice"* ]]; then
   passed=$((passed + 1))
 else
   failed=$((failed + 1)); echo "FAIL: --root given twice is refused (exit $rc): $out" >&2
@@ -268,12 +268,12 @@ fi
 # A '--root' that stands where an option of the script takes its value is refused with exit 2
 # and the option's name, not read as the root: the option would be left without its value and
 # the directory as an argument the script may ignore, so that it read its own tree and passed.
-out="$(cd "$work" && bash "$ROOT/scripts/sensor-binding-adrs.sh" --path --root "$work" 2>&1)"; rc=$?
-check "sensor-binding-adrs.sh refuses '--path --root <dir>'" \
-  test "$rc" = 2 -a "${out%% — *}" = "sensor-binding-adrs.sh: '--path' needs a value, not '--root'"
-out="$(cd "$work" && bash "$ROOT/scripts/check-docs.sh" "" --root "$work" 2>&1)"; rc=$?
+out="$(cd "$work" && bash "$ROOT/scripts/mutants.sh" --base --root "$work" 2>&1)"; rc=$?
+check "mutants.sh refuses '--base --root <dir>'" \
+  test "$rc" = 2 -a "${out%% — *}" = "mutants.sh: '--base' needs a value, not '--root'"
+out="$(cd "$work" && bash "$ROOT/scripts/check-shell.sh" "" --root "$work" 2>&1)"; rc=$?
 check "an empty argument before --root is no option that takes a value" \
-  test "$rc" = 2 -a "${out%% — *}" = "check-docs.sh: unknown argument ''"
+  test "$rc" = 2 -a "${out%% — *}" = "check-shell.sh: unknown argument ''"
 mkdir -p "$work/dash/-root" && git -C "$work/dash/-root" init -q
 out="$(cd "$work/dash" && bash "$ROOT/scripts/check-shell.sh" --root -root 2>&1)"; rc=$?
 if ((rc == 0)); then
@@ -299,7 +299,7 @@ check "a project's own script that names them in a comment is not started" test 
 # rest_args, which would take --verbose and run on, marks its root, and so does one whose floor
 # does not stop it.
 d="$(repo started-away)"
-mkdir -p "$d/scripts" && cp -R "$ROOT/scripts/lib" "$d/scripts/"
+mkdir -p "$d/scripts" && cp -R "$ROOT/scripts/lib" "$d/scripts/" && cp "$ROOT"/.agents/lib/*.sh "$d/scripts/lib/"
 # shellcheck disable=SC2016 # the fixture's lines are its own
 printf '#!/usr/bin/env bash\nsource "$(dirname "${BASH_SOURCE[0]}")/lib/root.sh"\nusage="scripts/own.sh [--root <dir>]"\nenter_root "${BASH_SOURCE[0]}" "$usage" "$@"\ntouch "$ROOT/ran"\n' \
   > "$d/scripts/own.sh"
@@ -319,6 +319,7 @@ check "a held script whose floor does not stop it, started by the rule, marks no
 # Verifies: NUC-host-is-an-adapter
 d="$(repo host-root)"
 mkdir -p "$d/scripts/host/acme" && cp -R "$ROOT/scripts/lib" "$d/scripts/"
+cp "$ROOT"/.agents/lib/*.sh "$d/scripts/lib/"
 for s in scripts/own.sh scripts/host/acme/own.sh; do
   # shellcheck disable=SC2016 # the fixture's lines are its own
   printf '#!/usr/bin/env bash\nsource "$(dirname "${BASH_SOURCE[0]}")/%slib/root.sh"\nusage="%s [--root <dir>]"\nenter_root "${BASH_SOURCE[0]}" "$usage" "$@"\necho "$ROOT"\n' \
@@ -417,6 +418,7 @@ while IFS= read -r line; do
   IFS=$'\x1f' read -r want needle name tree <<< "${line// | /$'\x1f'}"
   d="$(repo "table-$n")"
   cp -R "$ROOT/scripts/lib" "$d/scripts-lib" && mkdir -p "$d/scripts" && mv "$d/scripts-lib" "$d/scripts/lib"
+  cp "$ROOT"/.agents/lib/*.sh "$d/scripts/lib/"
   printf 'disable=SC1091,SC2154\n' > "$d/.shellcheckrc"
   [[ "$tree" != - ]] || tree=""
   while IFS= read -r s; do

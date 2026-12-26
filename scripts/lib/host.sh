@@ -1,4 +1,7 @@
 # shellcheck shell=bash
+# A copy of the library of NUC v0.14.5, which Forager's own scripts still source: v0.15.0 removed
+# scripts/lib/ and keeps no copy of it (step 7 of its notes). The comments below are that
+# release's and name its scripts.
 # The scripts of a host's adapter that the check runner finds by convention
 # (NUC-host-is-an-adapter §3). Sourced by scripts/check-all.sh, which runs them, by
 # scripts/check-docs.sh, whose rule docs/check-lists counts them, by scripts/check-shell.sh and

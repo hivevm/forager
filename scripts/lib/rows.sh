@@ -1,11 +1,10 @@
 # shellcheck shell=bash
-# Forager's own: the strict reader of a fixture table, for the self-tests of Forager's checks and
-# for the rows of its own that scripts/test-check-docs.sh keeps beside the template's table. A
+# Forager's own: the strict reader of a fixture table, for the self-tests of Forager's checks. A
 # reader that skips every line its pattern does not match skips a row of a wrong form without a
 # word: Forager's rows that began with a check's number were skipped so when the template changed
 # the form, and two of its rules had no test until a review found it.
 #
-# Sourced after scripts/lib/selftest.sh, whose counter 'failed' a refused line raises. Its
+# Sourced after .agents/lib/selftest.sh, whose counter 'failed' a refused line raises. Its
 # self-test is scripts/test-rows.sh.
 
 # table_rows <pattern> — the lines on stdin that match the pattern, one a line. A blank line and a

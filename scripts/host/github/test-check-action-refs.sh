@@ -2,10 +2,11 @@
 #
 # Self-test of scripts/host/github/check-action-refs.sh: a workflow that references its actions by
 # major version tag passes, and one by commit SHA or by a full version tag fails. The forms
-# themselves are decided by test-sensor-action-refs.sh.
+# themselves are decided by the tests of nuc's sensor, 'nuc sense action-refs', which the check
+# runs; nuc must be on the PATH.
 #
 # Verifies: OPS-actions-tagged-in-adapter
-# Inputs: scripts/host/github/check-action-refs.sh scripts/host/github/sensor-action-refs.sh scripts/lib/
+# Inputs: scripts/host/github/check-action-refs.sh scripts/lib/expect.sh .agents/lib/ nuc.toml
 #
 # Usage:
 #     scripts/host/github/test-check-action-refs.sh
@@ -13,16 +14,20 @@
 
 set -uo pipefail
 
-# shellcheck source-path=SCRIPTDIR source=../../lib/selftest.sh
-source "$(dirname "${BASH_SOURCE[0]}")/../../lib/selftest.sh"
+# shellcheck source-path=SCRIPTDIR source=../../../.agents/lib/selftest.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../../../.agents/lib/selftest.sh"
 # shellcheck source-path=SCRIPTDIR source=../../lib/expect.sh
 source "$(dirname "${BASH_SOURCE[0]}")/../../lib/expect.sh"
 CHECK="$ROOT/scripts/host/github/check-action-refs.sh"
 
-# repo <name> <ref> — a fixture whose one workflow checks out by the reference, printed as its path.
+# repo <name> <ref> — a fixture repository whose one workflow checks out by the reference, printed
+# as its path.
 repo() {
   local dir="$work/$1"
   mkdir -p "$dir/.github/workflows"
+  git -C "$dir" init -q
+  # nuc reads a tree only with a nuc.toml; the minimum of this repository's, and no rule.
+  { grep '^minimum' "$ROOT/nuc.toml"; echo 'rules = []'; } > "$dir/nuc.toml"
   printf 'jobs:\n  checks:\n    steps:\n      - uses: actions/checkout@%s\n' "$2" \
     > "$dir/.github/workflows/checks.yml"
   printf 'updates:\n  - package-ecosystem: "github-actions"\n' > "$dir/.github/dependabot.yml"

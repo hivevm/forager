@@ -61,8 +61,9 @@ We will add Rust to the template's base image through a Feature:
 
 ## Enforcement
 
-[`scripts/check-devcontainer.sh`](../../scripts/check-devcontainer.sh) holds the Feature's tag and
-its lock entry under [NUC-container-hides-host-daemon §3](NUC-container-hides-host-daemon.md).
+The rule `devcontainer/lock` of `nuc check`, which ported `scripts/check-devcontainer.sh`, holds the
+Feature's tag and its lock entry under
+[NUC-container-hides-host-daemon §3](NUC-container-hides-host-daemon.md).
 
 **Not mechanically decidable:** that the container builds the project after creation, which the
 review of a change to the Dev Container decides by rebuilding it.

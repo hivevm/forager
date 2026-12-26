@@ -46,9 +46,10 @@ None — an extension of the template's rule to the measurements Forager runs.
 
 ## Enforcement
 
-The rule of the `# Not a gate:` and `# On instruction:` lines in
-[`scripts/check-docs.sh`](../../scripts/check-docs.sh) holds both clauses, and its self-test,
-`scripts/test-check-docs.sh`, decides both sides and cites this ADR.
+`not_gates` of `nuc.toml` holds clause 1, and the rule `github/check-lists` of `nuc check` reads
+it. They succeed the rule of the `# Not a gate:` lines in `scripts/check-docs.sh`. Since NUC
+v0.15.0 no check holds clause 2, and no test cites this ADR. The comment above Forager's tables in
+`nuc.toml` names the scripts that run on instruction.
 
 **Not mechanically decidable:** whether a new workflow measures or checks, which the review of the
 change that adds it decides.

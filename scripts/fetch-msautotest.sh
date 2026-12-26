@@ -9,6 +9,7 @@
 # format. The pin below is the one place that names the reference release (specification,
 # *Constraints*: "pinned by tag"); the comments that cite MapServer's source refer to it. Moving the
 # pin is a deliberate change with a full conformance run, and changes the key of the CI cache.
+# scripts/check-rust.sh and scripts/build-mapserver.sh run it.
 #
 # The tag must still name the pinned commit: the check asks the remote on every run, so a retagged
 # release fails here, naming both, instead of passing with other files. The suite is never
@@ -24,11 +25,11 @@ set -euo pipefail
 # shellcheck disable=SC2046
 unset $(git rev-parse --local-env-vars)
 
-# shellcheck source-path=SCRIPTDIR source=lib/bash.sh
-source "$(dirname "${BASH_SOURCE[0]}")/lib/bash.sh"
+# shellcheck source-path=SCRIPTDIR source=../.agents/lib/bash.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/bash.sh"
 
-# shellcheck source-path=SCRIPTDIR source=lib/root.sh
-source "$(dirname "${BASH_SOURCE[0]}")/lib/root.sh"
+# shellcheck source-path=SCRIPTDIR source=../.agents/lib/root.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/root.sh"
 usage="scripts/fetch-msautotest.sh [--root <dir>]"
 enter_root "${BASH_SOURCE[0]}" "$usage" "$@"
 rest_args "${BASH_SOURCE[0]}" "$usage" 0 "${ARGS[@]}"

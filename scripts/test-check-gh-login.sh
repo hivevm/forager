@@ -15,8 +15,8 @@
 
 set -uo pipefail
 
-# shellcheck source-path=SCRIPTDIR source=lib/selftest.sh
-source "$(dirname "${BASH_SOURCE[0]}")/lib/selftest.sh"
+# shellcheck source-path=SCRIPTDIR source=../.agents/lib/selftest.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/selftest.sh"
 # shellcheck source-path=SCRIPTDIR source=lib/rows.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/rows.sh"
 CHECK="$ROOT/scripts/check-gh-login.sh"

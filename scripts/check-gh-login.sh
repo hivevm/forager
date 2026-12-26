@@ -2,7 +2,7 @@
 #
 # Check: the Dev Container binds the GitHub CLI's login from a host directory of its own
 # (SEC-gh-login-outlives-rebuilds, SEC-gh-login-stays-on-host). Forager's own check: the
-# template's scripts/check-devcontainer.sh stays as the release ships it.
+# template's rules devcontainer/* of nuc stay as the release ships them.
 #
 # It reads .devcontainer/devcontainer.json and fails where:
 #
@@ -27,14 +27,14 @@
 
 set -uo pipefail
 
-# shellcheck source-path=SCRIPTDIR source=lib/bash.sh
-source "$(dirname "${BASH_SOURCE[0]}")/lib/bash.sh"
+# shellcheck source-path=SCRIPTDIR source=../.agents/lib/bash.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/bash.sh"
 
 # shellcheck source-path=SCRIPTDIR source=lib/check.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/check.sh"
 
-# shellcheck source-path=SCRIPTDIR source=lib/root.sh
-source "$(dirname "${BASH_SOURCE[0]}")/lib/root.sh"
+# shellcheck source-path=SCRIPTDIR source=../.agents/lib/root.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/root.sh"
 usage="scripts/check-gh-login.sh [--root <dir>]"
 enter_root "${BASH_SOURCE[0]}" "$usage" "$@"
 rest_args "${BASH_SOURCE[0]}" "$usage" 0 "${ARGS[@]}"

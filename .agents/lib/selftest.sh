@@ -1,7 +1,8 @@
 # shellcheck shell=bash
-# Shared by the self-tests under scripts/ (scripts/test-*.sh), sourced as their first act: the
-# repository root, a temporary directory for the fixtures, the counters, the guard on a fixture's
-# path, the reader of the fixture tables, one counted assertion, and the summary.
+# Shared by the self-tests of the skills, .agents/skills/<name>/test-*.sh, and of
+# .github/scripts/, sourced as their first act: the repository root, a temporary directory for the
+# fixtures, the counters, the guard on a fixture's path, the reader of the fixture tables, one
+# counted assertion, and the summary.
 #
 # The checks a self-test exercises build fixture repositories under $work. Git hands a hook, a
 # linked worktree, and 'git -c' variables that bind every git command to one repository;
@@ -9,13 +10,13 @@
 # this library sources first unsets them, so a self-test run from anywhere is as safe as one run
 # by hand (see .githooks/pre-push).
 #
-# Usage, from scripts/test-<name>.sh:
-#     # shellcheck source-path=SCRIPTDIR source=lib/selftest.sh
-#     source "$(dirname "${BASH_SOURCE[0]}")/lib/selftest.sh"
+# Usage, from .agents/skills/<name>/test-<script>.sh:
+#     # shellcheck source-path=SCRIPTDIR source=../../lib/selftest.sh
+#     source "$(dirname "${BASH_SOURCE[0]}")/../../lib/selftest.sh"
 #     ...
 #     summary "<Name> self-test"
 
-# shellcheck source=scripts/lib/bash.sh
+# shellcheck source=.agents/lib/bash.sh
 source "$(dirname "${BASH_SOURCE[0]}")/bash.sh"
 
 # shellcheck disable=SC2034 # ROOT is the sourcing self-test's
@@ -46,9 +47,9 @@ fixture() {
     || { echo "fixture: '${1:-}' is no fixture repository under $work" >&2; exit 1; }
 }
 
-# table_hyphens <text> — the notation of the fixture tables under scripts/fixtures/ read: a colon
-# after two to five capital letters, not preceded by a letter, a digit, or '_', and before a letter
-# or a digit is a hyphen.
+# table_hyphens <text> — the notation of the fixture tables read: a colon after two to five
+# capital letters, not preceded by a letter, a digit, or '_', and before a letter or a digit is a
+# hyphen.
 table_hyphens() { sed -E 's/(^|[^A-Za-z0-9_])([A-Z]{2,5}):([A-Za-z0-9])/\1\2-\3/g' <<< "$1"; }
 
 # table_row <line> <row pattern> [<other pattern>] — whether a line of $TABLE is a row the reader

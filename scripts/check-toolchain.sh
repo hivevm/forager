@@ -2,7 +2,7 @@
 # Check: the steps that need the pinned tools, run after the tools are installed
 # (OPS-toolchain-in-one-ci-job §3, TST-browser-test-in-ci-job).
 #
-# scripts/check-all.sh lists this script on one 'run' line. Its steps run one after another, in
+# A [[check]] table of nuc.toml declares this script. Its steps run one after another, in
 # this order:
 #   1. scripts/install-tools.sh installs the pinned toolchain, the cargo tools, ShellCheck, and
 #      jscpd; where it fails, no other step runs;
@@ -10,8 +10,8 @@
 #   3. scripts/test-sensor-duplication.sh runs the pinned jscpd;
 #   4. scripts/check-rust.sh builds, tests, and lints the workspace;
 #   5. scripts/check-browser.sh, once the Rust build has ended, since both may build the bundle.
-# The hooks run the runner's list by 'nuc gate', which starts every 'run' line side by side and
-# knows no order between them (NUC-checks-are-bash §3); the order stands here instead.
+# The hooks and CI run the checks by 'nuc gate', which starts every [[check]] of nuc.toml side by
+# side and knows no order between them (NUC-checks-are-bash §3); the order stands here instead.
 # Steps 2 to 5 all run, and the check fails where any of them fails.
 #
 # Usage: bash scripts/check-toolchain.sh [--root <dir>]
@@ -21,11 +21,11 @@
 # directory, 1 otherwise.
 set -uo pipefail
 
-# shellcheck source-path=SCRIPTDIR source=lib/bash.sh
-source "$(dirname "${BASH_SOURCE[0]}")/lib/bash.sh"
+# shellcheck source-path=SCRIPTDIR source=../.agents/lib/bash.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/bash.sh"
 
-# shellcheck source-path=SCRIPTDIR source=lib/root.sh
-source "$(dirname "${BASH_SOURCE[0]}")/lib/root.sh"
+# shellcheck source-path=SCRIPTDIR source=../.agents/lib/root.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/root.sh"
 usage="scripts/check-toolchain.sh [--root <dir>]"
 enter_root "${BASH_SOURCE[0]}" "$usage" "$@"
 rest_args "${BASH_SOURCE[0]}" "$usage" 0 "${ARGS[@]}"

@@ -8,7 +8,7 @@
 # and config must be unchanged afterwards, and the self-test must pass as it does without one.
 # Every other script under scripts/ that points git at a directory with -C or clone, such as the
 # corpus fetch, which needs the network to run, must clear the variables itself, or source
-# scripts/lib/bash.sh or scripts/lib/selftest.sh, which do: a script with none fails by name.
+# .agents/lib/bash.sh or .agents/lib/selftest.sh, which do: a script with none fails by name.
 #
 # Usage:
 #     scripts/test-fixture-git-env.sh
@@ -49,8 +49,7 @@ done
 for test in "$ROOT"/scripts/test-*.sh "$ROOT"/scripts/host/*/test-*.sh; do
   [[ -f "$test" ]] || continue
   name="$(basename "$test")"
-  # Itself, and the normalize tree self-test, which runs every self-test in a copy of the tree.
-  [[ "$name" == "$SELF" || "$name" == test-normalize-tree.sh ]] && continue
+  [[ "$name" == "$SELF" ]] && continue
   grep -qE '\bgit ' "$test" || continue
   if ! GIT_DIR="$decoy/.git" bash "$test" > "$work/out" 2>&1; then
     failed=$((failed + 1))

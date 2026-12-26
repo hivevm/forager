@@ -70,9 +70,9 @@ repo() {
   local dir="$work/$1"
   mkdir -p "$dir/scripts" "$dir/src"
   git -C "${dir:?}" init -q -b main
-  mkdir -p "$dir/scripts/lib"
+  mkdir -p "$dir/.agents/lib"
   cp "$SCRIPT" "$dir/scripts/mutants.sh"
-  cp "$ROOT/scripts/lib/bash.sh" "$ROOT/scripts/lib/root.sh" "$dir/scripts/lib/"
+  cp "$ROOT/.agents/lib/bash.sh" "$ROOT/.agents/lib/root.sh" "$dir/.agents/lib/"
   printf 'target/\n' > "$dir/.gitignore"
   printf 'pub fn one() -> u8 {\n    1\n}\n' > "$dir/src/lib.rs"
   printf '# fixture\n' > "$dir/README.md"

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Self-test of the map script of the normalize skill, .agents/skills/normalize/remap.sh.
-# Verifies: NUC-decisions-are-proposed-then-accepted
+# Verifies: NUC-decisions-are-proposed-then-accepted NUC-checks-are-bash
 #
 # Each case builds a throwaway git repository under a temporary directory, writes a map, runs the
 # script in it, and asserts the exit code and the files afterwards. The cases cover an ADR moved to
@@ -12,21 +12,21 @@
 # pins, files without a final newline and a binary one, a release's map applied from the tree,
 # each invalid map, which changes nothing, a numbered ADR file among them, an option the script
 # does not read, a refused call told apart from a move by what it prints, and a move with a
-# reference left under --check. scripts/test-normalize-tree.sh moves a copy of this repository.
+# reference left under --check.
 #
 # The identifiers in the fixtures are assembled at run time: a literal one would be a reference
-# that check-docs.sh and check-traceability.sh hold against this repository.
+# that the rules docs/adr-refs and traceability/citations hold against this repository.
 #
-# Inputs: .agents/skills/normalize/ scripts/lib/
+# Inputs: .agents/skills/normalize/ .agents/lib/
 #
 # Usage:
-#     scripts/test-normalize-remap.sh
+#     .agents/skills/normalize/test-remap.sh
 # Exit code 0 when every case passes, 1 otherwise.
 
 set -uo pipefail
 
-# shellcheck source-path=SCRIPTDIR source=lib/selftest.sh
-source "$(dirname "${BASH_SOURCE[0]}")/lib/selftest.sh"
+# shellcheck source-path=SCRIPTDIR source=../../lib/selftest.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../../lib/selftest.sh"
 REMAP="$ROOT/.agents/skills/normalize/remap.sh"
 
 C="SEC"

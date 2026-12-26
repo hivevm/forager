@@ -18,22 +18,23 @@
 #     scripts/sensor-backlog-commits.sh [--root <dir>] [base [head]]
 # It reads the repository it lives in, as the checks do; --root names another, as its self-test
 # does with each fixture.
-# Without a base, the merge base of head with origin/main (else main) is used; CI passes the
-# pull request's base. A base of zeros, which a push event reports for a new branch, counts as
-# none. With nothing to compare — on main without a remote, or base and head the same — it says
+# Without a base, the merge base of head with origin/main (else main) is used, as under nuc gate and
+# in CI, where a [[check]] of nuc.toml runs it without arguments. A base of zeros, which a push
+# event reports for a new branch, counts as none. With nothing to compare — on main without a
+# remote, or base and head the same — it says
 # so. Exit code 0 always, except 2 on a base or head that does not resolve, an argument it does
 # not read, or a root that is no directory.
 
 set -uo pipefail
 
-# shellcheck source-path=SCRIPTDIR source=lib/bash.sh
-source "$(dirname "${BASH_SOURCE[0]}")/lib/bash.sh"
+# shellcheck source-path=SCRIPTDIR source=../.agents/lib/bash.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/bash.sh"
 
 # shellcheck source-path=SCRIPTDIR source=lib/git.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/git.sh"
 
-# shellcheck source-path=SCRIPTDIR source=lib/root.sh
-source "$(dirname "${BASH_SOURCE[0]}")/lib/root.sh"
+# shellcheck source-path=SCRIPTDIR source=../.agents/lib/root.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/root.sh"
 usage="scripts/sensor-backlog-commits.sh [--root <dir>] [base [head]]"
 enter_root "${BASH_SOURCE[0]}" "$usage" "$@"
 set -- "${ARGS[@]}"
