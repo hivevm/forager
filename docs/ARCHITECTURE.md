@@ -475,15 +475,15 @@ map it builds and from the display items a recorder in front of agg-rust sees;
 every kind of symbol, and every transform of a class's and a label's style, but those its allow-list
 names with a reason. Beside it, `scripts/check-guards.sh` holds each guard against a third-party
 crate, marked `// Guard: <crate> <version>` in `render`, `render-agg`, and `symbolize`, to a version
-that `Cargo.lock` holds (ARCH-third-party-failures-guarded), and nuc's rule `comments/width`
-holds each comment line of the code, which rustfmt on the stable toolchain does not wrap, of the
-scripts, the workflows, and `nuc.toml` to 100 columns, but a line that starts `# Inputs:`.
-`scripts/mutants.sh` runs cargo-mutants every week through
-`.github/workflows/mutants.yml` over the Rust code the week changed on main, in 16 shards, and
-reports the edits no test notices. `scripts/package.sh` packs the CLI's archive and the browser
-bindings' package under `target/package/`, each with `THIRD-PARTY-NOTICES.md` and the two licences,
-and reads each archive back for them, by the check of the notices that `scripts/check-notice.sh`
-shares (`scripts/lib/notice.sh`); nothing is published.
+that `Cargo.lock` holds (ARCH-third-party-failures-guarded), and nuc's rule `comments/width` holds
+each comment line of the code, which rustfmt on the stable toolchain does not wrap, and of the
+scripts, the hooks, the workflows, the TOML files, and `devcontainer.json` to 100 columns, but a
+line that cannot break and the `# Inputs:` line of a self-test. `scripts/mutants.sh` runs
+cargo-mutants every week through `.github/workflows/mutants.yml` over the Rust code the week changed
+on main, in 16 shards, and reports the edits no test notices. `scripts/package.sh` packs the CLI's
+archive and the browser bindings' package under `target/package/`, each with
+`THIRD-PARTY-NOTICES.md` and the two licences, and reads each archive back for them, by the check of
+the notices that `scripts/check-notice.sh` shares (`scripts/lib/notice.sh`); nothing is published.
 
 The conformance suite is msautotest at the MapServer release that `scripts/fetch-msautotest.sh`
 pins, by tag and commit: a sparse checkout into `target/` of its mapfiles, the shapefiles, fonts,
