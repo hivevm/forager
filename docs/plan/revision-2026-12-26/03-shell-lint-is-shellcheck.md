@@ -51,3 +51,20 @@ maintainer accepts it in a change of its own once the tickets of this revision h
 seeded script it misses, and a revert of the ticket's commits undoes it. Stop: if a `[[check]]`
 table cannot reach the tracked scripts without a list that drifts, or ShellCheck newly reports
 more than ten findings, leave the state here and hand off.
+
+## Stopped: a table cannot reach the tracked scripts (2026-12-26)
+
+The stop of the *Mode* holds. nuc 0.13.0 reads two keys in a `[[check]]` table, `label` and
+`run`, and refuses an argument of `run` that holds a character outside ASCII letters, digits, and
+`._-/=:,+@%` (`config/toml:unreadable`). A table therefore runs no pipe, no glob, and no `bash -c`
+line, so it cannot hand the files `git ls-files` names to `shellcheck`. What a table can do:
+
+- name each script, as the template's `ShellCheck` table does: a list that drifts;
+- run a script of Forager's own that lists the tracked scripts and runs `shellcheck -x` on them,
+  with no rule of its own: about ten lines, but a script beside the table that the proposed ADR's
+  "plain `[[check]]`" does not name.
+
+The maintainer decides between the two, or a nuc that runs such a lint itself. The prepared rest
+of the change, the deletions and the prose, is the patch `.scratch/rev-tickets-03-prepared.patch`
+of the session that stopped; ShellCheck finds nothing in any tracked script today (65 files, 20 s
+on one processor).
