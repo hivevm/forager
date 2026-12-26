@@ -21,8 +21,8 @@ OPS-parallel-sessions-capped-at-three, and OPS-measurements-are-no-gate.
 - SEC-no-secrets-of-its-own, SEC-third-party-files-vendored;
 - GEO-proj-ported-with-libm, IR-c-ports-in-style-ir.
 
-The design revision of 2026-12-26 superseded three more of them on 2026-12-26: the ADRs of the
-toolchain, of the backlog's commits, and of the gh login, whose successors name `nuc gate`.
+The maintainer's acceptance of 2026-12-26 superseded three more: the ADRs of the toolchain, of
+the backlog's commits, and of the gh login.
 
 **What a change weighs:**
 
