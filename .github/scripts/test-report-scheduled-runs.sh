@@ -12,7 +12,6 @@
 # gh; that is review.
 #
 # Verifies: NUC-checks-run-by-nuc
-# Inputs: .github/scripts/report-scheduled-runs.sh scripts/lib/
 #
 # Usage:
 #     .github/scripts/test-report-scheduled-runs.sh

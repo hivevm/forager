@@ -90,9 +90,9 @@ nuc.toml              # the minimum nuc the hooks need, the rules it runs: the h
 .github/workflows/    # checks.yml: one job that runs the checks by nuc gate --ci;
                       # fuzz.yml, mutants.yml, and noise.yml run weekly
 .github/              # Dependabot, issue & pull request templates, code owners
-.github/scripts/      # the adapter's scripts: the template's sensor of the repository settings,
-                      # Forager's check-action-refs.sh and report-scheduled-runs.sh, which runs
-                      # by hand, and their self-tests, each a [[check]] of nuc.toml
+.github/scripts/      # the adapter's scripts: the template's sensor of the repository settings
+                      # and Forager's report-scheduled-runs.sh, both run by hand, with their
+                      # self-tests, each a [[check]] of nuc.toml
 .devcontainer/        # Dev Container definition (base image + Features)
 .vscode/              # shared editor settings
 .editorconfig         # editor-neutral formatting baseline
@@ -118,17 +118,17 @@ and runs `nuc gate --ci`
 `boundary/core` fails on a core script that calls the host's CLI or
 names the adapter's directory.
 
-A script of a skill, `.agents/skills/<name>/*.sh`, or of the adapter, `.github/scripts/*.sh`,
-does what [NUC-checks-run-by-nuc §6](docs/adr/NUC-checks-run-by-nuc.md) asks. It sources the
-bash floor `.agents/lib/bash.sh` first, a self-test through `.agents/lib/selftest.sh`. It reads
-its own repository, or another one only as `--root <dir>`, and a script other than a self-test
-refuses an argument it does not read; `enter_root` and `rest_args` of `.agents/lib/root.sh` do
-both for a script that takes `--root`. The shell lint of `scripts/check-toolchain.sh` lints each,
-and the review holds the rest. Forager's own scripts under `scripts/` are not bound by the clause,
-as its Latitude says, and take their root the same way by `.agents/lib/root.sh`. nuc's rule
-`shell/mode`, which `nuc.toml` turns on, fails on a tracked script `scripts/*.sh` or
-`.agents/skills/<name>/*.sh` whose mode in the index is not 100755, and `boundary/core` still
-holds those under `scripts/`.
+A script of a skill, `.agents/skills/<name>/*.sh`, or of the adapter, `.github/scripts/*.sh`, does
+what [NUC-checks-run-by-nuc §6](docs/adr/NUC-checks-run-by-nuc.md) asks. It sources the bash floor
+`.agents/lib/bash.sh` first, a self-test through `.agents/lib/selftest.sh`. It reads its own
+repository, or another one only as `--root <dir>`, and a script other than a self-test refuses an
+argument it does not read; `enter_root` and `rest_args` of `.agents/lib/root.sh` do both for a
+script that takes `--root`. The shell lint of `scripts/check-toolchain.sh` lints each, and the
+review holds the rest. Forager's own scripts under `scripts/` are not bound by the clause, as its
+Latitude says; by Forager's habit they take their root the same way, by `.agents/lib/root.sh`. nuc's
+rule `shell/mode`, which `nuc.toml` turns on, fails on a tracked script `scripts/*.sh` or
+`.agents/skills/<name>/*.sh` whose mode in the index is not 100755, and `boundary/core` still holds
+those under `scripts/`.
 
 ## Dev Container
 

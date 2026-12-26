@@ -191,16 +191,17 @@ run = ["bash", "scripts/check-toolchain.sh"]
 label = "Duplication sensor"
 run = ["bash", "scripts/report-duplication.sh"]
 
-# The adapter of GitHub: Forager's own check of the action references and its self-test, and the
-# self-test of the scheduled runs sensor, which runs on instruction.
+# The adapter of GitHub: the check of the action references, which is nuc's action references
+# sensor run with --require major-tag, and the self-test of the scheduled runs sensor, which runs
+# on instruction. The check is a table of its own, not a script: a script under .github/scripts/
+# needs nothing beyond bash and the base tools (NUC-checks-run-by-nuc §6), but the host's CLI where
+# it runs on instruction (§5), and nuc is neither.
+# nuc's tests hold the sensor; this table holds the form.
+# Verifies: OPS-actions-tagged-in-adapter
 
 [[check]]
-label = "github: check-action-refs.sh"
-run = ["bash", ".github/scripts/check-action-refs.sh"]
-
-[[check]]
-label = "github: test-check-action-refs.sh"
-run = ["bash", ".github/scripts/test-check-action-refs.sh"]
+label = "github: action references on major tags"
+run = ["nuc", "sense", "action-refs", "--require", "major-tag"]
 
 [[check]]
 label = "github: test-report-scheduled-runs.sh"
