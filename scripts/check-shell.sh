@@ -33,33 +33,23 @@
 # before is not seen, nor is pipefail set in a file the script sources.
 #
 # Three rules carry rule keys; their cases are the table scripts/fixtures/check-shell.txt.
+# The rule shell/mode, a script's executable bit, is nuc's, which nuc.toml turns on; this lint
+# keeps no copy of it.
 # The rules shell/bash-floor and shell/root start the scripts they hold, from an empty directory of
 # their own and, for a script the root rule holds, with --root on it. A script is held only by a
 # line of its own that asks for it, so a project's script without one is never started. One whose
 # floor does not stop it, and that the root rule does not hold, such as a self-test, runs in full.
 #
-#   shell/mode
-#      A tracked script scripts/*.sh or scripts/host/<host>/*.sh, or a skill's
-#      .agents/skills/<name>/*.sh, has the mode 100755
-#      in the index (NUC-checks-are-bash §9), '[shell/mode:exec]'. Each is run, and AGENTS.md calls
-#      some directly, which a file without the executable bit refuses. The rule reads the mode with
-#      git ls-files -s, so it holds on a file system that keeps no mode, as on Windows. A file below
-#      scripts/ or below a skill's directory is not held: a library under scripts/lib/ is sourced,
-#      not run, and stays 100644, and a fixture under scripts/fixtures/ is data. A file git does not
-#      track has no mode in the index and is not held until it is added.
-#      A symbolic link, mode 120000, is not held: git keeps no executable bit for it. A file in
-#      conflict is not held: it has no entry at stage 0, and its mode is open until it is resolved.
-#      A finding names the command that sets the bit, the path quoted for the shell.
 #   shell/bash-floor
 #      A script scripts/*.sh or scripts/host/<host>/*.sh, or a skill's .agents/skills/<name>/*.sh,
 #      with a line that sources lib/bash.sh or lib/selftest.sh stops below bash 4.4 with exit 2,
 #      its file name, and both versions (NUC-checks-are-bash §1), as BASH_GUARD_VERSION=3.2 makes
 #      the floor believe.
 #   shell/root
-#      A script scripts/*.sh or scripts/host/<host>/*.sh but the self-tests and check-all.sh calls
+#      A script scripts/*.sh or scripts/host/<host>/*.sh but the self-tests calls
 #      enter_root of .agents/lib/root.sh on a line of its own, and exits 2 with its file name on
 #      --verbose and on a --root that is no directory (NUC-checks-are-bash §9). Without --root it
-#      reads the repository two levels above scripts/lib/. A finding names the call and the
+#      reads the repository two levels above .agents/lib/. A finding names the call and the
 #      Project Layout of CONTRIBUTING.md, where a project reads the rule. A script that declares
 #      a positional argument and changes into it passes: the rule runs the script, and reads no
 #      cd in its text.
@@ -170,26 +160,6 @@ for f in "${scripts[@]}"; do
   done < <(grep -nE "$QUIET_PIPE" "$f" | grep -vE '^[0-9]+:[[:space:]]*#')
 done
 
-# The rule shell/mode reads the mode of each tracked script it holds from the index, which git
-# keeps on a file system without one, too. The list above has shown that git reads the root.
-while IFS= read -r -d '' entry; do
-  meta="${entry%%$'\t'*}" rel="${entry#*$'\t'}"
-  mode="${meta%% *}" stage="${meta##* }"
-  [[ "$stage" == 0 ]] || continue
-  if [[ "$rel" == scripts/* ]]; then
-    held_script "$rel" || continue
-  else
-    [[ "${rel#.agents/skills/*/}" != */* ]] || continue
-  fi
-  [[ "$mode" == 100755 || "$mode" == 120000 ]] && continue
-  printf -v quoted '%q' "$rel"
-  echo "$rel: is tracked with mode $mode, not 100755 (NUC-checks-are-bash §9)," \
-    "so a direct call is refused —" \
-    "a script is run, and git keeps its executable bit: git update-index --chmod=+x -- $quoted" \
-    "[shell/mode:exec]"
-  failed=1
-done < <(git -C "$ROOT" ls-files -s -z -- 'scripts/*.sh' '.agents/skills/*/*.sh')
-
 # The rules shell/bash-floor and shell/root start the scripts they hold from a directory of their
 # own, and a script the root rule holds with --root on that empty directory: a script that does
 # not stop where it should reads no tree past its enter_root line, not even its own, and
@@ -224,7 +194,7 @@ for f in "${scripts[@]}"; do
   held_script "$rel" && own=1
   ((own)) || [[ "$rel" == .agents/skills/*/* && "${rel#.agents/skills/*/}" != */* ]] || continue
   held=""
-  [[ "$own" == 1 && "$name" != test-*.sh && "$name" != check-all.sh ]] && held=1
+  [[ "$own" == 1 && "$name" != test-*.sh ]] && held=1
   if grep -qE '^source .*lib/(bash|selftest)\.sh"' "$f"; then
     out="$(cd "$away" && BASH_GUARD_VERSION=3.2 bash "$f" ${held:+--root "$away"} 2>&1)"; rc=$?
     if ((rc != 2)) || [[ "$out" != "$name: the checks need bash 4.4 or later"*"this is bash 3.2"* ]]; then
