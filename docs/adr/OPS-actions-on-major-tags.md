@@ -1,9 +1,9 @@
-# OPS-actions-on-major-tags: Workflows reference actions by major version tag, held by a check of the GitHub adapter under `.github/scripts/`
+# OPS-actions-on-major-tags: Workflows reference actions by major version tag, held by a `[[check]]` table of the GitHub adapter that runs nuc's action references sensor
 
 - **Status:** 🟡 proposed
 - **Date:** 2026-12-26
 - **Deciders:** Markus Brigl
-- **Applies to:** every `uses:` line under `.github/workflows/`, `.github/dependabot.yml`, and the check of the action references `.github/scripts/check-action-refs.sh` with its self-test `.github/scripts/test-check-action-refs.sh`
+- **Applies to:** every `uses:` line under `.github/workflows/`, `.github/dependabot.yml`, and the `[[check]]` table of `nuc.toml` that runs `nuc sense action-refs --require major-tag`
 - **Supersedes:** [OPS-actions-tagged-in-adapter](OPS-actions-tagged-in-adapter.md)
 
 ## Context
@@ -26,7 +26,13 @@ NUC v0.16.0 changed the meaning of the clauses that ADR relied on:
 
 So the take-up of v0.16.0 supersedes the ADR
 (NUC-decisions-are-proposed-then-accepted §6). The check reads the workflows, the host's files, so
-it moved to `.github/scripts/`. The sensor it ran is `nuc sense action-refs` since NUC v0.15.0.
+it belongs to the adapter. Since NUC v0.15.0 its sensor is nuc's, `nuc sense action-refs`, and
+the script did nothing but run it with `--require major-tag`. A script under `.github/scripts/`
+must need nothing beyond bash and the base tools
+([NUC-checks-run-by-nuc §6](NUC-checks-run-by-nuc.md)), but the host's CLI where it runs on
+instruction ([NUC-checks-run-by-nuc §5](NUC-checks-run-by-nuc.md)). `nuc` is neither, and the check
+runs in the gate. So the check is a `[[check]]` table that runs the sensor, with no script of its
+own.
 
 Since NUC v0.13.3 the workflow runs one action outside `actions/*`. `hivevm/nuc-tools@v0` installs
 `nuc` for the git hooks ([NUC-hooks-run-nuc §4](NUC-hooks-run-nuc.md)). Whoever can move that tag
@@ -55,12 +61,15 @@ None.
   A tool that moves the pin also moves it to a release's source commit, which carries no checksums
   and installs nothing (the *Latitude* of [NUC-hooks-run-nuc](NUC-hooks-run-nuc.md)). The way
   without a tag is the installer of a `nuc` release.
-- **Keep the check under `scripts/host/github/`.** nuc 0.13.0's rule `boundary/core` reads only
+- **Keep the script under `scripts/host/github/`.** nuc 0.13.0's rule `boundary/core` reads only
   `scripts/*.sh`, so it would pass. But
   [NUC-host-is-an-adapter §1](NUC-host-is-an-adapter.md) counts every script under `scripts/` as
   core, and [NUC-host-is-an-adapter §2](NUC-host-is-an-adapter.md) puts a script that reads the
-  host's files into the adapter. A project ADR may narrow a clause of a `NUC-` ADR, not widen it
-  ([NUC-base-is-fixed §1](NUC-base-is-fixed.md)).
+  host's files into the adapter. A project ADR may extend or narrow a clause of a `NUC-` ADR, not
+  contradict it ([NUC-base-is-fixed §1](NUC-base-is-fixed.md)).
+- **Move the script to `.github/scripts/`.** It stands in the adapter then, but it needs `nuc`,
+  which [NUC-checks-run-by-nuc §6](NUC-checks-run-by-nuc.md) does not allow a script there. Its
+  own self-test held only that it passed the sensor's verdict on.
 
 ## Sources / Prior art
 
@@ -72,14 +81,16 @@ None.
 ## Consequences
 
 - Positive: a fix within a major version reaches CI without a pull request.
-- Positive: the check stands where the adapter's scripts stand, and a project on another host
-  deletes it with `.github/`.
+- Positive: the check is one table, with no script or self-test of Forager's own; a project on
+  another host deletes it with the adapter's tables.
+- Negative: no test of Forager's own decides that the table refuses another form. nuc's tests of
+  the sensor do, and the table runs it as they test it.
 - Negative: a moved tag of `actions/*` or `hivevm/nuc-tools` runs in CI before anyone sees a diff.
 
 ## Enforcement
 
-`.github/scripts/check-action-refs.sh` runs nuc's action references sensor,
-`nuc sense action-refs`, with `--require major-tag`, and fails on a reference in another form. A
-`[[check]]` table of `nuc.toml` declares it, so `nuc gate` runs it locally and in CI, and the rule
-`checks/declared` holds that the CI job runs it. `.github/scripts/test-check-action-refs.sh`
-decides that the check refuses another form, and cites this ADR with `Verifies:`.
+A `[[check]]` table of `nuc.toml` runs nuc's action references sensor, `nuc sense action-refs`,
+with `--require major-tag`, which fails on a reference in another form. `nuc gate` runs the table
+locally and in CI, and the rule `checks/declared` holds that the CI job runs it. The comment above
+the table cites this ADR with `Verifies:`. nuc's own tests decide that the sensor refuses another
+form.
