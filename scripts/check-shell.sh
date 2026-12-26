@@ -32,7 +32,7 @@
 # limits as for sed apply: comment lines are not read, the rule reads text, and a pipe on the line
 # before is not seen, nor is pipefail set in a file the script sources.
 #
-# Three rules carry rule keys; their cases are the table scripts/fixtures/check-shell.txt.
+# Two rules carry rule keys; their cases are the table scripts/fixtures/check-shell.txt.
 # The rule shell/mode, a script's executable bit, is nuc's, which nuc.toml turns on; this lint
 # keeps no copy of it.
 # The rules shell/bash-floor and shell/root start the scripts they hold, from an empty directory of
