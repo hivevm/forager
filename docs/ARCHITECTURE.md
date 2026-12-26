@@ -542,7 +542,7 @@ module's input format are written in the test and again in
 
 The crates and their allowed edges are
 [ARCH-crates-as-ports-and-adapters](adr/ARCH-crates-as-ports-and-adapters.md); the toolchain and its
-checks are [OPS-toolchain-in-one-ci-job](adr/OPS-toolchain-in-one-ci-job.md).
+checks are [OPS-toolchain-run-by-nuc-gate](adr/OPS-toolchain-run-by-nuc-gate.md).
 
 **Golden path:** `forager read`, from the CLI's argument through the file loader and the frontend's
 `load` to the style document — `crates/cli/src/main.rs`, `crates/cli/src/files.rs`,

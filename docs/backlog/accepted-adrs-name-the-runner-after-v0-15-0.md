@@ -12,17 +12,17 @@ OPS-parallel-sessions-capped-at-three, and OPS-measurements-are-no-gate.
 `# On instruction:` lines, or a removed template script such as `scripts/check-docs.sh`,
 `scripts/check-devcontainer.sh`, or `scripts/sensor-*.sh`:
 
-- OPS-toolchain-in-one-ci-job, the sensors `scripts/check-all.sh` runs and its *Applies to*;
 - TST-browser-test-in-ci-job, TST-browser-test-over-webdriver,
   TST-noise-measured-against-mapserver;
 - OPS-measurements-are-no-gate, whose clause 2 names the `# On instruction:` lines, which no
   check holds since v0.15.0;
-- OPS-actions-by-major-tag, OPS-actions-tagged-in-adapter, OPS-backlog-commits-are-sensed,
-  OPS-container-reaches-no-engine, OPS-dev-container-adds-rust,
-  OPS-parallel-sessions-capped-at-three;
-- SEC-gh-login-outlives-rebuilds, SEC-gh-login-stays-on-host, SEC-no-secrets-of-its-own,
-  SEC-third-party-files-vendored;
+- OPS-actions-by-major-tag, OPS-actions-tagged-in-adapter, OPS-container-reaches-no-engine,
+  OPS-dev-container-adds-rust, OPS-parallel-sessions-capped-at-three;
+- SEC-no-secrets-of-its-own, SEC-third-party-files-vendored;
 - GEO-proj-ported-with-libm, IR-c-ports-in-style-ir.
+
+The design revision of 2026-12-26 superseded three more of them on 2026-12-26: the ADRs of the
+toolchain, of the backlog's commits, and of the gh login, whose successors name `nuc gate`.
 
 **What a change weighs:**
 

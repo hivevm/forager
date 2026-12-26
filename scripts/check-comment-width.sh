@@ -4,7 +4,7 @@
 # wide.
 #
 # rustfmt wraps code at 100 columns but not comments: its wrap_comments and comment_width are
-# unstable, and the pinned toolchain is stable (OPS-toolchain-in-one-ci-job). No formatter
+# unstable, and the pinned toolchain is stable (OPS-toolchain-run-by-nuc-gate). No formatter
 # wraps the comments of the scripts and the workflows either. This check fails on each line that
 # git does not ignore, of a file it reads, where:
 #
