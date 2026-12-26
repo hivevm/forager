@@ -10,7 +10,7 @@
 The specification names credentials as an asset, but they are the users' — connection strings of
 mapfiles at runtime — and Q-7 protects them by tests. The project itself needs no token in CI.
 `scripts/sensor-repo-settings.sh`, run on a human's instruction, reports push protection unless
-it reads it enabled ([NUC-checks-are-bash §7](NUC-checks-are-bash.md)).
+it reads it enabled ([NUC-checks-run-by-nuc §5](NUC-checks-run-by-nuc.md)).
 
 ## Decision
 
