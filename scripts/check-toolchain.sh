@@ -45,12 +45,21 @@ fi
 failed=()
 
 # shell_lint — step 2: ShellCheck over the scripts git tracks that the work tree holds.
+# A list git cannot give is an error, not an empty lint.
 shell_lint() {
-  local f files=()
-  while IFS= read -r -d '' f; do
-    [[ -f "$f" ]] && files+=("$f")
-  done < <(git ls-files -z -- '*.sh' '.githooks/*' ':!:.githooks/*.blobs')
-  ((${#files[@]})) || return 0
+  local f list files=()
+  if ! list="$(git ls-files -z -- '*.sh' '.githooks/*' ':!:.githooks/*.blobs' | tr '\0' '\n')"; then
+    echo "check-toolchain: git lists no files here, so the shell lint read none" >&2
+    return 1
+  fi
+  while IFS= read -r f; do
+    [[ -n "$f" && -f "$f" ]] && files+=("$f")
+  done <<< "$list"
+  if ((${#files[@]} == 0)); then
+    echo "check-toolchain: no tracked shell script to lint"
+    return 0
+  fi
+  echo "check-toolchain: ShellCheck reads ${#files[@]} tracked script(s)"
   shellcheck -x "${files[@]}"
 }
 step "shell lint: shellcheck -x over the tracked scripts"

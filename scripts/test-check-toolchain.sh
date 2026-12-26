@@ -98,6 +98,13 @@ expect "the lint reads what git tracks" 1 "FAILED: scripts/test-fuzz.sh" bash "$
 check "the lint reads a hook, a skill's script, and a new script anywhere, but no blob list, no file git does not track, and none the work tree lacks" \
   test "$(logged "$d")" == "install-tools install-tools-ended shellcheck   .agents/skills/x/new.sh   .githooks/pre-push   deep/er/new.sh   scripts/check-browser.sh   scripts/check-rust.sh   scripts/install-tools.sh   scripts/test-sensor-duplication.sh ${SCRIPTS[*]:1} "
 
+d="$(root nogit)"
+rm -rf "$d/.git"
+expect "a root git lists no files of fails the lint rather than reading none" 1 "FAILED: shell lint" \
+  bash "$CHECK" --root "$d"
+check "a root git lists no files of hands ShellCheck nothing" \
+  test "$(logged "$d")" == "install-tools install-tools-ended ${SCRIPTS[*]} "
+
 expect "an argument it does not read is refused" 2 "" bash "$CHECK" --root "$d" --other
 
 summary "Toolchain check self-test"
