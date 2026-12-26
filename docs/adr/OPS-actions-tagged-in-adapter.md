@@ -1,7 +1,7 @@
 # OPS-actions-tagged-in-adapter: Workflows reference actions by major version tag, held by a check of the GitHub adapter
 
-- **Status:** 🟢 accepted
-- **Date:** 2026-12-19
+- **Status:** ⚪ superseded by OPS-actions-on-major-tags
+- **Date:** 2026-12-26
 - **Deciders:** Markus Brigl
 - **Applies to:** every `uses:` line under `.github/workflows/`, `.github/dependabot.yml`, the check of the action references `scripts/host/github/check-action-refs.sh` with its self-test `scripts/host/github/test-check-action-refs.sh`, and the sensor it runs `scripts/host/github/sensor-action-refs.sh` with its self-test `scripts/host/github/test-sensor-action-refs.sh`
 - **Supersedes:** [OPS-actions-by-major-tag](OPS-actions-by-major-tag.md)

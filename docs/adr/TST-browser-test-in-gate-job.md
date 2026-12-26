@@ -1,6 +1,6 @@
 # TST-browser-test-in-gate-job: The browser test of G-14 drives headless Chrome over WebDriver with a client of its own, compares the canvas with the native render, and runs in the one gate job, which requires it
 
-- **Status:** 🟡 proposed
+- **Status:** 🟢 accepted
 - **Date:** 2026-12-26
 - **Deciders:** Markus Brigl
 - **Applies to:** the browser test `crates/dev-server/tests/browser.rs` and its WebDriver client, the dev-dependencies of `crates/dev-server` and their check in `crates/arch-test/tests/dependencies.rs`, the script `scripts/check-browser.sh` that runs the test, the step of `scripts/check-toolchain.sh` that runs that script, the `cargo test` step of `scripts/check-rust.sh`, and the variable `FORAGER_BROWSER_TEST` that the gate step of `.github/workflows/checks.yml` sets

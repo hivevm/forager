@@ -1,6 +1,6 @@
 # OPS-measurements-under-not-gates: A workflow that measures on a schedule is no gate, named under `not_gates`, and a script only it runs is declared by no table
 
-- **Status:** 🟡 proposed
+- **Status:** 🟢 accepted
 - **Date:** 2026-12-26
 - **Deciders:** Markus Brigl
 - **Applies to:** `.github/workflows/fuzz.yml`, `.github/workflows/mutants.yml`, `.github/workflows/noise.yml`, `not_gates` of `nuc.toml`, and the comment above Forager's `[[check]]` tables in `nuc.toml` that names the scripts no table declares
