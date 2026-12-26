@@ -12,7 +12,7 @@
 #   - notice: the commit's own scripts/check-notice.sh;
 #   - comment width: the commit's own scripts/check-comment-width.sh;
 #   - docs: the commit's own scripts/check-docs.sh;
-#   - docs (nuc check): 'nuc check' on the commit's own tree, where the commit has a nuc.toml and
+#   - nuc check: 'nuc check' on the commit's own tree, where the commit has a nuc.toml and
 #     no scripts/check-docs.sh, as from NUC v0.15.0 on, which moved the documentation rules into
 #     nuc. It holds every rule that nuc.toml turns on, judged by the nuc on PATH.
 # A check a commit does not have is not run on it. Clippy, the build, and the tests are left out:
@@ -86,7 +86,7 @@ fi
 # every commit runs it. The script 'nuc' stands for 'nuc check' on the clone.
 labels=("rustfmt" "shell lint (scripts/check-shell.sh)" "notice (scripts/check-notice.sh)"
         "comment width (scripts/check-comment-width.sh)" "docs (scripts/check-docs.sh)"
-        "docs (nuc check)")
+        "nuc check")
 scripts=("" scripts/check-shell.sh scripts/check-notice.sh scripts/check-comment-width.sh
          scripts/check-docs.sh nuc)
 inputs=("*.rs *Cargo.toml *rustfmt.toml rust-toolchain.toml"

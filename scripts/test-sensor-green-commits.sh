@@ -149,11 +149,35 @@ bad="$(short "$d")"
 rm "$d/TODO"
 commit "$d" "fix: no todo"
 PATH="$nucbin:$PATH" expect_sensor 0 "a commit with a nuc.toml and no check-docs.sh fails nuc check" \
-  "$d" "$bad feat: a todo — fails: docs (nuc check)"
+  "$d" "$bad feat: a todo — fails: nuc check"
 check "nuc check reads the commit's own tree, not the repository" \
   test -s "$work/nuc-roots" -a "$(grep -c -vxF "$d" "$work/nuc-roots")" = "$(wc -l < "$work/nuc-roots")"
-PATH="$nucbin:$PATH" REJECT="nuc check)" expect_sensor 0 \
-  "a commit with its own check-docs.sh is not held to nuc check" "$work/two-checks" "fails: rustfmt, docs (scripts/check-docs.sh)"
+# A commit with a nuc.toml and its own check-docs.sh, as before v0.15.0, keeps that check alone:
+# the stand-in would fail the TODO too, so a finding of nuc check would show beside it.
+d="$(repo nuc-and-docs)"
+printf 'minimum = "0.13.0"\n' > "$d/nuc.toml"
+stub "$d" check-docs 'if [[ -e TODO ]]; then exit 1; fi'
+commit "$d" "feat: a nuc.toml and a docs check"
+: > "$d/TODO"
+commit "$d" "feat: a todo"
+bad="$(short "$d")"
+rm "$d/TODO"
+commit "$d" "fix: no todo"
+PATH="$nucbin:$PATH" REJECT="nuc check" expect_sensor 0 \
+  "a commit with its own check-docs.sh is not held to nuc check" "$d" \
+  "$bad feat: a todo — fails: docs (scripts/check-docs.sh)"
+# nuc check runs without the variables by which CI names a branch, as the commit's own scripts do.
+d="$(repo nuc-ci)"
+printf 'minimum = "0.13.0"\n' > "$d/nuc.toml"
+commit "$d" "chore: a nuc.toml"
+mkdir -p "$work/nuc-ci-bin"
+# shellcheck disable=SC2016 # the stand-in expands its own variables
+printf '#!/usr/bin/env bash\n[[ "$1" == --version ]] && { echo "nuc 9.9.8"; exit 0; }\n[[ -z "${CI:-}${GITHUB_ACTIONS:-}${GITHUB_BASE_REF:-}${GITHUB_REF_NAME:-}${PULL_REQUEST_DRAFT:-}" ]]\n' \
+  > "$work/nuc-ci-bin/nuc"
+chmod +x "$work/nuc-ci-bin/nuc"
+PATH="$work/nuc-ci-bin:$PATH" CI=true GITHUB_ACTIONS=true GITHUB_BASE_REF=main GITHUB_REF_NAME=x \
+  PULL_REQUEST_DRAFT=false expect_sensor 0 "nuc check reads no variable by which CI names a branch" \
+  "$d" "nothing to report"
 nonuc="$work/no-nuc-path"
 mkdir -p "$nonuc"
 for tool in git bash cat sed grep awk mktemp rm mv tail head printf env dirname basename wc sort tr cut date mkdir cp ln; do
