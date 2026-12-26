@@ -36,14 +36,18 @@ change.
 - The proposed ADR [OPS-toolchain-run-by-nuc-gate §4](../../adr/OPS-toolchain-run-by-nuc-gate.md)
   and its *Enforcement*.
 - `nuc explain shell/mode`, which stays nuc's.
+- `nuc.toml` is shared with tickets 01 and 02, which land first, and with ticket 04, which waits
+  for this one.
 
 ## Blocked by
 
-- None (can start immediately)
+- docs/plan/revision-2026-12-26/02-report-only-sensors-dropped.md
 
 ## Mode
 
-unattended. The ticket implements a proposed ADR, which the maintainer accepts or rejects on its
-pull request. `nuc gate` and the seeded copy decide each criterion. Stop: if a `[[check]]` table
-cannot reach the tracked scripts without a list that drifts, or ShellCheck newly reports more
-than ten findings, leave the state here and hand off.
+unattended. The ticket implements a proposed ADR and changes nothing under `docs/adr/`: the
+maintainer accepts it in a change of its own once the tickets of this revision have landed.
+`nuc gate` and the seeded copy decide each criterion. A wrong table shows as a red gate or a
+seeded script it misses, and a revert of the ticket's commits undoes it. Stop: if a `[[check]]`
+table cannot reach the tracked scripts without a list that drifts, or ShellCheck newly reports
+more than ten findings, leave the state here and hand off.

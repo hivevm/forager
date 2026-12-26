@@ -20,8 +20,8 @@ a change to the workflows if it is one line.
       scheduled run of each, or that none ran since a named date.
 - [ ] Given a cause found, when the hand-off is written, then it names the cause and the change
       or ticket that fixes it.
-- [ ] Given a fix landed, when the next Sunday's schedule has passed, then the sensor lists both
-      workflows with a scheduled run on main.
+- [ ] Given a fix landed, when the hand-off is written, then it names the Sunday after which the
+      maintainer runs the sensor to see both workflows with a scheduled run on main.
 
 ## Read first
 

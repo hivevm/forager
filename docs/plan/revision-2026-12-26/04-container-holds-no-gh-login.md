@@ -10,7 +10,10 @@ and the comment above `mounts` go too. `scripts/check-gh-login.sh`, its self-tes
 `scripts/test-check-gh-login.sh`, and its table `scripts/fixtures/check-gh-login.txt` go. The
 proposed ADR SEC-no-gh-login-in-container decides this. The maintainer decided it on 2026-12-26.
 
-`scripts/lib/check.sh` stays: `scripts/check-fuzz-variants.sh` sources it.
+The comment on the `github-cli` Feature no longer calls `gh` the git credential helper. The
+Feature stays, for a login the harness lends. `scripts/lib/rows.sh` and its self-test
+`scripts/test-rows.sh` go too: once ticket 01 and this one have landed, no other script sources
+the library. `scripts/lib/check.sh` stays: `scripts/check-fuzz-variants.sh` sources it.
 
 ## Acceptance criteria
 
@@ -18,25 +21,28 @@ proposed ADR SEC-no-gh-login-in-container decides this. The maintainer decided i
       targets `/home/vscode/.config/gh`, and neither `initializeCommand` nor `postCreateCommand`
       names `gh`.
 - [ ] Given the tree, when `git ls-files scripts/` runs, then it lists none of the check, its
-      self-test, and its table, and `nuc.toml` runs none of them.
+      self-test, its table, `lib/rows.sh`, and `test-rows.sh`, and `nuc.toml` runs none of them.
 - [ ] Given the tree, when `git grep -n` runs for `gh-devcontainer` and for each removed path, then
       no file outside `docs/adr/` and `docs/plan/` names it.
 - [ ] Given the tree, when `nuc gate` runs, then every check passes, the rules `devcontainer/*`
       included.
-- [ ] Given a container rebuilt from the change, when the maintainer runs `gh auth status` in it,
-      then it reports no login (demo).
+- [ ] Given a container rebuilt from the change, when the maintainer looks in it, then
+      `/home/vscode/.config/gh` holds no `hosts.yml`, and `gh auth status` with `GH_CONFIG_DIR`
+      unset reports no login (demo).
 
 ## Read first
 
 - Touches: `.devcontainer/devcontainer.json`, `scripts/check-gh-login.sh`,
-  `scripts/test-check-gh-login.sh`, `scripts/fixtures/check-gh-login.txt`, `nuc.toml`
+  `scripts/test-check-gh-login.sh`, `scripts/fixtures/check-gh-login.txt`, `scripts/lib/rows.sh`,
+  `scripts/test-rows.sh`, `nuc.toml`
+- `nuc.toml` is shared with tickets 01, 02, and 03, which land first.
 - The proposed ADR `docs/adr/SEC-no-gh-login-in-container.md`.
 - The maintainer's uncommitted diff of `.devcontainer/devcontainer.json`: take it over, do not
   write it again.
 
 ## Blocked by
 
-- None (can start immediately)
+- docs/plan/revision-2026-12-26/03-shell-lint-is-shellcheck.md
 
 ## Mode
 
