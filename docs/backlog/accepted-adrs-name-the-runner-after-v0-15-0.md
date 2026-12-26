@@ -4,14 +4,14 @@
 and the template's scripts under `scripts/`. `nuc gate` runs the list nuc carries and the
 `[[check]]` tables of `nuc.toml` in their place. Forager kept the text of its own ADRs as it
 stood. It corrected only the three links into `scripts/` that broke: OPS-dev-container-adds-rust,
-OPS-parallel-sessions-capped-at-three, and OPS-measurements-are-no-gate.
+OPS-parallel-sessions-capped-at-three, and
+OPS-measurements-are-no-gate, which OPS-measurements-under-not-gates has since superseded.
 
 The take-up of NUC v0.16.0 (2026-12-26) brings NUC-checks-run-by-nuc, the successor the template
-promised. That take-up moved the citations its map allows and proposed successors for the ADRs
-whose citation it could not move: OPS-measurements-are-no-gate, OPS-actions-tagged-in-adapter,
-TST-browser-test-in-ci-job, and OPS-toolchain-run-by-nuc-gate. The maintainer's acceptance of
-2026-12-26 had already superseded three more: the ADRs of the toolchain, of the backlog's commits,
-and of the gh login.
+promised. That take-up moved the citations its map allows. Four ADRs whose citation it could not
+move were superseded in the same change, the maintainer accepting their successors. An earlier
+acceptance of 2026-12-26 had superseded three more: the ADRs of the toolchain, of the backlog's
+commits, and of the gh login.
 
 **Where:** accepted ADRs whose text still names `scripts/check-all.sh`, its `run`,
 `# Not a gate:`, and `# On instruction:` lines, or a removed template script such as

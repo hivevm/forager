@@ -13,7 +13,7 @@
 # Exit code 0 when every case passes, 1 otherwise.
 # Inputs: scripts/check-toolchain.sh scripts/lib/
 #
-# Verifies: OPS-toolchain-run-by-nuc-gate
+# Verifies: OPS-toolchain-gated-by-nuc
 
 set -uo pipefail
 

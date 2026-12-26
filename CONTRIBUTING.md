@@ -65,7 +65,7 @@ schema/               # the JSON Schema of the style document, one file per form
 Cargo.toml            # the Rust workspace: one crate per responsibility under crates/ (ARCH-crates-as-ports-and-adapters)
 Cargo.lock            # the resolved versions of every crate the workspace builds
 crates/               # the crates, one per responsibility: style-ir, mapfile, engine, cli, …
-rust-toolchain.toml   # the pinned Rust toolchain (OPS-toolchain-run-by-nuc-gate)
+rust-toolchain.toml   # the pinned Rust toolchain (OPS-toolchain-gated-by-nuc)
 clippy.toml           # clippy's configuration for the workspace
 deny.toml             # cargo-deny: licences, advisories, sources (SEC-crates-locked-and-denied)
 .jscpd.json           # jscpd's formats, paths, and minimum clone size for report-duplication.sh

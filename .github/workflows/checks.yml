@@ -6,20 +6,20 @@ name: Checks
 # checks its [[check]] tables declare, Forager's own among them. The rule github/check-lists holds
 # that each job of a workflow runs the gate and runs no check itself, and that the required checks
 # named in CONTRIBUTING.md name this job; the workflows nuc.toml names under not_gates are held to
-# none of it (OPS-measurements-are-no-gate). The rule checks/declared holds that this job runs each
-# declared check. nuc gate runs every declared check, the self-tests among them, on every run
+# none of it (OPS-measurements-under-not-gates). The rule checks/declared holds that this job runs
+# each declared check. nuc gate runs every declared check, the self-tests among them, on every run
 # (NUC-checks-run-by-nuc §2). With --verbose, nuc gate shows all each check and sensor printed, for
 # the reviewer. Each rule's 'nuc explain' text, or each script's header, says what it checks.
 #
 # The job sets the toolchain up before the gate step: the pinned Rust toolchain and cargo tools,
 # with ShellCheck and jscpd at the versions scripts/install-shellcheck.sh and
 # scripts/install-jscpd.sh pin, all through scripts/install-tools.sh
-# (OPS-toolchain-run-by-nuc-gate), which scripts/check-toolchain.sh, a check of nuc.toml, runs too.
+# (OPS-toolchain-gated-by-nuc), which scripts/check-toolchain.sh, a check of nuc.toml, runs too.
 # ~/.cargo/bin and the registry are cached, keyed on the files that decide their content, and so is
 # the msautotest suite check-rust.sh fetches, keyed on the script that holds its pin. The runner
 # image ships Google Chrome and ChromeDriver, which CHROMEWEBDRIVER names; the job sets
 # FORAGER_BROWSER_TEST=required, so the browser test of G-14 runs here and a missing driver,
-# browser, or bundle fails it (TST-browser-test-in-ci-job).
+# browser, or bundle fails it (TST-browser-test-in-gate-job).
 #
 # The git hooks hand their work to nuc, and nuc gate runs the checks, so the job installs nuc first
 # by the Action of hivevm/nuc-tools, which verifies it against the checksums of its release and

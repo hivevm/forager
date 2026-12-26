@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds the WebAssembly bundle of the browser bindings into target/web/
-# (OPS-toolchain-run-by-nuc-gate): a build with the size-optimized `wasm` profile for
+# (OPS-toolchain-gated-by-nuc): a build with the size-optimized `wasm` profile for
 # wasm32-unknown-unknown, then the JavaScript glue of the wasm-bindgen CLI, which
 # scripts/install-tools.sh installs at the crate's version. The dev server serves the result under
 # /pkg/; scripts/check-rust.sh runs it and measures it.

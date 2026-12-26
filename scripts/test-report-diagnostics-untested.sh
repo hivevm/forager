@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Self-test of scripts/report-diagnostics-untested.sh.
-# Verifies: OPS-toolchain-run-by-nuc-gate, NUC-checks-run-by-nuc
+# Verifies: OPS-toolchain-gated-by-nuc, NUC-checks-run-by-nuc
 #
 # Each case writes a throwaway tree of crates under a temporary directory, a crate's source that
 # pushes a diagnostic and the tests beside it, runs the sensor on it, and asserts the exit code and

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Check: the steps that need the pinned tools, run after the tools are installed
-# (OPS-toolchain-run-by-nuc-gate §3, TST-browser-test-in-ci-job).
+# (OPS-toolchain-gated-by-nuc §3, TST-browser-test-in-gate-job).
 #
 # A [[check]] table of nuc.toml declares this script. Its steps run one after another, in
 # this order:
@@ -8,7 +8,7 @@
 #      jscpd; where it fails, no other step runs;
 #   2. the shell lint: the pinned ShellCheck, with -x, over every shell script git tracks, each
 #      '*.sh' file and the hooks under .githooks/ but their blob lists, and none git tracks but
-#      the work tree lacks (OPS-toolchain-run-by-nuc-gate §4). A table of nuc.toml runs no pipe,
+#      the work tree lacks (OPS-toolchain-gated-by-nuc §4). A table of nuc.toml runs no pipe,
 #      so the list of git cannot reach ShellCheck there;
 #   3. scripts/test-fuzz.sh reads its fixture manifests with the pinned toolchain;
 #   4. scripts/test-report-duplication.sh runs the pinned jscpd;
@@ -65,7 +65,7 @@ shell_lint() {
 step "shell lint: shellcheck -x over the tracked scripts"
 shell_lint || failed+=("shell lint")
 
-# Verifies: TST-browser-test-in-ci-job
+# Verifies: TST-browser-test-in-gate-job
 for script in scripts/test-fuzz.sh scripts/test-report-duplication.sh scripts/check-rust.sh \
   scripts/check-browser.sh; do
   step "$script"
