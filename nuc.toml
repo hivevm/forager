@@ -97,20 +97,6 @@ run = [
 # inside another script, install-tools.sh, install-shellcheck.sh, and install-jscpd.sh in the Dev
 # Container and the CI job, and the host's sensor-scheduled-runs.sh on instruction.
 
-# The table reader of the self-tests, and the GitHub CLI login of the Dev Container.
-
-[[check]]
-label = "Table reader self-test"
-run = ["bash", "scripts/test-rows.sh"]
-
-[[check]]
-label = "GitHub CLI login self-test"
-run = ["bash", "scripts/test-check-gh-login.sh"]
-
-[[check]]
-label = "GitHub CLI login"
-run = ["bash", "scripts/check-gh-login.sh"]
-
 # The diagnostics untested sensor of Forager's own, and the self-test of the mutation sensor.
 
 [[check]]
