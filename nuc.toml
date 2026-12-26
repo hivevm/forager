@@ -1,12 +1,13 @@
 # The nuc the git hooks hand their work to (NUC-hooks-run-nuc §3): the minimum release, at least
 # the one the shims under .githooks/ come from, and the rules it runs: every hook/ rule of it, none
 # of which a project removes, and each rule of the list nuc carries for the template release.
-minimum = "0.13.0"
+minimum = "0.14.0"
 rules = [
   "boundary/core",
   "budget/list",
   "budget/size",
   "checks/declared",
+  "comments/width",
   "devcontainer/definition",
   "devcontainer/git-settings",
   "devcontainer/lock",
@@ -147,14 +148,6 @@ run = ["bash", "scripts/test-check-guards.sh"]
 [[check]]
 label = "Guard check"
 run = ["bash", "scripts/check-guards.sh"]
-
-[[check]]
-label = "Comment width check self-test"
-run = ["bash", "scripts/test-check-comment-width.sh"]
-
-[[check]]
-label = "Comment width check"
-run = ["bash", "scripts/check-comment-width.sh"]
 
 [[check]]
 label = "Fuzz variants check self-test"
