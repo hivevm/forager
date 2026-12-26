@@ -52,9 +52,9 @@ jobs:
             ~/.cargo/bin
             ~/.cargo/registry
           key: mutants-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock', 'scripts/install-tools.sh', 'scripts/mutants.sh') }}
-      # Run by its path, not by 'bash': a script only this workflow runs is declared by no table
-      # (OPS-measurements-under-not-gates), and github/check-lists of nuc 0.14.0 fails a step
-      # 'run: bash scripts/….sh' of such a script.
+      # Run by its path, not by 'bash': github/check-lists of nuc 0.14.0 fails a step
+      # 'run: bash scripts/….sh' of a script no [[check]] table runs, and install-tools.sh runs in
+      # the gate inside scripts/check-toolchain.sh, which the rule does not read.
       - name: Install the toolchain and the cargo tools
         run: scripts/install-tools.sh
       # `shell: bash` runs with pipefail, so a broken run is not hidden behind tee.

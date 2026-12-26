@@ -61,9 +61,9 @@ jobs:
           echo "map2img=$(sed -n 1p <<< "$paths")" >> "$GITHUB_OUTPUT"
           echo "labels=$(sed -n 2p <<< "$paths")" >> "$GITHUB_OUTPUT"
           echo "proj=$(sed -n 3p <<< "$paths")" >> "$GITHUB_OUTPUT"
-      # Run by its path, not by 'bash': a script only this workflow runs is declared by no table
-      # (OPS-measurements-under-not-gates), and github/check-lists of nuc 0.14.0 fails a step
-      # 'run: bash scripts/….sh' of such a script.
+      # Run by its path, not by 'bash': github/check-lists of nuc 0.14.0 fails a step
+      # 'run: bash scripts/….sh' of a script no [[check]] table runs, and install-tools.sh runs in
+      # the gate inside scripts/check-toolchain.sh, which the rule does not read.
       - name: Install the toolchain and the cargo tools
         run: scripts/install-tools.sh
       # The path reaches the shell through the environment, not spliced into the script. The suite
