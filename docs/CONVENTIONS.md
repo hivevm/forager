@@ -84,9 +84,8 @@ none. Few entries that hold beat many that are skimmed; which go is
   test, a self-test, or a script under `scripts/` that drives git on a repository it names, a
   fixture or a checkout, removes what `git rev-parse --local-env-vars` names from git's
   environment, because a caller that set `GIT_DIR`, such as a hook in a linked worktree, otherwise
-  turns every such command on the real repository. The review holds a script under `scripts/` to
-  it, and a Rust test that drives git, such as `git_in` of `crates/style-ir/tests/schema.rs`,
-  likewise.
+  turns every such command on the real repository. The review holds a script under `scripts/` and
+  a Rust test that drives git, such as `git_in` of `crates/style-ir/tests/schema.rs`, to it.
 - **A ticket's pull request carries what its criteria ask for and nothing else** — a change of
   another behaviour met on the way, such as a renderer's blending found under a ticket for
   opacity, leaves for a ticket or a proposed ADR of its own and its own pull request, because

@@ -108,7 +108,7 @@ run = ["bash", "scripts/test-check-shell.sh"]
 label = "Shell lint"
 run = ["bash", "scripts/check-shell.sh"]
 
-# Record and documents.
+# The table reader of the self-tests, and the GitHub CLI login of the Dev Container.
 
 [[check]]
 label = "Table reader self-test"
