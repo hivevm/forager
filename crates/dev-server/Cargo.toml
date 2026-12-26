@@ -12,7 +12,7 @@ publish.workspace = true
 forager-ports.workspace = true
 
 # The browser test's native reference and its WebDriver client, and nothing else
-# (TST-browser-test-in-ci-job; crates/arch-test/tests/dependencies.rs holds the list).
+# (TST-browser-test-in-gate-job; crates/arch-test/tests/dependencies.rs holds the list).
 [dev-dependencies]
 forager-bindings-wasm.workspace = true
 serde_json.workspace = true

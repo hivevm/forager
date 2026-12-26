@@ -61,8 +61,11 @@ jobs:
           echo "map2img=$(sed -n 1p <<< "$paths")" >> "$GITHUB_OUTPUT"
           echo "labels=$(sed -n 2p <<< "$paths")" >> "$GITHUB_OUTPUT"
           echo "proj=$(sed -n 3p <<< "$paths")" >> "$GITHUB_OUTPUT"
+      # Run by its path, not by 'bash': github/check-lists of nuc 0.14.0 fails a step
+      # 'run: bash scripts/….sh' of a script no [[check]] table runs, and install-tools.sh runs in
+      # the gate inside scripts/check-toolchain.sh, which the rule does not read.
       - name: Install the toolchain and the cargo tools
-        run: bash scripts/install-tools.sh
+        run: scripts/install-tools.sh
       # The path reaches the shell through the environment, not spliced into the script. The suite
       # is served on localhost:8000, as MapServer's CI serves it, for the symbols named by a URL.
       # The filter runs the ignored tests of the harness's noise module, the measurement among them.

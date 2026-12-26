@@ -27,15 +27,15 @@ Authority runs **specification → accepted ADRs → task**
    `nuc gate` locally before pushing
    ([§5](AGENTS.md#5-quality-bar--definition-of-done)). It runs the same checks CI runs on every
    pull request, and where `nuc` is installed, the repository's git hooks run its list for you
-   ([Git hooks](#git-hooks)). They need bash 4.4 or later and coreutils, already in the Dev
-   Container. The shell lint of `scripts/check-toolchain.sh` and the check `ShellCheck` of
-   [`nuc.toml`](nuc.toml) additionally need [ShellCheck](https://www.shellcheck.net), at the
+   ([Git hooks](#git-hooks)). Its declared self-tests need bash 4.4 or later and coreutils, already
+   in the Dev Container. The shell lint of `scripts/check-toolchain.sh` and the check `ShellCheck`
+   of [`nuc.toml`](nuc.toml) additionally need [ShellCheck](https://www.shellcheck.net), at the
    version `scripts/install-shellcheck.sh` pins and installs, as the Dev Container and CI do;
    elsewhere they fail until ShellCheck is installed. The lint runs ShellCheck alone over every
    shell script git tracks. On macOS, whose bash is 3.2,
-   install a current one, such as Homebrew's. On Windows they run under Git Bash in a clone made
-   with `git clone -c core.symlinks=true`, so that `.claude/skills/` holds links and not copies;
-   links need the Developer Mode of Windows. `ln -s` makes a link there under
+   install a current one, such as Homebrew's. On Windows the template's scripts and `nuc` run under
+   Git Bash in a clone made with `git clone -c core.symlinks=true`, so that `.claude/skills/` holds
+   links and not copies; links need the Developer Mode of Windows. `ln -s` makes a link there under
    `MSYS=winsymlinks:nativestrict`; without such a setting it copies, and the documentation check
    refuses the copy.
 3. **Open a pull request** against `main` and fill in the PR template.
@@ -65,21 +65,18 @@ schema/               # the JSON Schema of the style document, one file per form
 Cargo.toml            # the Rust workspace: one crate per responsibility under crates/ (ARCH-crates-as-ports-and-adapters)
 Cargo.lock            # the resolved versions of every crate the workspace builds
 crates/               # the crates, one per responsibility: style-ir, mapfile, engine, cli, …
-rust-toolchain.toml   # the pinned Rust toolchain (OPS-toolchain-run-by-nuc-gate)
+rust-toolchain.toml   # the pinned Rust toolchain (OPS-toolchain-gated-by-nuc)
 clippy.toml           # clippy's configuration for the workspace
 deny.toml             # cargo-deny: licences, advisories, sources (SEC-crates-locked-and-denied)
-.jscpd.json           # jscpd's formats, paths, and minimum clone size for sensor-duplication.sh
+.jscpd.json           # jscpd's formats, paths, and minimum clone size for report-duplication.sh
 scripts/check-*.sh    # Forager's checks, each a [[check]] of nuc.toml: each fails on what breaks
                       # a rule; check-toolchain.sh runs the Rust build, test, lint, and browser test
-scripts/sensor-*.sh   # Forager's sensors: report for the reviewer
+scripts/report-*.sh   # Forager's sensors, named report-: they report for the reviewer
 scripts/test-*.sh     # self-tests of Forager's checks, sensors, and scripts run by hand
 scripts/lib/          # what Forager's scripts share beside .agents/lib/: check.sh the findings,
                       # expect.sh the project's self-tests' expect, verdict, and the fixtures'
                       # commit, install.sh the install of a pinned release binary,
                       # notice.sh the notices, package.sh the artefacts
-scripts/host/github/  # Forager's scripts of the GitHub adapter: check-action-refs.sh and the
-                      # self-tests, each a [[check]] of nuc.toml, and sensor-scheduled-runs.sh,
-                      # which runs by hand
 scripts/*.sh          # the project's tools, run by hand or by another script: install-tools.sh,
                       # build-web.sh, fuzz.sh, mutants.sh, and the like
 .agents/lib/          # what the scripts of the skills and Forager's share: bash.sh the bash floor,
@@ -92,8 +89,10 @@ nuc.toml              # the minimum nuc the hooks need, the rules it runs: the h
                       # checks the list does not carry, Forager's own among them
 .github/workflows/    # checks.yml: one job that runs the checks by nuc gate --ci;
                       # fuzz.yml, mutants.yml, and noise.yml run weekly
-.github/              # Dependabot, issue & pull request templates, code owners, and the
-                      # sensor of the repository settings under .github/scripts/
+.github/              # Dependabot, issue & pull request templates, code owners
+.github/scripts/      # the adapter's scripts: the template's sensor of the repository settings
+                      # and Forager's report-scheduled-runs.sh, both run by hand, with their
+                      # self-tests, each a [[check]] of nuc.toml
 .devcontainer/        # Dev Container definition (base image + Features)
 .vscode/              # shared editor settings
 .editorconfig         # editor-neutral formatting baseline
@@ -107,24 +106,29 @@ nuc.toml              # the minimum nuc the hooks need, the rules it runs: the h
 .claude/settings.json # Claude Code permissions: deny reading .env files (see SECURITY.md)
 ```
 
-The checks, the git hooks, and the scripts of the skills with their library are the core. It
-needs git and bash, and no host or its CLI. Its hooks hand their work to `nuc` where it is installed
+The git hooks, the scripts of the skills with their library, and a project's own scripts under
+`scripts/` are the core. It needs git and bash, and no host or its CLI. Its hooks hand their work
+to `nuc` where it is installed
 ([NUC-hooks-run-nuc](docs/adr/NUC-hooks-run-nuc.md)). The host adapter is what the host
-reads and the scripts that call the host: for GitHub, `.github/` and Forager's
-`scripts/host/github/`. A
+reads and the scripts that call the host: for GitHub, `.github/`, its scripts under
+`.github/scripts/`, Forager's among them. A
 project on another host deletes that adapter and writes one CI file of its own that installs `nuc`
 and runs `nuc gate --ci`
 ([NUC-host-is-an-adapter](docs/adr/NUC-host-is-an-adapter.md)). The rule
 `boundary/core` fails on a core script that calls the host's CLI or
 names the adapter's directory.
 
-A script `scripts/*.sh` of the project, other than its self-tests, takes its root as the
-template's do ([NUC-checks-are-bash §9](docs/adr/NUC-checks-are-bash.md)): it reads its own
-repository, or another one only as `--root <dir>`, through `enter_root` of `.agents/lib/root.sh`,
-and `rest_args` refuses an argument it does not read. The review decides that it does. nuc's
-rule `shell/mode`, which `nuc.toml` turns on, fails on a tracked script `scripts/*.sh`,
-`scripts/host/<host>/*.sh`, or `.agents/skills/<name>/*.sh` whose mode in the index is not 100755
-([NUC-checks-are-bash §9](docs/adr/NUC-checks-are-bash.md)).
+A script of a skill, `.agents/skills/<name>/*.sh`, or of the adapter, `.github/scripts/*.sh`, does
+what [NUC-checks-run-by-nuc §6](docs/adr/NUC-checks-run-by-nuc.md) asks. It sources the bash floor
+`.agents/lib/bash.sh` first, a self-test through `.agents/lib/selftest.sh`. It reads its own
+repository, or another one only as `--root <dir>`, and a script other than a self-test refuses an
+argument it does not read; `enter_root` and `rest_args` of `.agents/lib/root.sh` do both for a
+script that takes `--root`. The shell lint of `scripts/check-toolchain.sh` lints each, and the
+review holds the rest. Forager's own scripts under `scripts/` are not bound by the clause, as its
+Latitude says; by Forager's habit they take their root the same way, by `.agents/lib/root.sh`. nuc's
+rule `shell/mode`, which `nuc.toml` turns on, fails on a tracked script `scripts/*.sh` or
+`.agents/skills/<name>/*.sh` whose mode in the index is not 100755, and `boundary/core` still holds
+those under `scripts/`.
 
 ## Dev Container
 
@@ -233,9 +237,8 @@ The hooks are the reference shims of `nuc`, the binary of
 [`.githooks/nuc.blobs`](.githooks/nuc.blobs) names
 ([NUC-hooks-run-nuc](docs/adr/NUC-hooks-run-nuc.md)). Each hands its decision to
 `nuc hook <name>` and runs the checks where `nuc` answers that they run, by `nuc gate`. It runs
-the list `nuc` carries for the template release. On a tree that still has the runner
-`scripts/check-all.sh`, it reads the runner's list and runs each check as its script or as the port
-`nuc` carries, as [NUC-checks-are-bash §3](docs/adr/NUC-checks-are-bash.md) says. The rule
+the list `nuc` carries for the template release and the checks `nuc.toml` declares, as
+[NUC-checks-run-by-nuc §3](docs/adr/NUC-checks-run-by-nuc.md) says. The rule
 `hooks/pin` fails on a hook that differs from its blob.
 Where `nuc` is installed, a hook needs one no older than the `minimum` of [`nuc.toml`](nuc.toml).
 Its `rules` turn on every `hook/` rule, none of which a project removes. They also turn on each
@@ -271,15 +274,15 @@ append conflicts.
 | `pre-push` | a push to the remote's `main`, a deletion included; a push of a `fixup!`, `squash!`, or `amend!` commit `origin/main` lacks, to any branch but those under `ticket/` and `feat/`; any other push while `nuc gate --changed` is red, except one that only deletes, and one from a clean working tree whose tree the checks passed on before, as after a rework that only regroups | refuses a push to the remote's `main`, a deletion included; passes every other push with a warning, and runs no check | `--no-verify`, as the claim on a ticket does ([NUC-main-only-via-pr §6](docs/adr/NUC-main-only-via-pr.md)); a tree written by hand into `checks-green-trees` of the git directory |
 | `merge-adr-index` | nothing: it merges the rows of the ADR index from both sides, and stops on a conflict in its prose | merges the index as text, with a warning | a clone without the driver, which merges the index as text |
 
-With `--changed`, the self-tests of what the branch left untouched since `main` are skipped. `nuc
-gate` also skips the self-test of a script whose work `nuc` does itself. CI runs
-every one on a pull request that changes a path under `scripts/`, `.agents/skills/`, or
-`.githooks/`, and on `main` ([NUC-checks-are-bash §6](docs/adr/NUC-checks-are-bash.md)). A bypass
-is a deliberate act, not a default;
+`nuc gate` runs every check `nuc.toml` declares, the self-tests among them, on every run, with
+`--changed` too ([NUC-checks-run-by-nuc §2](docs/adr/NUC-checks-run-by-nuc.md)). CI runs the
+same on every pull request and on `main`
+([NUC-checks-run-by-nuc §3](docs/adr/NUC-checks-run-by-nuc.md)).
+A bypass is a deliberate act, not a default;
 [NUC-main-only-via-pr §6](docs/adr/NUC-main-only-via-pr.md) says when an agent may. Each refusal
 says what to do instead.
-On a tree that still has it, `scripts/test-git-hooks.sh` exercises every row, and asserts
-each refusal by its key.
+The tests of `nuc-tools` assert each refusal and each warning of the table by its exit code and
+its key, with `nuc` and without it ([NUC-hooks-run-nuc §6](docs/adr/NUC-hooks-run-nuc.md)).
 
 ## Integration branches
 
@@ -400,7 +403,7 @@ for the settings of its own host:
   only, since squash folds the topics of a `feat/` branch into one, and rebase writes new
   commits in place of those a review saw
   ([NUC-main-only-via-pr §4](docs/adr/NUC-main-only-via-pr.md)); requires the
-  <!-- required-checks begin — compared with the workflow's jobs by check-github.sh -->
+  <!-- required-checks begin — compared with the workflow's jobs by the rule github/check-lists -->
   `checks`
   <!-- required-checks end -->
   job of the **Checks** workflow as a required status check (rulesets list checks as they report:
@@ -420,7 +423,7 @@ for the settings of its own host:
 
 `.github/scripts/sensor-repo-settings.sh`
 reads these settings through `gh` and reports each one that differs from this list. It runs on a
-human's instruction ([NUC-checks-are-bash §7](docs/adr/NUC-checks-are-bash.md)).
+human's instruction ([NUC-checks-run-by-nuc §5](docs/adr/NUC-checks-run-by-nuc.md)).
 
 ## Reporting security issues
 

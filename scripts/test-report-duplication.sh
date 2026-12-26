@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
-# Self-test of scripts/sensor-duplication.sh.
-# Verifies: OPS-toolchain-run-by-nuc-gate, NUC-checks-are-bash
+# Self-test of scripts/report-duplication.sh.
+# Verifies: OPS-toolchain-gated-by-nuc, NUC-checks-run-by-nuc
 #
 # Each case builds a throwaway git repository under a temporary directory with the repository's
 # own .jscpd.json and tracked Rust or bash files, runs the sensor against it with the jscpd on
@@ -13,10 +13,10 @@
 #
 # Needs jscpd at the version scripts/install-jscpd.sh pins, which that script installs.
 #
-# Inputs: scripts/sensor-duplication.sh scripts/install-jscpd.sh .jscpd.json scripts/lib/
+# Inputs: scripts/report-duplication.sh scripts/install-jscpd.sh .jscpd.json scripts/lib/
 #
 # Usage:
-#     scripts/test-sensor-duplication.sh
+#     scripts/test-report-duplication.sh
 # Exit code 0 when every case passes, 1 otherwise.
 
 set -uo pipefail
@@ -29,7 +29,7 @@ unset $(git rev-parse --local-env-vars)
 source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/selftest.sh"
 # shellcheck source-path=SCRIPTDIR source=lib/expect.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/expect.sh"
-SENSOR="$ROOT/scripts/sensor-duplication.sh"
+SENSOR="$ROOT/scripts/report-duplication.sh"
 pinned="$(sed -n 's/^JSCPD_VERSION="\(.*\)"$/\1/p' "$ROOT/scripts/install-jscpd.sh")"
 
 if [[ "$(jscpd --version 2>/dev/null)" != "jscpd $pinned" ]]; then
@@ -157,9 +157,9 @@ expect_sensor 1 "no .jscpd.json measures nothing" "$d" ".jscpd.json not found"
 d="$(repo tools)"
 put "$d" "crates/a/src/lib.rs" "$(rust_fn widen)"
 mkdir -p "$work/no-pin" "$work/.agents/lib"
-cp "$SENSOR" "$work/no-pin/sensor-duplication.sh"
+cp "$SENSOR" "$work/no-pin/report-duplication.sh"
 cp "$ROOT/.agents/lib/bash.sh" "$ROOT/.agents/lib/root.sh" "$work/.agents/lib/"
-out="$(bash "$work/no-pin/sensor-duplication.sh" --root "$d" 2>&1)"; rc=$?
+out="$(bash "$work/no-pin/report-duplication.sh" --root "$d" 2>&1)"; rc=$?
 check "no pinned version beside the sensor measures nothing and says so" \
   test "$rc" -eq 1 -a -n "$(grep -F 'no pinned version found' <<< "$out")"
 
@@ -189,15 +189,15 @@ check "a jscpd that fails fails the sensor with its output" \
 # Without a jscpd the caller names, the sensor runs the installer beside it first, and fails where
 # that fails. A copy of the sensor beside a stand-in of the installer that notes its call.
 mkdir -p "$work/own" "$work/.agents/lib"
-cp "$SENSOR" "$work/own/sensor-duplication.sh"
+cp "$SENSOR" "$work/own/report-duplication.sh"
 cp "$ROOT/.agents/lib/bash.sh" "$ROOT/.agents/lib/root.sh" "$work/.agents/lib/"
 printf 'JSCPD_VERSION="%s"\ntouch "%s/installed"\n' "$pinned" "$work" > "$work/own/install-jscpd.sh"
-out="$(bash "$work/own/sensor-duplication.sh" --root "$d" 2>&1)"; rc=$?
+out="$(bash "$work/own/report-duplication.sh" --root "$d" 2>&1)"; rc=$?
 check "without JSCPD the sensor installs the pinned jscpd first" test -e "$work/installed"
 check "after the installation the sensor measures" \
   test "$rc" -eq 0 -a -n "$(grep -F 'Duplication sensor: 0 clones in' <<< "$out")"
 echo "exit 1" >> "$work/own/install-jscpd.sh"
-out="$(bash "$work/own/sensor-duplication.sh" --root "$d" 2>&1)"; rc=$?
+out="$(bash "$work/own/report-duplication.sh" --root "$d" 2>&1)"; rc=$?
 check "a failed installation fails the sensor and says so" \
   test "$rc" -eq 1 -a -n "$(grep -F 'did not install the pinned jscpd' <<< "$out")"
 

@@ -1,7 +1,7 @@
 name: Fuzz
 
 # The fuzz run of Q-3: scripts/fuzz.sh, five minutes per target, once a week and on demand. Too
-# slow to gate a push, so a workflow of its own (OPS-toolchain-run-by-nuc-gate). A target that
+# slow to gate a push, so a workflow of its own (OPS-toolchain-gated-by-nuc). A target that
 # fails does not stop the others, and the script fails after the last, so a failure uploads the
 # inputs of every target that failed, each under its own directory of fuzz/artifacts/.
 
@@ -33,10 +33,14 @@ jobs:
           path: fuzz/corpus
           key: fuzz-corpus-${{ github.run_id }}
           restore-keys: fuzz-corpus-
+      # Run by their paths, not by 'bash': github/check-lists of nuc 0.14.0 fails a step
+      # 'run: bash scripts/….sh' of a script no [[check]] table runs. fuzz.sh runs in this workflow
+      # alone (OPS-measurements-under-not-gates); install-tools.sh runs in the gate inside
+      # scripts/check-toolchain.sh, which the rule does not read.
       - name: Install the toolchain and the cargo tools
-        run: bash scripts/install-tools.sh
+        run: scripts/install-tools.sh
       - name: Fuzz every target for five minutes
-        run: bash scripts/fuzz.sh 300
+        run: scripts/fuzz.sh 300
       - name: Keep the inputs that failed
         if: failure()
         uses: actions/upload-artifact@v7

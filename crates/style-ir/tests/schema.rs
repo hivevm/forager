@@ -587,7 +587,6 @@ fn a_release_tag_from_before_the_schema_holds_no_schema_file() {
 
 #[test]
 fn the_fixture_repository_is_the_only_one_its_git_touches() {
-    // Verifies: NUC-checks-are-bash
     // The tag test again, in a process whose GIT_DIR names a decoy, as a hook in a linked
     // worktree would set it: the decoy has no new commit and no tag afterwards.
     if std::env::var_os("FORAGER_DECOY").is_some() {
