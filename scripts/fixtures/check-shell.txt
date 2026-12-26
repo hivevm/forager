@@ -1,4 +1,4 @@
-# Cases of the rules shell/root, shell/bash-floor, and shell/mode of scripts/check-shell.sh, read
+# Cases of the rules shell/root and shell/bash-floor of scripts/check-shell.sh, read
 # by scripts/test-check-shell.sh. The cases of ShellCheck, sed, and grep stay inline there: their
 # findings carry no key yet.
 #
@@ -53,17 +53,12 @@
 #                          nameless  as rooted, but refuses --verbose without its name
 #                          selftest  sources scripts/lib/selftest.sh and prints a word
 #   write <path> <text>    the file written with the text and a line break, its directories made
-#   mode <path> <mode>     the file at the path added to the index with the mode, 100644 or 100755
-#   link <path> <target>   a symbolic link at the path to the target, added to the index
-#   conflict <path>        the file at the path put into the index as a conflict, at stages 1, 2,
-#                          and 3 with the mode 100644 and none at stage 0
 
 pass | - | a script that takes its root through root.sh | script scripts/build.sh rooted
 fail | shell/root:unrooted @ scripts/build.sh @ .agents/lib/root.sh @ CONTRIBUTING.md @ NUC-checks-are-bash @ §9 | a project's script that calls no enter_root | script scripts/build.sh unrooted
 fail | shell/root:verbose @ scripts/build.sh | a script without rest_args, which takes --verbose | script scripts/build.sh noargs
 fail | shell/root:missing @ scripts/build.sh | a script whose enter_root is its own reads a missing root | script scripts/build.sh ownroot
 pass | - | a self-test is not held to the root | script scripts/test-build.sh unrooted
-pass | - | check-all.sh is not held to the root | script scripts/check-all.sh unrooted
 pass | - | a script below scripts/ is not held | script scripts/tools/build.sh unrooted
 pass | - | a script outside scripts/ is not held | script tools/build.sh unrooted
 pass | - | a skill script is not held to the root | script .agents/skills/x/run.sh unrooted
@@ -92,15 +87,3 @@ fail | shell/root:valued @ scripts/build.sh @ --path-2 | an option whose value s
 pass | - | the same, both options written with their values in the usage | script scripts/build.sh onelined
 pass | - | a comment that names an option and '$2' reads none | script scripts/build.sh commented
 fail | shell/root:verbose @ scripts/build.sh | a script that refuses --verbose with exit 2 and without its name | script scripts/build.sh nameless
-pass | - | a script tracked executable | script scripts/build.sh rooted; mode scripts/build.sh 100755
-fail | shell/mode:exec @ scripts/build.sh @ 100644 @ NUC-checks-are-bash @ §9 | a script tracked without the executable bit | script scripts/build.sh rooted; mode scripts/build.sh 100644
-fail | shell/mode:exec @ scripts/host/x/check-x.sh @ 100644 @ NUC-checks-are-bash @ §9 | an adapter's script tracked without the executable bit | script scripts/host/x/check-x.sh rooted; mode scripts/host/x/check-x.sh 100644
-pass | - | a fixture of an adapter is data, not a script | script scripts/host/x/check-x.sh rooted; mode scripts/host/x/check-x.sh 100755; script scripts/host/x/fixtures/case.sh unrooted; mode scripts/host/x/fixtures/case.sh 100644
-pass | - | a skill script tracked executable | script .agents/skills/x/run.sh unrooted; mode .agents/skills/x/run.sh 100755
-fail | shell/mode:exec @ .agents/skills/x/run.sh @ 100644 @ NUC-checks-are-bash @ §9 | a skill script tracked without the executable bit | script .agents/skills/x/run.sh unrooted; mode .agents/skills/x/run.sh 100644
-pass | - | a library under scripts/lib/ is sourced, not run, and is not held to the mode | write scripts/lib/extra.sh # shellcheck shell=bash; mode scripts/lib/extra.sh 100644
-pass | - | a script below scripts/ is not held to the mode | script scripts/tools/build.sh unrooted; mode scripts/tools/build.sh 100644
-pass | - | a library below a skill is not held to the mode | write .agents/skills/x/lib/bash.sh # shellcheck shell=bash; mode .agents/skills/x/lib/bash.sh 100644
-pass | - | a script outside scripts/ is not held to the mode | script tools/build.sh unrooted; mode tools/build.sh 100644
-pass | - | a tracked symbolic link has the mode 120000 and is not held to the mode | script scripts/tools/build.sh unrooted; link scripts/test-build.sh tools/build.sh
-pass | - | a script in conflict has no mode at stage 0 and is not held to the mode | script scripts/test-build.sh unrooted; conflict scripts/test-build.sh

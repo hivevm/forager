@@ -122,10 +122,11 @@ names the adapter's directory.
 
 A script `scripts/*.sh` of the project, other than its self-tests, takes its root as the
 template's do ([NUC-checks-are-bash §9](docs/adr/NUC-checks-are-bash.md)): it reads its own
-repository, or another one only as `--root <dir>`, through `enter_root` of `scripts/lib/root.sh`,
+repository, or another one only as `--root <dir>`, through `enter_root` of `.agents/lib/root.sh`,
 and `rest_args` refuses an argument it does not read. The rule `shell/root` of
-`scripts/check-shell.sh` fails on one that does not. The rule `shell/mode` fails on a tracked
-script `scripts/*.sh` or `.agents/skills/<name>/*.sh` whose mode in the index is not 100755
+`scripts/check-shell.sh` fails on one that does not. nuc's rule `shell/mode`, which `nuc.toml`
+turns on, fails on a tracked script `scripts/*.sh`, `scripts/host/<host>/*.sh`, or
+`.agents/skills/<name>/*.sh` whose mode in the index is not 100755
 ([NUC-checks-are-bash §9](docs/adr/NUC-checks-are-bash.md)).
 
 ## Dev Container
