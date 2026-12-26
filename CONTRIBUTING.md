@@ -76,7 +76,7 @@ scripts/test-*.sh     # self-tests of Forager's checks, sensors, and scripts run
 scripts/fixtures/     # the cases of a check as a table, which its self-test reads
 scripts/lib/          # what Forager's scripts share beside .agents/lib/: check.sh the findings,
                       # expect.sh the project's self-tests' expect, verdict, and the fixtures'
-                      # commit, git.sh git, host.sh the scripts the shell lint holds, install.sh
+                      # commit, host.sh the scripts the shell lint holds, install.sh
                       # the install of a pinned release binary, notice.sh the notices,
                       # package.sh the artefacts, rows.sh the strict reader of a table
 scripts/host/github/  # Forager's scripts of the GitHub adapter: check-action-refs.sh and the

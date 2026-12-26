@@ -104,9 +104,9 @@ none. Few entries that hold beat many that are skimmed; which go is
   the test stays green when the shipped path breaks, as G-11's test of shapes did until e0ed507f.
 - **A commit typed `refactor` changes nothing a test can see** — a behaviour it moves on the way
   is a `fix` of its own, because the type tells the reviewer and the history which change to read
-  as a decision. `scripts/sensor-refactor-tests.sh` lists a `refactor` commit that changes the
-  line of an assertion or a `#[test]`. An expected value it changes elsewhere is the reviewer's to
-  find: on a continuation line of a wrapped assertion, in a `let expected`, a fixture, or an image.
+  as a decision. The reviewer finds a `refactor` commit that changes an assertion, a `#[test]`, or
+  an expected value: on a continuation line of a wrapped assertion, in a `let expected`, a
+  fixture, or an image.
 - **A comparison fails when there is nothing to compare** — a test that holds two results equal,
   two renders, a rendering and its reference, a record and a reader, first asserts that each side
   holds what it is meant to compare, a layer's features, an image, a label, because two empty

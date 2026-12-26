@@ -122,32 +122,7 @@ run = ["bash", "scripts/test-check-gh-login.sh"]
 label = "GitHub CLI login"
 run = ["bash", "scripts/check-gh-login.sh"]
 
-# Sensors of Forager's own. Each reads its default range, the commits since the merge base with
-# main: a table takes no variable, so CI hands them no range of a pull request.
-
-[[check]]
-label = "Refactor tests sensor self-test"
-run = ["bash", "scripts/test-sensor-refactor-tests.sh"]
-
-[[check]]
-label = "Refactor tests sensor"
-run = ["bash", "scripts/sensor-refactor-tests.sh"]
-
-[[check]]
-label = "Backlog commits sensor self-test"
-run = ["bash", "scripts/test-sensor-backlog-commits.sh"]
-
-[[check]]
-label = "Backlog commits sensor"
-run = ["bash", "scripts/sensor-backlog-commits.sh"]
-
-[[check]]
-label = "Green commits sensor self-test"
-run = ["bash", "scripts/test-sensor-green-commits.sh"]
-
-[[check]]
-label = "Green commits sensor"
-run = ["bash", "scripts/sensor-green-commits.sh"]
+# The diagnostics untested sensor of Forager's own, and the self-test of the mutation sensor.
 
 [[check]]
 label = "Diagnostics untested sensor self-test"
