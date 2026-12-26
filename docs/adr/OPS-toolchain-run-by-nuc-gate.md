@@ -56,8 +56,7 @@ OPS-toolchain-in-one-ci-job in its wording, but these:
 - clause 4, whose lint is ShellCheck alone, a step of `scripts/check-toolchain.sh`, without the
   check of its version;
 - the *Applies to*, which drops the sensors nuc now carries and their self-tests, the shell lint,
-  and the three sensors that go, and adds `scripts/check-toolchain.sh` and the tables of
-  `nuc.toml`;
+  and the three sensors that go, and adds `scripts/check-toolchain.sh` and its self-test;
 - the *Enforcement*, which drops the rule `docs/check-lists` of the removed runner and the
   self-test of the shell lint, has the rule `github/check-lists` hold `nuc gate --ci`, and adds
   the self-test of `scripts/check-toolchain.sh`.
@@ -198,7 +197,7 @@ None.
 - Negative / trade-offs: a ShellCheck of another version on `PATH` lints without a word, for
   example in a container created before ShellCheck came from the release. Where no ShellCheck is
   on `PATH`, the local gate fails, where the old lint skipped itself outside CI. The lint adds
-  about 20 s before the Rust build of `scripts/check-toolchain.sh`, the slowest check.
+  about 15 s before the Rust build of `scripts/check-toolchain.sh`, the slowest check.
 - Negative / trade-offs: the review no longer gets a list of the commits that fail a fast check,
   of the refactors that change a test, or of the backlog entries that share a commit.
 - Follow-ups:
@@ -214,7 +213,8 @@ None.
 - `scripts/test-check-toolchain.sh` decides that `scripts/check-toolchain.sh` runs the install
   first and the five steps after it, in their order. It also decides which files the shell lint
   hands ShellCheck. A hook, a skill's script, and a new script anywhere are among them. A blob
-  list, a file git does not track, and one the work tree lacks are not. It cites this ADR with
+  list, a file git does not track, and one the work tree lacks are not. Where git lists no files,
+  the lint fails. It cites this ADR with
   `Verifies:`.
 - `scripts/install-shellcheck.sh` and `scripts/install-jscpd.sh` fail on a digest that does not
   match, through the `sha256sum --check` of `scripts/lib/install.sh`.
