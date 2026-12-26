@@ -219,9 +219,7 @@ expect_pair "git apply on the checkout fails" "$b" "$w" 1 "patches the checkout"
 read -r b w <<< "$(copy gitam 's/^  cmake -S .*/  git --git-dir "$DIR\/src\/.git" am x.patch\n&/' '')"
 expect_pair "git am on the checkout fails" "$b" "$w" 1 "patches the checkout"
 
-# The flag is spliced in, as the shell lint refuses GNU sed's in-place flag written out.
-in_place="-i"
-read -r b w <<< "$(copy sedi "s/^  cmake -S .*/  sed $in_place s\\/a\\/b\\/ x.c\\n\&/" '')"
+read -r b w <<< "$(copy sedi "s/^  cmake -S .*/  sed -i s\\/a\\/b\\/ x.c\\n\&/" '')"
 expect_pair "sed -i on the checkout fails" "$b" "$w" 1 "patches the checkout"
 
 echo "build-mapserver self-test: $passed passed, $failed failed."

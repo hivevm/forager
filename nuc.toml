@@ -97,57 +97,7 @@ run = [
 # inside another script, install-tools.sh, install-shellcheck.sh, and install-jscpd.sh in the Dev
 # Container and the CI job, and the host's sensor-scheduled-runs.sh on instruction.
 
-# The shell lint of every tracked script, with the ShellCheck that scripts/install-shellcheck.sh
-# pins (OPS-toolchain-in-one-ci-job §4).
-
-[[check]]
-label = "Shell lint self-test"
-run = ["bash", "scripts/test-check-shell.sh"]
-
-[[check]]
-label = "Shell lint"
-run = ["bash", "scripts/check-shell.sh"]
-
-# The table reader of the self-tests, and the GitHub CLI login of the Dev Container.
-
-[[check]]
-label = "Table reader self-test"
-run = ["bash", "scripts/test-rows.sh"]
-
-[[check]]
-label = "GitHub CLI login self-test"
-run = ["bash", "scripts/test-check-gh-login.sh"]
-
-[[check]]
-label = "GitHub CLI login"
-run = ["bash", "scripts/check-gh-login.sh"]
-
-# Sensors of Forager's own. Each reads its default range, the commits since the merge base with
-# main: a table takes no variable, so CI hands them no range of a pull request.
-
-[[check]]
-label = "Refactor tests sensor self-test"
-run = ["bash", "scripts/test-sensor-refactor-tests.sh"]
-
-[[check]]
-label = "Refactor tests sensor"
-run = ["bash", "scripts/sensor-refactor-tests.sh"]
-
-[[check]]
-label = "Backlog commits sensor self-test"
-run = ["bash", "scripts/test-sensor-backlog-commits.sh"]
-
-[[check]]
-label = "Backlog commits sensor"
-run = ["bash", "scripts/sensor-backlog-commits.sh"]
-
-[[check]]
-label = "Green commits sensor self-test"
-run = ["bash", "scripts/test-sensor-green-commits.sh"]
-
-[[check]]
-label = "Green commits sensor"
-run = ["bash", "scripts/sensor-green-commits.sh"]
+# The diagnostics untested sensor of Forager's own, and the self-test of the mutation sensor.
 
 [[check]]
 label = "Diagnostics untested sensor self-test"
@@ -223,8 +173,10 @@ run = ["bash", "scripts/test-check-fidelity.sh"]
 
 # The steps that need the pinned tools run in scripts/check-toolchain.sh, after it installs them:
 # nuc gate starts every table side by side, so their order stands in that script
-# (OPS-toolchain-in-one-ci-job §3). It runs install-tools.sh, test-fuzz.sh,
-# test-sensor-duplication.sh, check-rust.sh, and check-browser.sh.
+# (OPS-toolchain-run-by-nuc-gate §3). It runs install-tools.sh, the shell lint of every tracked
+# script with the ShellCheck that scripts/install-shellcheck.sh pins (§4), test-fuzz.sh,
+# test-sensor-duplication.sh, check-rust.sh, and check-browser.sh. The table ShellCheck above is
+# the template's, which lints the template's scripts a second time.
 
 [[check]]
 label = "Toolchain check self-test"

@@ -28,14 +28,14 @@ Authority runs **specification → accepted ADRs → task**
    ([§5](AGENTS.md#5-quality-bar--definition-of-done)). It runs the same checks CI runs on every
    pull request, and where `nuc` is installed, the repository's git hooks run its list for you
    ([Git hooks](#git-hooks)). They need bash 4.4 or later and coreutils, already in the Dev
-   Container. The shell lint of [`nuc.toml`](nuc.toml), `scripts/check-shell.sh`, and its check
-   `ShellCheck` additionally need [ShellCheck](https://www.shellcheck.net), at the version
-   `scripts/install-shellcheck.sh` pins and installs, as the Dev Container and CI do; elsewhere the
-   shell lint skips itself where it is missing and warns where another version runs, and the check
-   `ShellCheck` fails until it is installed. On macOS, whose bash is 3.2, install a current one,
-   such as Homebrew's. On Windows they run under Git Bash in a clone made with
-   `git clone -c core.symlinks=true`, so that `.claude/skills/` holds links and not copies; links
-   need the Developer Mode of Windows. `ln -s` makes a link there under
+   Container. The shell lint of `scripts/check-toolchain.sh` and the check `ShellCheck` of
+   [`nuc.toml`](nuc.toml) additionally need [ShellCheck](https://www.shellcheck.net), at the
+   version `scripts/install-shellcheck.sh` pins and installs, as the Dev Container and CI do;
+   elsewhere they fail until ShellCheck is installed. The lint runs ShellCheck alone over every
+   shell script git tracks. On macOS, whose bash is 3.2,
+   install a current one, such as Homebrew's. On Windows they run under Git Bash in a clone made
+   with `git clone -c core.symlinks=true`, so that `.claude/skills/` holds links and not copies;
+   links need the Developer Mode of Windows. `ln -s` makes a link there under
    `MSYS=winsymlinks:nativestrict`; without such a setting it copies, and the documentation check
    refuses the copy.
 3. **Open a pull request** against `main` and fill in the PR template.
@@ -73,12 +73,10 @@ scripts/check-*.sh    # Forager's checks, each a [[check]] of nuc.toml: each fai
                       # a rule; check-toolchain.sh runs the Rust build, test, lint, and browser test
 scripts/sensor-*.sh   # Forager's sensors: report for the reviewer
 scripts/test-*.sh     # self-tests of Forager's checks, sensors, and scripts run by hand
-scripts/fixtures/     # the cases of a check as a table, which its self-test reads
 scripts/lib/          # what Forager's scripts share beside .agents/lib/: check.sh the findings,
                       # expect.sh the project's self-tests' expect, verdict, and the fixtures'
-                      # commit, git.sh git, host.sh the scripts the shell lint holds, install.sh
-                      # the install of a pinned release binary, notice.sh the notices,
-                      # package.sh the artefacts, rows.sh the strict reader of a table
+                      # commit, install.sh the install of a pinned release binary,
+                      # notice.sh the notices, package.sh the artefacts
 scripts/host/github/  # Forager's scripts of the GitHub adapter: check-action-refs.sh and the
                       # self-tests, each a [[check]] of nuc.toml, and sensor-scheduled-runs.sh,
                       # which runs by hand
@@ -123,10 +121,9 @@ names the adapter's directory.
 A script `scripts/*.sh` of the project, other than its self-tests, takes its root as the
 template's do ([NUC-checks-are-bash §9](docs/adr/NUC-checks-are-bash.md)): it reads its own
 repository, or another one only as `--root <dir>`, through `enter_root` of `.agents/lib/root.sh`,
-and `rest_args` refuses an argument it does not read. The rule `shell/root` of
-`scripts/check-shell.sh` fails on one that does not. nuc's rule `shell/mode`, which `nuc.toml`
-turns on, fails on a tracked script `scripts/*.sh`, `scripts/host/<host>/*.sh`, or
-`.agents/skills/<name>/*.sh` whose mode in the index is not 100755
+and `rest_args` refuses an argument it does not read. The review decides that it does. nuc's
+rule `shell/mode`, which `nuc.toml` turns on, fails on a tracked script `scripts/*.sh`,
+`scripts/host/<host>/*.sh`, or `.agents/skills/<name>/*.sh` whose mode in the index is not 100755
 ([NUC-checks-are-bash §9](docs/adr/NUC-checks-are-bash.md)).
 
 ## Dev Container
