@@ -6,6 +6,7 @@ rules = [
   "boundary/core",
   "budget/list",
   "budget/size",
+  "checks/declared",
   "devcontainer/definition",
   "devcontainer/git-settings",
   "devcontainer/lock",
@@ -95,17 +96,17 @@ run = [
 # it in its header: fuzz.sh, mutants.sh, build-mapserver.sh, and package.sh on a human's
 # instruction, build-web.sh, check-fidelity.sh, fetch-msautotest.sh, and generate-example.sh
 # inside another script, install-tools.sh, install-shellcheck.sh, and install-jscpd.sh in the Dev
-# Container and the CI job, and the host's sensor-scheduled-runs.sh on instruction.
+# Container and the CI job, and the host's report-scheduled-runs.sh on instruction.
 
 # The diagnostics untested sensor of Forager's own, and the self-test of the mutation sensor.
 
 [[check]]
 label = "Diagnostics untested sensor self-test"
-run = ["bash", "scripts/test-sensor-diagnostics-untested.sh"]
+run = ["bash", "scripts/test-report-diagnostics-untested.sh"]
 
 [[check]]
 label = "Diagnostics untested sensor"
-run = ["bash", "scripts/sensor-diagnostics-untested.sh"]
+run = ["bash", "scripts/report-diagnostics-untested.sh"]
 
 [[check]]
 label = "Mutation sensor self-test"
@@ -175,7 +176,7 @@ run = ["bash", "scripts/test-check-fidelity.sh"]
 # nuc gate starts every table side by side, so their order stands in that script
 # (OPS-toolchain-run-by-nuc-gate §3). It runs install-tools.sh, the shell lint of every tracked
 # script with the ShellCheck that scripts/install-shellcheck.sh pins (§4), test-fuzz.sh,
-# test-sensor-duplication.sh, check-rust.sh, and check-browser.sh. The table ShellCheck above is
+# test-report-duplication.sh, check-rust.sh, and check-browser.sh. The table ShellCheck above is
 # the template's, which lints the template's scripts a second time.
 
 [[check]]
@@ -188,19 +189,19 @@ run = ["bash", "scripts/check-toolchain.sh"]
 
 [[check]]
 label = "Duplication sensor"
-run = ["bash", "scripts/sensor-duplication.sh"]
+run = ["bash", "scripts/report-duplication.sh"]
 
 # The adapter of GitHub: Forager's own check of the action references and its self-test, and the
 # self-test of the scheduled runs sensor, which runs on instruction.
 
 [[check]]
 label = "github: check-action-refs.sh"
-run = ["bash", "scripts/host/github/check-action-refs.sh"]
+run = ["bash", ".github/scripts/check-action-refs.sh"]
 
 [[check]]
 label = "github: test-check-action-refs.sh"
-run = ["bash", "scripts/host/github/test-check-action-refs.sh"]
+run = ["bash", ".github/scripts/test-check-action-refs.sh"]
 
 [[check]]
-label = "github: test-sensor-scheduled-runs.sh"
-run = ["bash", "scripts/host/github/test-sensor-scheduled-runs.sh"]
+label = "github: test-report-scheduled-runs.sh"
+run = ["bash", ".github/scripts/test-report-scheduled-runs.sh"]

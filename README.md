@@ -28,8 +28,8 @@ statement and goals live in [`docs/SPECIFICATION.md`](docs/SPECIFICATION.md), th
   [Dev Containers](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)
   extension, or any DevContainer-compatible IDE
 - Docker / Podman (rootless) available on the host
-- Outside the Dev Container: bash 4.4 or later for the checks
-  ([NUC-checks-are-bash §1](docs/adr/NUC-checks-are-bash.md)), which macOS does not ship, and
+- Outside the Dev Container: bash 4.4 or later for the template's scripts and their self-tests
+  ([NUC-checks-run-by-nuc §6](docs/adr/NUC-checks-run-by-nuc.md)), which macOS does not ship, and
   [`nuc`](https://github.com/hivevm/nuc-tools/releases) for the git hooks
   ([NUC-hooks-run-nuc](docs/adr/NUC-hooks-run-nuc.md))
 
@@ -55,7 +55,7 @@ it after creation (OPS-toolchain-run-by-nuc-gate, OPS-dev-container-adds-rust).
   build, the WebAssembly bundle and its size, and `cargo deny`; `nuc gate` runs it with the
   repository's other checks, through the check `scripts/check-toolchain.sh` of
   [`nuc.toml`](nuc.toml)
-- **Duplication:** `bash scripts/sensor-duplication.sh` — jscpd's report of the clones in the
+- **Duplication:** `bash scripts/report-duplication.sh` — jscpd's report of the clones in the
   Rust and bash files, each with its two places; it fails on no count, and `nuc gate` runs it
 - **Run:** `cargo run -p forager-cli -- read <mapfile>`, or
   `cargo run -p forager-cli -- render <mapfile> --source <layer>=<file.geojson> -o <image.png>`
@@ -135,7 +135,7 @@ is refused in the browser.
 
 ## Template
 
-- **Template release:** v0.15.0 — the release of [NUC](https://github.com/hivevm/nuc) this
+- **Template release:** v0.16.0 — the release of [NUC](https://github.com/hivevm/nuc) this
   repository carries; a project moves the line when it takes up a later one
   ([NUC-releases-are-semver-tags §5](docs/adr/NUC-releases-are-semver-tags.md)).
 

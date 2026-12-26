@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
-# Self-test of scripts/sensor-diagnostics-untested.sh.
-# Verifies: OPS-toolchain-run-by-nuc-gate, NUC-checks-are-bash
+# Self-test of scripts/report-diagnostics-untested.sh.
+# Verifies: OPS-toolchain-run-by-nuc-gate, NUC-checks-run-by-nuc
 #
 # Each case writes a throwaway tree of crates under a temporary directory, a crate's source that
 # pushes a diagnostic and the tests beside it, runs the sensor on it, and asserts the exit code and
@@ -11,10 +11,10 @@
 # hold what is no code or no test: a code passed as a variable, a code a test module writes, a
 # test that names a longer code, the source after a test module, and a root that does not exist.
 #
-# Inputs: scripts/sensor-diagnostics-untested.sh scripts/lib/
+# Inputs: scripts/report-diagnostics-untested.sh scripts/lib/
 #
 # Usage:
-#     scripts/test-sensor-diagnostics-untested.sh
+#     scripts/test-report-diagnostics-untested.sh
 # Exit code 0 when every case passes, 1 otherwise.
 
 set -uo pipefail
@@ -23,7 +23,7 @@ set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/selftest.sh"
 # shellcheck source-path=SCRIPTDIR source=lib/expect.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/expect.sh"
-SENSOR="$ROOT/scripts/sensor-diagnostics-untested.sh"
+SENSOR="$ROOT/scripts/report-diagnostics-untested.sh"
 
 # tree <name> — an empty directory for a tree of crates, printed as its path.
 tree() {

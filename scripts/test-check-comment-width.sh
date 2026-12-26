@@ -157,6 +157,9 @@ REJECT=".githooks/pre-commit:1:" expect_check \
 dir="$(repo skill "$(line '# ' 101)" .agents/skills/x/claim.sh)"
 expect_check "a skill's script is read" "$dir" 1 ".agents/skills/x/claim.sh:1: 101 characters"
 
+dir="$(repo adapter "$(line '# ' 101)" .github/scripts/check-x.sh)"
+expect_check "a script in any directory is read, the adapter's among them" "$dir" 1 ".github/scripts/check-x.sh:1: 101 characters"
+
 dir="$(repo workflow "jobs:
 $(line '      # ' 101)" .github/workflows/checks.yml)"
 expect_check "a workflow is read" "$dir" 1 ".github/workflows/checks.yml:2: 101 characters"

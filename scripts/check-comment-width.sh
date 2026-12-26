@@ -9,9 +9,8 @@
 # git does not ignore, of a file it reads, where:
 #
 #   - the line is a comment: its first characters after the indentation are '//' in a .rs file
-#     under crates/ or fuzz/, which takes in '///' and '//!', and '#' in a script
-#     scripts/**/*.sh, .agents/skills/*/*.sh, or .githooks/*, or a file
-#     *.yml, the workflows of CI among them;
+#     under crates/ or fuzz/, which takes in '///' and '//!', and '#' in a script *.sh in any
+#     directory, in a hook .githooks/*, or in a file *.yml, the workflows of CI among them;
 #   - the line, its indentation included, is longer than 100 characters.
 #
 # A line that starts '# Inputs:' passes at any width: nuc gate reads only the first
@@ -52,10 +51,9 @@ export LC_ALL=C.UTF-8
 
 # The files, collected first, so that a failing git fails the check instead of listing none.
 # Separated by NUL, so that git writes a name of non-ASCII characters as it is, not quoted. A
-# pathspec's '*' matches across '/', so 'scripts/*.sh' takes in scripts/lib/.
+# pathspec's '*' matches across '/', so '*.sh' takes in a script in any directory.
 mapfile -t -d '' files < <(git -C "$ROOT" ls-files -z --cached --others --exclude-standard -- \
-  'crates/*.rs' 'fuzz/*.rs' 'scripts/*.sh' '.agents/skills/*/*.sh' '.githooks/*' \
-  '*.yml' 2>/dev/null)
+  'crates/*.rs' 'fuzz/*.rs' '*.sh' '.githooks/*' '*.yml' 2>/dev/null)
 if ! wait "$!"; then
   echo "ERROR: cannot list the files under $ROOT with git" >&2
   echo "Comment width check FAILED." >&2

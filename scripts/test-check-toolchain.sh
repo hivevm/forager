@@ -23,7 +23,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/selftest.sh"
 source "$(dirname "${BASH_SOURCE[0]}")/lib/expect.sh"
 
 CHECK="$ROOT/scripts/check-toolchain.sh"
-STEPS=(install-tools test-fuzz test-sensor-duplication check-rust check-browser)
+STEPS=(install-tools test-fuzz test-report-duplication check-rust check-browser)
 
 # root <name> [failing step...] — a fixture root with a stand-in of each step that appends its name
 # to the root's log and exits 1 where it is named, printed as the root's path. The installation's
@@ -55,8 +55,8 @@ for a in "$@"; do [[ "$a" == -* ]] || echo "  $a" >> log; done
 STUB
 chmod +x "$work/bin/shellcheck"
 export PATH="$work/bin:$PATH"
-LINT="shellcheck   scripts/check-browser.sh   scripts/check-rust.sh   scripts/install-tools.sh   scripts/test-fuzz.sh   scripts/test-sensor-duplication.sh"
-SCRIPTS=(test-fuzz test-sensor-duplication check-rust check-browser)
+LINT="shellcheck   scripts/check-browser.sh   scripts/check-rust.sh   scripts/install-tools.sh   scripts/test-fuzz.sh   scripts/test-report-duplication.sh"
+SCRIPTS=(test-fuzz test-report-duplication check-rust check-browser)
 
 # logged <dir> — the steps the root's log noted, on one line.
 logged() { tr '\n' ' ' < "$1/log"; }
@@ -96,7 +96,7 @@ git -C "$d" add .githooks .agents deep
 rm "$d/scripts/test-fuzz.sh"
 expect "the lint reads what git tracks" 1 "FAILED: scripts/test-fuzz.sh" bash "$CHECK" --root "$d"
 check "the lint reads a hook, a skill's script, and a new script anywhere, but no blob list, no file git does not track, and none the work tree lacks" \
-  test "$(logged "$d")" == "install-tools install-tools-ended shellcheck   .agents/skills/x/new.sh   .githooks/pre-push   deep/er/new.sh   scripts/check-browser.sh   scripts/check-rust.sh   scripts/install-tools.sh   scripts/test-sensor-duplication.sh ${SCRIPTS[*]:1} "
+  test "$(logged "$d")" == "install-tools install-tools-ended shellcheck   .agents/skills/x/new.sh   .githooks/pre-push   deep/er/new.sh   scripts/check-browser.sh   scripts/check-rust.sh   scripts/install-tools.sh   scripts/test-report-duplication.sh ${SCRIPTS[*]:1} "
 
 d="$(root nogit)"
 rm -rf "$d/.git"

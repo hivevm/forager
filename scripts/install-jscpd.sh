@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs jscpd at the version scripts/sensor-duplication.sh runs
+# Installs jscpd at the version scripts/report-duplication.sh runs
 # (OPS-toolchain-run-by-nuc-gate): the static (musl) Linux release binary of kucherenko/jscpd for
 # this machine's architecture, verified against the SHA-256 the release's checksums.txt lists for
 # the asset, which is pinned here, into a directory on PATH, ~/.local/bin unless JSCPD_BIN_DIR names

@@ -11,11 +11,11 @@
 #      the work tree lacks (OPS-toolchain-run-by-nuc-gate §4). A table of nuc.toml runs no pipe,
 #      so the list of git cannot reach ShellCheck there;
 #   3. scripts/test-fuzz.sh reads its fixture manifests with the pinned toolchain;
-#   4. scripts/test-sensor-duplication.sh runs the pinned jscpd;
+#   4. scripts/test-report-duplication.sh runs the pinned jscpd;
 #   5. scripts/check-rust.sh builds, tests, and lints the workspace;
 #   6. scripts/check-browser.sh, once the Rust build has ended, since both may build the bundle.
 # The hooks and CI run the checks by 'nuc gate', which starts every [[check]] of nuc.toml side by
-# side and knows no order between them (NUC-checks-are-bash §3); the order stands here instead.
+# side and knows no order between them (NUC-checks-run-by-nuc §3); the order stands here instead.
 # Steps 2 to 6 all run, and the check fails where any of them fails.
 #
 # Usage: bash scripts/check-toolchain.sh [--root <dir>]
@@ -66,7 +66,7 @@ step "shell lint: shellcheck -x over the tracked scripts"
 shell_lint || failed+=("shell lint")
 
 # Verifies: TST-browser-test-in-ci-job
-for script in scripts/test-fuzz.sh scripts/test-sensor-duplication.sh scripts/check-rust.sh \
+for script in scripts/test-fuzz.sh scripts/test-report-duplication.sh scripts/check-rust.sh \
   scripts/check-browser.sh; do
   step "$script"
   bash "$script" || failed+=("$script")

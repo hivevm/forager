@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Self-test of scripts/host/github/sensor-scheduled-runs.sh.
+# Self-test of .github/scripts/report-scheduled-runs.sh.
 #
 # The sensor asks gh for the latest scheduled run on main of each workflow that runs on a schedule;
 # here a stand-in named by GH answers instead. It prints, for 'run list', the lines gh's --jq would
@@ -11,20 +11,20 @@
 # stand-in's calls. What the --jq expression makes of GitHub's JSON is not run here, since it needs
 # gh; that is review.
 #
-# Verifies: NUC-checks-are-bash
-# Inputs: scripts/host/github/sensor-scheduled-runs.sh scripts/lib/
+# Verifies: NUC-checks-run-by-nuc
+# Inputs: .github/scripts/report-scheduled-runs.sh scripts/lib/
 #
 # Usage:
-#     scripts/host/github/test-sensor-scheduled-runs.sh
+#     .github/scripts/test-report-scheduled-runs.sh
 # Exit code 0 when every case passes, 1 otherwise.
 
 set -uo pipefail
 
-# shellcheck source-path=SCRIPTDIR source=../../../.agents/lib/selftest.sh
-source "$(dirname "${BASH_SOURCE[0]}")/../../../.agents/lib/selftest.sh"
-# shellcheck source-path=SCRIPTDIR source=../../lib/expect.sh
-source "$(dirname "${BASH_SOURCE[0]}")/../../lib/expect.sh"
-SENSOR="$ROOT/scripts/host/github/sensor-scheduled-runs.sh"
+# shellcheck source-path=SCRIPTDIR source=../../.agents/lib/selftest.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../../.agents/lib/selftest.sh"
+# shellcheck source-path=SCRIPTDIR source=../../scripts/lib/expect.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../../scripts/lib/expect.sh"
+SENSOR="$ROOT/.github/scripts/report-scheduled-runs.sh"
 
 # The stand-in for gh: 'repo view' prints the repository, 'run list' the first --limit lines of
 # the fixture file of its --workflow, 20 without one as gh's default. It fails where the query is
