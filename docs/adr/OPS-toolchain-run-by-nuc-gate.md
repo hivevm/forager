@@ -3,7 +3,7 @@
 - **Status:** 🟡 proposed
 - **Date:** 2026-12-26
 - **Deciders:** Markus Brigl
-- **Applies to:** `rust-toolchain.toml`, `.cargo/`, `rustfmt.toml`, `Cargo.toml`, `Cargo.lock`, `clippy.toml`, `crates/engine/clippy.toml`, `crates/label/clippy.toml`, `crates/symbolize/clippy.toml`, `deny.toml`, `scripts/install-tools.sh`, `scripts/install-shellcheck.sh`, `scripts/install-jscpd.sh`, the installer of pinned release binaries both use `scripts/lib/install.sh`, `scripts/check-toolchain.sh` and its self-test, `scripts/check-rust.sh`, the shell lint `[[check]]` tables of `nuc.toml`, the sensors of Forager's own that a `[[check]]` table of `nuc.toml` runs (`scripts/sensor-diagnostics-untested.sh`, `scripts/sensor-duplication.sh`) and their self-tests, the slow sensors `scripts/fuzz.sh` and `scripts/mutants.sh` with their self-tests `scripts/test-fuzz.sh` and `scripts/test-mutants.sh` and the fuzz targets `fuzz/`, `.jscpd.json`, the `postCreateCommand` of `.devcontainer/devcontainer.json`, the steps of `.github/workflows/checks.yml` that install and cache the tools, the scheduled workflows of the slow sensors (`.github/workflows/fuzz.yml`, `.github/workflows/mutants.yml`), the **Build, Test & Run** section of `README.md`, and, while this ADR is proposed, `scripts/check-shell.sh`, `scripts/test-check-shell.sh`, `scripts/sensor-refactor-tests.sh`, `scripts/sensor-green-commits.sh`, `scripts/sensor-backlog-commits.sh`, and their self-tests
+- **Applies to:** `rust-toolchain.toml`, `.cargo/`, `rustfmt.toml`, `Cargo.toml`, `Cargo.lock`, `clippy.toml`, `crates/engine/clippy.toml`, `crates/label/clippy.toml`, `crates/symbolize/clippy.toml`, `deny.toml`, `scripts/install-tools.sh`, `scripts/install-shellcheck.sh`, `scripts/install-jscpd.sh`, the installer of pinned release binaries both use `scripts/lib/install.sh`, `scripts/check-toolchain.sh` and its self-test, `scripts/check-rust.sh`, the sensors of Forager's own that a `[[check]]` table of `nuc.toml` runs (`scripts/sensor-diagnostics-untested.sh`, `scripts/sensor-duplication.sh`) and their self-tests, the slow sensors `scripts/fuzz.sh` and `scripts/mutants.sh` with their self-tests `scripts/test-fuzz.sh` and `scripts/test-mutants.sh` and the fuzz targets `fuzz/`, `.jscpd.json`, the `postCreateCommand` of `.devcontainer/devcontainer.json`, the steps of `.github/workflows/checks.yml` that install and cache the tools, the scheduled workflows of the slow sensors (`.github/workflows/fuzz.yml`, `.github/workflows/mutants.yml`), the **Build, Test & Run** section of `README.md`, and, while this ADR is proposed, `scripts/check-shell.sh`, `scripts/test-check-shell.sh`, `scripts/sensor-refactor-tests.sh`, `scripts/sensor-green-commits.sh`, `scripts/sensor-backlog-commits.sh`, and their self-tests
 - **Supersedes:** [OPS-toolchain-in-one-ci-job](OPS-toolchain-in-one-ci-job.md)
 - **Role:** toolchain
 
@@ -27,7 +27,10 @@ and table the lint is about 760 lines. Every take-up merged it by hand, and its 
 `scripts/lib/host.sh` is a copy of v0.14.5 that no release updates. In
 the design revision of 2026-12-26 its self-test took 27 s locally and 41 s in CI. No finding of
 the four rules is recorded since the revision of 2026-11-19. The template's own scripts are
-linted by a plain ShellCheck `[[check]]` of `nuc.toml`.
+linted by a plain ShellCheck `[[check]]` of `nuc.toml`, which lists them by name. nuc 0.13.0 runs a
+table's `run` as a fixed list of arguments, with no shell, pipe, or glob, so no table can hand the
+scripts git tracks to ShellCheck without a list that drifts. The maintainer decided on 2026-12-26
+that the lint runs as a step of `scripts/check-toolchain.sh` instead.
 
 **The sensors.** The design revision of 2026-12-26 read what each sensor of Forager's own found
 since it was added:
@@ -50,11 +53,11 @@ OPS-toolchain-in-one-ci-job in its wording, but these:
 - the title, the opening sentence of the *Decision*, and clauses 3, 6, and 8, which name
   `nuc gate`, its tables, and `scripts/check-toolchain.sh` in place of `scripts/check-all.sh` and
   its `run` lines;
-- clause 4, whose lint is ShellCheck alone, without the check of its version;
+- clause 4, whose lint is ShellCheck alone, a step of `scripts/check-toolchain.sh`, without the
+  check of its version;
 - the *Applies to*, which drops the sensors nuc now carries and their self-tests, the shell lint,
   and the three sensors that go, and adds `scripts/check-toolchain.sh` and the tables of
   `nuc.toml`;
-- the *Out of scope*, which adds how the lint's table names the files;
 - the *Enforcement*, which drops the rule `docs/check-lists` of the removed runner and the
   self-test of the shell lint, has the rule `github/check-lists` hold `nuc gate --ci`, and adds
   the self-test of `scripts/check-toolchain.sh`.
@@ -79,13 +82,15 @@ We will build, test, and lint with the pinned tools `scripts/install-tools.sh` i
    The job `checks` of `checks.yml` runs it in a step before `nuc gate`, and caches `~/.cargo/bin`
    with `actions/cache`. `scripts/check-toolchain.sh`, one `[[check]]` table, runs it too. It then
    runs in this order, since `nuc gate` starts its tables side by side:
-   1. `scripts/test-fuzz.sh`;
-   2. `scripts/test-sensor-duplication.sh`;
-   3. `scripts/check-rust.sh`;
-   4. `scripts/check-browser.sh`.
+   1. the shell lint of clause 4;
+   2. `scripts/test-fuzz.sh`;
+   3. `scripts/test-sensor-duplication.sh`;
+   4. `scripts/check-rust.sh`;
+   5. `scripts/check-browser.sh`.
 4. **ShellCheck.** The shell lint is ShellCheck alone, with `-x`, over every shell script git
-   tracks: each `*.sh` file and the hooks under `.githooks/`, but their blob lists. It runs from a
-   `[[check]]` table of `nuc.toml`, locally and in CI, and adds no rule of its own. The ShellCheck
+   tracks: each `*.sh` file and the hooks under `.githooks/`, but their blob lists. It runs as the
+   first step of `scripts/check-toolchain.sh` after the install, locally and in CI, and adds no
+   rule of its own. The ShellCheck
    it runs is the release binary of the version `scripts/install-shellcheck.sh` names, 0.11.0:
    - the script downloads it from the `koalaman/shellcheck` release on GitHub, through
      `scripts/lib/install.sh`;
@@ -141,7 +146,6 @@ We will build, test, and lint with the pinned tools `scripts/install-tools.sh` i
 - when the ShellCheck or jscpd pin moves. A move changes the script's version and digests, and
   fixes the findings of the new version in the same change;
 - what each sensor reports, which the ADR or change that adds it decides;
-- how the table of the shell lint names the files git tracks;
 - turning the duplication sensor into a check that fails, by `--threshold` or a baseline, which
   a later decision takes once its reports have been read;
 - jscpd's semantic, language-server, and MCP modes.
@@ -162,8 +166,13 @@ None.
 - **Plain ShellCheck and a small script for the `sed -i` and `grep -q` bans** — keeps the two rules
   that ShellCheck lacks, at one more check and self-test. Not chosen by the maintainer.
 - **Keep the shell lint's version check** — `check-shell.sh` named a ShellCheck of another version
-  and failed in CI. A plain `[[check]]` has no place for it. The install of step 2 runs before the
-  gate in CI and on the container's creation, so both run the pinned version.
+  and failed in CI. A step that only runs ShellCheck has no place for it. The install of step 2
+  runs before the lint, in CI and on the container's creation, so both run the pinned version.
+- **A `[[check]]` table of its own for the lint** — it would run beside the Rust step instead of
+  before it. But a table runs no pipe, so it would list every script by name, and a new script
+  would go unlinted until someone added it.
+- **A script of its own for the lint, run by a table** — beside the Rust step too, but one more
+  script and, by NUC-checks-are-bash, one more self-test, for a step of a few lines.
 - **Keep the green commits, refactor tests, and backlog commits sensors** — each reports and fails
   nothing. Together they found three things that led to a change, and the green commits sensor
   needed more fixes than it found faults.
@@ -188,7 +197,8 @@ None.
   them, or nothing does.
 - Negative / trade-offs: a ShellCheck of another version on `PATH` lints without a word, for
   example in a container created before ShellCheck came from the release. Where no ShellCheck is
-  on `PATH`, the local gate fails, where the old lint skipped itself outside CI.
+  on `PATH`, the local gate fails, where the old lint skipped itself outside CI. The lint adds
+  about 20 s before the Rust build of `scripts/check-toolchain.sh`, the slowest check.
 - Negative / trade-offs: the review no longer gets a list of the commits that fail a fast check,
   of the refactors that change a test, or of the backlog entries that share a commit.
 - Follow-ups:
@@ -202,7 +212,10 @@ None.
 - The rule `github/check-lists` of nuc holds that each job of `checks.yml` runs `nuc gate --ci`
   and that the required checks of `CONTRIBUTING.md` name the job.
 - `scripts/test-check-toolchain.sh` decides that `scripts/check-toolchain.sh` runs the install
-  first and the four steps after it, in their order. It cites this ADR with `Verifies:`.
+  first and the five steps after it, in their order. It also decides which files the shell lint
+  hands ShellCheck. A hook, a skill's script, and a new script anywhere are among them. A blob
+  list, a file git does not track, and one the work tree lacks are not. It cites this ADR with
+  `Verifies:`.
 - `scripts/install-shellcheck.sh` and `scripts/install-jscpd.sh` fail on a digest that does not
   match, through the `sha256sum --check` of `scripts/lib/install.sh`.
 - `scripts/test-sensor-duplication.sh` decides that the sensor names both places of a clone in a
