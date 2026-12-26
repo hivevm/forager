@@ -131,6 +131,37 @@ commit "$d" "fix: both"
 expect_sensor 0 "a commit that fails two checks names both" "$d" \
   "$bad feat: two at once — fails: rustfmt, docs (scripts/check-docs.sh)"
 
+# A commit without scripts/check-docs.sh but with a nuc.toml, as from NUC v0.15.0 on, is held to
+# 'nuc check' on its own tree; a stand-in on the PATH fails where the fixture holds a TODO and
+# notes the root it was handed.
+nucbin="$work/nuc-bin"
+mkdir -p "$nucbin"
+# shellcheck disable=SC2016 # the stand-in expands its own variables
+printf '#!/usr/bin/env bash\n[[ "$1" == --version ]] && { echo "nuc 9.9.9"; exit 0; }\n[[ "$1 $2" == "check --repo" ]] || exit 2\necho "$3" >> "%s/nuc-roots"\n[[ ! -e "$3/TODO" ]]\n' \
+  "$work" > "$nucbin/nuc"
+chmod +x "$nucbin/nuc"
+d="$(repo nuc-check)"
+printf 'minimum = "0.13.0"\n' > "$d/nuc.toml"
+commit "$d" "chore: a nuc.toml"
+: > "$d/TODO"
+commit "$d" "feat: a todo"
+bad="$(short "$d")"
+rm "$d/TODO"
+commit "$d" "fix: no todo"
+PATH="$nucbin:$PATH" expect_sensor 0 "a commit with a nuc.toml and no check-docs.sh fails nuc check" \
+  "$d" "$bad feat: a todo — fails: docs (nuc check)"
+check "nuc check reads the commit's own tree, not the repository" \
+  test -s "$work/nuc-roots" -a "$(grep -c -vxF "$d" "$work/nuc-roots")" = "$(wc -l < "$work/nuc-roots")"
+PATH="$nucbin:$PATH" REJECT="nuc check)" expect_sensor 0 \
+  "a commit with its own check-docs.sh is not held to nuc check" "$work/two-checks" "fails: rustfmt, docs (scripts/check-docs.sh)"
+nonuc="$work/no-nuc-path"
+mkdir -p "$nonuc"
+for tool in git bash cat sed grep awk mktemp rm mv tail head printf env dirname basename wc sort tr cut date mkdir cp ln; do
+  t="$(command -v "$tool" 2>/dev/null)" && [[ "$t" == /* ]] && ln -sf "$t" "$nonuc/$tool"
+done
+PATH="$nonuc" expect_sensor 0 "without nuc on the PATH, nuc check is not run, and the report says so" \
+  "$d" "nuc check was not run: nuc is not on PATH"
+
 d="$(repo ci-names-no-branch)"
 # shellcheck disable=SC2016 # the stub expands its own variables
 stub "$d" check-docs 'if [[ -n "${GITHUB_BASE_REF:-}${GITHUB_ACTIONS:-}" ]]; then exit 1; fi'
