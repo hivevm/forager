@@ -1,6 +1,6 @@
 name: Mutants
 
-# The mutation testing of OPS-toolchain-in-one-ci-job, a sensor: the surviving mutants are
+# The mutation testing of OPS-toolchain-run-by-nuc-gate, a sensor: the surviving mutants are
 # reported in the job summary and kept as an artifact; the run fails only when it breaks. Once a
 # week, scripts/mutants.sh mutates the Rust code changed on main since main as it stood seven days
 # before the run, so that each week's code is mutated once. A week's code held thousands of

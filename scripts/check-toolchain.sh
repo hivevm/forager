@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Check: the steps that need the pinned tools, run after the tools are installed
-# (OPS-toolchain-in-one-ci-job §3, TST-browser-test-in-ci-job).
+# (OPS-toolchain-run-by-nuc-gate §3, TST-browser-test-in-ci-job).
 #
 # A [[check]] table of nuc.toml declares this script. Its steps run one after another, in
 # this order:

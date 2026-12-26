@@ -1,9 +1,9 @@
 # OPS-backlog-commits-left-to-review: The review, not a sensor, finds a backlog entry that shares a commit with other work
 
-- **Status:** 🟡 proposed
+- **Status:** 🟢 accepted
 - **Date:** 2026-12-26
 - **Deciders:** Markus Brigl
-- **Applies to:** a commit that adds a file under `docs/backlog/`, and, while this ADR is proposed, `scripts/sensor-backlog-commits.sh` and its self-test
+- **Applies to:** a commit that adds a file under `docs/backlog/`
 - **Supersedes:** [OPS-backlog-commits-are-sensed](OPS-backlog-commits-are-sensed.md)
 - **Extends:** NUC-large-work-is-planned §7
 

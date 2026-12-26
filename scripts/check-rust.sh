@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds, tests, and lints the Rust workspace (OPS-toolchain-in-one-ci-job): formatting, clippy
+# Builds, tests, and lints the Rust workspace (OPS-toolchain-run-by-nuc-gate): formatting, clippy
 # with warnings as errors, the tests, the style document's JSON Schema against its checked-in file
 # (IR-schema-per-format-version), the load of the msautotest suite at the pinned MapServer release
 # (G-1, fetched once into target/ by scripts/fetch-msautotest.sh) and the conformance harness over

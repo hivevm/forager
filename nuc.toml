@@ -55,7 +55,7 @@ rules = [
 
 # The workflows that are no gate (OPS-measurements-are-no-gate): they measure on a schedule, and a
 # push cannot wait for them: the fuzz run of Q-3, the mutation testing of
-# OPS-toolchain-in-one-ci-job, and the noise measurement of G-6. github/check-lists holds none of
+# OPS-toolchain-run-by-nuc-gate, and the noise measurement of G-6. github/check-lists holds none of
 # their jobs to the gate. Their scripts run on a human's instruction locally, and their self-tests
 # run below.
 not_gates = [

@@ -1,7 +1,7 @@
 # SEC-gh-login-outlives-rebuilds: The GitHub CLI's login lives in a host directory of the container's own, and a check of Forager's own holds its mount
 
-- **Status:** 🟢 accepted
-- **Date:** 2026-11-21
+- **Status:** ⚪ superseded by SEC-no-gh-login-in-container
+- **Date:** 2026-12-26
 - **Deciders:** Markus Brigl
 - **Applies to:** the `mounts`, `initializeCommand`, and `postCreateCommand` of `.devcontainer/devcontainer.json`, `scripts/check-gh-login.sh`, its self-test `scripts/test-check-gh-login.sh`, and its table `scripts/fixtures/check-gh-login.txt`
 - **Supersedes:** [SEC-gh-login-stays-on-host](SEC-gh-login-stays-on-host.md)

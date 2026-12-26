@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Self-test of scripts/sensor-duplication.sh.
-# Verifies: OPS-toolchain-in-one-ci-job, NUC-checks-are-bash
+# Verifies: OPS-toolchain-run-by-nuc-gate, NUC-checks-are-bash
 #
 # Each case builds a throwaway git repository under a temporary directory with the repository's
 # own .jscpd.json and tracked Rust or bash files, runs the sensor against it with the jscpd on
