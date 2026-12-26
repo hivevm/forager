@@ -3,7 +3,7 @@
 - **Status:** 🟡 proposed
 - **Date:** 2026-12-26
 - **Deciders:** Markus Brigl
-- **Applies to:** a commit that adds a file under `docs/backlog/`, and, until the ticket of the revision of 2026-12-26 deletes them, `scripts/sensor-backlog-commits.sh` and its self-test
+- **Applies to:** a commit that adds a file under `docs/backlog/`, and, while this ADR is proposed, `scripts/sensor-backlog-commits.sh` and its self-test
 - **Supersedes:** [OPS-backlog-commits-are-sensed](OPS-backlog-commits-are-sensed.md)
 - **Extends:** NUC-large-work-is-planned §7
 
@@ -34,7 +34,7 @@ None.
 
 ## Alternatives considered
 
-- **Keep the sensor** — it costs about 4 s a run with its self-test, but its reports were acted on
+- **Keep the sensor** — it costs about 1 s a run with its self-test, but its reports were acted on
   once in six weeks, and the reviewer reads the diff of a commit anyway.
 - **A check that fails such a commit** — the rule would then hold, but a commit already on a
   branch would need a rewrite of its history to pass, for a fault that a revert rarely meets.

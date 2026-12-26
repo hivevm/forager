@@ -3,7 +3,7 @@
 - **Status:** 🟡 proposed
 - **Date:** 2026-12-26
 - **Deciders:** Markus Brigl
-- **Applies to:** `rust-toolchain.toml`, `.cargo/`, `rustfmt.toml`, `Cargo.toml`, `Cargo.lock`, `clippy.toml`, `crates/engine/clippy.toml`, `crates/label/clippy.toml`, `crates/symbolize/clippy.toml`, `deny.toml`, `scripts/install-tools.sh`, `scripts/install-shellcheck.sh`, `scripts/install-jscpd.sh`, the installer of pinned release binaries both use `scripts/lib/install.sh`, `scripts/check-toolchain.sh` and its self-test, `scripts/check-rust.sh`, the shell lint `[[check]]` tables of `nuc.toml`, the sensors of Forager's own a `[[check]]` table of `nuc.toml` runs (`scripts/sensor-diagnostics-untested.sh`, `scripts/sensor-duplication.sh`) and their self-tests, the slow sensors `scripts/fuzz.sh` and `scripts/mutants.sh` with their self-tests `scripts/test-fuzz.sh` and `scripts/test-mutants.sh` and the fuzz targets `fuzz/`, `.jscpd.json`, the `postCreateCommand` of `.devcontainer/devcontainer.json`, the steps of `.github/workflows/checks.yml` that install and cache the tools, the scheduled workflows of the slow sensors (`.github/workflows/fuzz.yml`, `.github/workflows/mutants.yml`), the **Build, Test & Run** section of `README.md`, and, until the tickets of the revision of 2026-12-26 delete them, `scripts/check-shell.sh`, `scripts/test-check-shell.sh`, `scripts/sensor-refactor-tests.sh`, `scripts/sensor-green-commits.sh`, `scripts/sensor-backlog-commits.sh`, and their self-tests
+- **Applies to:** `rust-toolchain.toml`, `.cargo/`, `rustfmt.toml`, `Cargo.toml`, `Cargo.lock`, `clippy.toml`, `crates/engine/clippy.toml`, `crates/label/clippy.toml`, `crates/symbolize/clippy.toml`, `deny.toml`, `scripts/install-tools.sh`, `scripts/install-shellcheck.sh`, `scripts/install-jscpd.sh`, the installer of pinned release binaries both use `scripts/lib/install.sh`, `scripts/check-toolchain.sh` and its self-test, `scripts/check-rust.sh`, the shell lint `[[check]]` tables of `nuc.toml`, the sensors of Forager's own that a `[[check]]` table of `nuc.toml` runs (`scripts/sensor-diagnostics-untested.sh`, `scripts/sensor-duplication.sh`) and their self-tests, the slow sensors `scripts/fuzz.sh` and `scripts/mutants.sh` with their self-tests `scripts/test-fuzz.sh` and `scripts/test-mutants.sh` and the fuzz targets `fuzz/`, `.jscpd.json`, the `postCreateCommand` of `.devcontainer/devcontainer.json`, the steps of `.github/workflows/checks.yml` that install and cache the tools, the scheduled workflows of the slow sensors (`.github/workflows/fuzz.yml`, `.github/workflows/mutants.yml`), the **Build, Test & Run** section of `README.md`, and, while this ADR is proposed, `scripts/check-shell.sh`, `scripts/test-check-shell.sh`, `scripts/sensor-refactor-tests.sh`, `scripts/sensor-green-commits.sh`, `scripts/sensor-backlog-commits.sh`, and their self-tests
 - **Supersedes:** [OPS-toolchain-in-one-ci-job](OPS-toolchain-in-one-ci-job.md)
 - **Role:** toolchain
 
@@ -23,8 +23,8 @@ sensors that are now nuc's own, in its title, its *Decision*, and its *Applies t
 **The shell lint.** `scripts/check-shell.sh` ran ShellCheck and four rules of its own:
 `shell/bash-floor` and `shell/root`, copies of the template's rules of v0.14.5, and the bans of
 `sed -i` and of a pipe into `grep -q`. nuc carries none of them since v0.15.0. With its self-test
-and table the lint is about 700 lines. Every take-up merged it by hand, and its libraries
-`scripts/lib/host.sh` and `scripts/lib/adr.sh` are copies of v0.14.5 that no release updates. In
+and table the lint is about 760 lines. Every take-up merged it by hand, and its library
+`scripts/lib/host.sh` is a copy of v0.14.5 that no release updates. In
 the design revision of 2026-12-26 its self-test took 27 s locally and 41 s in CI. No finding of
 the four rules is recorded since the revision of 2026-11-19. The template's own scripts are
 linted by a plain ShellCheck `[[check]]` of `nuc.toml`.
@@ -40,9 +40,26 @@ since it was added:
   positive was left in history.
 - The backlog commits sensor led to one split in review.
 - The diagnostics untested sensor found seven untested codes when it was added, which tests or a
-  removal resolved. It has found nothing since, and it takes 3 s.
+  removal resolved. It has found nothing since, and it takes about 2 s.
 
 The maintainer decided on 2026-12-26 to drop the first three and the extra rules of the shell lint.
+
+This ADR restates every clause of the *Decision* and the *Enforcement* of
+OPS-toolchain-in-one-ci-job in its wording, but these:
+
+- the title, the opening sentence of the *Decision*, and clauses 3, 6, and 8, which name
+  `nuc gate`, its tables, and `scripts/check-toolchain.sh` in place of `scripts/check-all.sh` and
+  its `run` lines;
+- clause 4, whose lint is ShellCheck alone, without the check of its version;
+- the *Applies to*, which drops the sensors nuc now carries and their self-tests, the shell lint,
+  and the three sensors that go, and adds `scripts/check-toolchain.sh` and the tables of
+  `nuc.toml`;
+- the *Out of scope*, which adds how the lint's table names the files;
+- the *Enforcement*, which drops the rule `docs/check-lists` of the removed runner and the
+  self-test of the shell lint, has the rule `github/check-lists` hold `nuc gate --ci`, and adds
+  the self-test of `scripts/check-toolchain.sh`.
+
+Its *Alternatives*, *Sources*, and *Consequences* refer to the old ADR's and add what is new.
 
 ## Decision
 
@@ -162,7 +179,7 @@ None.
 
 ## Consequences
 
-- Positive: about 1,500 lines of Forager's own scripts, self-tests, tables, and copied libraries
+- Positive: about 1,900 lines of Forager's own scripts, self-tests, tables, and copied libraries
   go. A take-up no longer merges a shell lint by hand.
 - Positive: a sensor joins or leaves this ADR once `nuc gate` runs it or stops, without a
   supersession.
@@ -170,7 +187,8 @@ None.
   bash 4.4, a script without `enter_root`, a `sed -i`, or a pipe into `grep -q`. The review sees
   them, or nothing does.
 - Negative / trade-offs: a ShellCheck of another version on `PATH` lints without a word, for
-  example in a container created before ShellCheck came from the release.
+  example in a container created before ShellCheck came from the release. Where no ShellCheck is
+  on `PATH`, the local gate fails, where the old lint skipped itself outside CI.
 - Negative / trade-offs: the review no longer gets a list of the commits that fail a fast check,
   of the refactors that change a test, or of the backlog entries that share a commit.
 - Follow-ups:
@@ -194,6 +212,5 @@ None.
   `symbolize` holds the workspace's lists with the min and max bans added, and that no other
   crate carries one. It cites this ADR with `Verifies:`.
 
-**Not mechanically decidable:** that the shell lint's table reaches every shell script git
-tracks, and that the ShellCheck on `PATH` is the pinned one. The review of a change to the table
-or to the Dev Container decides both.
+**Not mechanically decidable:** that the ShellCheck on `PATH` is the pinned one. The review of a
+change to the Dev Container or to the CI job decides it.
