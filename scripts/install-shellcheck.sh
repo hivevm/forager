@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Installs ShellCheck at the version scripts/check-shell.sh holds the shell lint to
-# (OPS-toolchain-in-one-ci-job): the release binary of koalaman/shellcheck for this machine's
+# Installs ShellCheck at the version the shell lint of scripts/check-toolchain.sh runs
+# (OPS-toolchain-run-by-nuc-gate §4): the release binary of koalaman/shellcheck for this machine's
 # architecture, verified against the SHA-256 GitHub records for the release asset, which is pinned
 # here, into a directory on PATH, ~/.local/bin unless SHELLCHECK_BIN_DIR names another. A ShellCheck
 # already at the version there is kept. scripts/install-tools.sh runs it in the Dev Container

@@ -106,8 +106,8 @@ jobs:
         with:
           path: target/msautotest
           key: msautotest-${{ hashFiles('scripts/fetch-msautotest.sh') }}
-      # Before the gate step, whose checks start side by side: the shell lint needs the pinned
-      # ShellCheck on the PATH from the start.
+      # Before the gate step, whose checks start side by side: the check ShellCheck needs
+      # the pinned ShellCheck on the PATH from the start.
       - name: Install the toolchain, the cargo tools, ShellCheck, and jscpd
         run: |
           bash scripts/install-tools.sh
