@@ -1,7 +1,7 @@
 # OPS-backlog-commits-are-sensed: A sensor lists each commit that adds a backlog entry beside a change outside the backlog
 
-- **Status:** 🟢 accepted
-- **Date:** 2026-11-20
+- **Status:** ⚪ superseded by OPS-backlog-commits-left-to-review
+- **Date:** 2026-12-26
 - **Deciders:** Markus Brigl
 - **Applies to:** `scripts/sensor-backlog-commits.sh` and its self-test
 - **Extends:** NUC-large-work-is-planned §7

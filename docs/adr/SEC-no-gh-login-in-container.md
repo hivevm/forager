@@ -1,9 +1,9 @@
 # SEC-no-gh-login-in-container: The Dev Container binds no GitHub CLI login of the host, and pushes and pull requests go from the host or the harness
 
-- **Status:** 🟡 proposed
+- **Status:** 🟢 accepted
 - **Date:** 2026-12-26
 - **Deciders:** Markus Brigl
-- **Applies to:** the `mounts`, `initializeCommand`, and `postCreateCommand` of `.devcontainer/devcontainer.json`, and, while this ADR is proposed, `scripts/check-gh-login.sh`, its self-test `scripts/test-check-gh-login.sh`, and its table `scripts/fixtures/check-gh-login.txt`
+- **Applies to:** the `mounts`, `initializeCommand`, and `postCreateCommand` of `.devcontainer/devcontainer.json`
 - **Supersedes:** [SEC-gh-login-outlives-rebuilds](SEC-gh-login-outlives-rebuilds.md)
 - **Extends:** NUC-container-hides-host-daemon §2, NUC-main-only-via-pr §3
 
