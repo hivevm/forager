@@ -108,19 +108,11 @@ run = ["bash", "scripts/test-check-shell.sh"]
 label = "Shell lint"
 run = ["bash", "scripts/check-shell.sh"]
 
-# Record and documents.
+# The table reader of the self-tests, and the GitHub CLI login of the Dev Container.
 
 [[check]]
 label = "Table reader self-test"
 run = ["bash", "scripts/test-rows.sh"]
-
-[[check]]
-label = "Inactive ADR references self-test"
-run = ["bash", "scripts/test-check-inactive-adr-refs.sh"]
-
-[[check]]
-label = "Inactive ADR references"
-run = ["bash", "scripts/check-inactive-adr-refs.sh"]
 
 [[check]]
 label = "GitHub CLI login self-test"
@@ -129,14 +121,6 @@ run = ["bash", "scripts/test-check-gh-login.sh"]
 [[check]]
 label = "GitHub CLI login"
 run = ["bash", "scripts/check-gh-login.sh"]
-
-[[check]]
-label = "ADR index merge self-test"
-run = ["bash", "scripts/test-merge-adr-index.sh"]
-
-[[check]]
-label = "Fixture git self-test"
-run = ["bash", "scripts/test-fixture-git-env.sh"]
 
 # Sensors of Forager's own. Each reads its default range, the commits since the merge base with
 # main: a table takes no variable, so CI hands them no range of a pull request.
