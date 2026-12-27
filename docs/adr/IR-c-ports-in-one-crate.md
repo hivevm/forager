@@ -1,6 +1,6 @@
 # IR-c-ports-in-one-crate: C's and MapServer's small ports, the `(int)` cast among them, live once in `style-ir`
 
-- **Status:** 🟡 proposed
+- **Status:** 🟢 accepted
 - **Date:** 2026-12-27
 - **Deciders:** Markus Brigl
 - **Applies to:** the ports of C's `atof`, `strtod`, `atoi`, `lrint`, `(int)` cast of a `double`, and string end, and of MapServer's `MS_NINT`, the opacity alpha `MS_NINT(opacity * 2.55)` kept in a byte, `MS_MIN`, `MS_MAX`, `MS_DEG_TO_RAD`, `msRectOverlap`, `msComputeBounds`, `msStringSplit`, and `msGetSymbolIndex` with the key of its `strcasecmp`, in `crates/style-ir`, and their callers in `crates/expr`, `crates/mapfile`, `crates/engine`, `crates/symbolize`, `crates/label`, `crates/render-agg`, `crates/proj`, `crates/adapter-shapefile`, and `crates/adapter-geojson`; every conversion of a number that may truncate in `crates/engine`, `crates/symbolize`, and `crates/label`

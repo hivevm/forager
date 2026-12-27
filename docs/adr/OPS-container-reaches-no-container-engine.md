@@ -1,6 +1,6 @@
 # OPS-container-reaches-no-container-engine: The Dev Container gives no access to any container engine, not even one inside it
 
-- **Status:** 🟡 proposed
+- **Status:** 🟢 accepted
 - **Date:** 2026-12-27
 - **Deciders:** Markus Brigl
 - **Applies to:** the `features`, `mounts`, and `runArgs` of `.devcontainer/devcontainer.json`

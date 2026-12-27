@@ -1,6 +1,6 @@
 # TST-noise-measured-against-mapserver: CI builds MapServer from the pinned tag to measure its noise, and reads its label cache with a C reader linked to that build
 
-- **Status:** 🟢 accepted
+- **Status:** ⚪ superseded by TST-noise-measured-on-mapserver-build
 - **Date:** 2026-10-29
 - **Deciders:** Markus Brigl
 - **Applies to:** `scripts/build-mapserver.sh`, `.github/workflows/noise.yml`, every run of MapServer itself, `crates/cli/tests/conformance/mapserver_labels.c`, the harness's noise module `crates/cli/tests/conformance/noise/`, `scripts/check-notice.sh`, the records of MapServer's labels under `crates/cli/tests/conformance/labels/` and the mark `labels-hold` of `crates/cli/tests/conformance/cases.txt`, and every comparison of label positions with MapServer's
