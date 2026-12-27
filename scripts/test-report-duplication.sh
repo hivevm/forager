@@ -13,8 +13,6 @@
 #
 # Needs jscpd at the version scripts/install-jscpd.sh pins, which that script installs.
 #
-# Inputs: scripts/report-duplication.sh scripts/install-jscpd.sh .jscpd.json scripts/lib/
-#
 # Usage:
 #     scripts/test-report-duplication.sh
 # Exit code 0 when every case passes, 1 otherwise.

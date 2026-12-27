@@ -13,7 +13,6 @@
 # Usage:
 #     scripts/test-check-fuzz-variants.sh
 # Exit code 0 when every case passes, 1 otherwise.
-# Inputs: scripts/check-fuzz-variants.sh scripts/lib/
 
 set -uo pipefail
 

@@ -6,7 +6,7 @@
 > is updated in the same change as the structure it describes
 > ([NUC-documents-are-fixed](adr/NUC-documents-are-fixed.md)).
 >
-> **Last design revision:** 2026-12-26, due after 50 changes. The number is this project's to set
+> **Last design revision:** 2026-12-27, due after 50 changes. The number is this project's to set
 > ([NUC-design-is-revised §4](adr/NUC-design-is-revised.md)).
 
 ## Context
@@ -291,7 +291,9 @@ golden path and the test pattern an agent copies from are named here.
   geo crate, and `buffer` by geo's buffer with round joins and caps of 30 segments a quadrant, but
   for a point's circle, which a port of JTS's draws with `libm` and geo's unions merge, a tiny shape
   scaled by a power of two around it and back, and a line's distance raised to a floor, so that
-  i_overlay's grid neither drops the shape nor loops on it (`geometry.rs`,
+  i_overlay's grid neither drops the shape nor loops on it, a polygon's part that a shrink surely
+  empties skipped (`vanishes`, ARCH-third-party-failures-guarded) before geo's overlay cuts its
+  offset curves for seconds (`geometry.rs`,
   [GEO-own-circle-for-buffer](adr/GEO-own-circle-for-buffer.md)), a polygon's `simplify` and any
   `buffer` of a coordinate that is no finite number failing before geo sees it
   (`layer_transform.rs`), and `simplifypt` by a port of JTS's topology-preserving simplifier without
@@ -479,12 +481,12 @@ crate, marked `// Guard: <crate> <version>` in `render`, `render-agg`, and `symb
 that `Cargo.lock` holds (ARCH-third-party-failures-guarded), and nuc's rule `comments/width` holds
 each comment line of the code, which rustfmt on the stable toolchain does not wrap, and of the
 scripts, the hooks, the workflows, the TOML files, and `devcontainer.json` to 100 columns, but a
-line that cannot break and the `# Inputs:` line of a self-test. `scripts/mutants.sh` runs
-cargo-mutants every week through `.github/workflows/mutants.yml` over the Rust code the week changed
-on main, in 16 shards, and reports the edits no test notices. `scripts/package.sh` packs the CLI's
-archive and the browser bindings' package under `target/package/`, each with
-`THIRD-PARTY-NOTICES.md` and the two licences, and reads each archive back for them, by the check of
-the notices that `scripts/check-notice.sh` shares (`scripts/lib/notice.sh`); nothing is published.
+line that cannot break. `scripts/mutants.sh` runs cargo-mutants every week through
+`.github/workflows/mutants.yml` over the Rust code the week changed on main, in 16 shards, and
+reports the edits no test notices. `scripts/package.sh` packs the CLI's archive and the browser
+bindings' package under `target/package/`, each with `THIRD-PARTY-NOTICES.md` and the two licences,
+and reads each archive back for them, by the check of the notices that `scripts/check-notice.sh`
+shares (`scripts/lib/notice.sh`); nothing is published.
 
 The conformance suite is msautotest at the MapServer release that `scripts/fetch-msautotest.sh`
 pins, by tag and commit: a sparse checkout into `target/` of its mapfiles, the shapefiles, fonts,

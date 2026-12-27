@@ -15,7 +15,6 @@
 #
 # Usage:
 #     scripts/test-package.sh
-# Inputs: scripts/package.sh scripts/lib/ THIRD-PARTY-NOTICES.md LICENSE LICENSE-APACHE
 # Exit code 0 when every case passes, 1 otherwise.
 
 # shellcheck source-path=SCRIPTDIR source=../.agents/lib/selftest.sh
