@@ -12,16 +12,16 @@
 OPS-toolchain-run-by-nuc-gate decided the toolchain on 2026-12-26, and its *Context* still holds.
 The take-up of NUC v0.16.0 the same day moved two of its forces.
 
-**The names of the sensors.** NUC-checks-run-by-nuc supersedes NUC-checks-are-bash. Under nuc
+**The names of the sensors.** NUC-checks-run-by-nuc supersedes `NUC-checks-are-bash`. Under nuc
 0.13.0, the rule `traceability/sensor-tests` wants the self-test of each `scripts/sensor-<name>.sh`
-to cite NUC-checks-are-bash, and two other rules fail that citation once it is superseded. No
+to cite `NUC-checks-are-bash`, and two other rules fail that citation once it is superseded. No
 `Verifies:` line passes all three (hivevm/nuc-tools#229, point 1). Step 7 of the release notes
 renames each sensor of a project's own `scripts/report-<name>.sh`, and its self-test
 `scripts/test-report-<name>.sh`. The take-up did so. The old ADR names the two sensors and the
 self-test of the duplication sensor by their old paths, in its *Applies to*, its *Decision*, and
 its *Enforcement*.
 
-**The base image.** The old ADR left the other tools of the base image to NUC-checks-are-bash,
+**The base image.** The old ADR left the other tools of the base image to `NUC-checks-are-bash`,
 which named what the template's scripts need. NUC-checks-run-by-nuc §6 names that list now.
 
 This ADR restates every clause of OPS-toolchain-run-by-nuc-gate in its wording, but these:
