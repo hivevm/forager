@@ -291,7 +291,9 @@ golden path and the test pattern an agent copies from are named here.
   geo crate, and `buffer` by geo's buffer with round joins and caps of 30 segments a quadrant, but
   for a point's circle, which a port of JTS's draws with `libm` and geo's unions merge, a tiny shape
   scaled by a power of two around it and back, and a line's distance raised to a floor, so that
-  i_overlay's grid neither drops the shape nor loops on it (`geometry.rs`,
+  i_overlay's grid neither drops the shape nor loops on it, a polygon's part that a shrink surely
+  empties skipped (`vanishes`, ARCH-third-party-failures-guarded) before geo's overlay cuts its
+  offset curves for seconds (`geometry.rs`,
   [GEO-own-circle-for-buffer](adr/GEO-own-circle-for-buffer.md)), a polygon's `simplify` and any
   `buffer` of a coordinate that is no finite number failing before geo sees it
   (`layer_transform.rs`), and `simplifypt` by a port of JTS's topology-preserving simplifier without

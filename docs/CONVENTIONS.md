@@ -134,6 +134,11 @@ none. Few entries that hold beat many that are skimmed; which go is
   before it is chosen, because geo's `Simplify`, chosen for `simplify`, overflowed the stack on a
   crafted zigzag at about 1,000 points in wasmi, found only by the build's review (#192, at
   62bd3f17).
+- **A bound computed from coordinates is tested where their rounding outgrows it** — a guard's
+  or a test's bound on a shape is tried far from the origin, at 10¹⁵ and beyond, as well as near
+  it, because a sum or a hull of coordinates rounds by their magnitude, not by the shape's size:
+  the first bound of the buffer guard `vanishes`, by a convex hull, read 0 at 10¹⁶⁰, found only
+  by a review (#243, round 1).
 - **An ADR that decides how code is written is tried against the workspace's lints before it is
   proposed** — an attribute, an export, or a pattern it names is compiled once under
   `[workspace.lints]` and the ADRs that bind the crate, because TST-wasm-renders-in-wasmi first
@@ -155,3 +160,8 @@ none. Few entries that hold beat many that are skimmed; which go is
 - **A self-test decides by what it sees, never by the clock** — a case asserts an output, a file,
   or a process, since a case timed in seconds breaks on a loaded runner, as one of the template's
   did (hivevm/nuc#78). A time bound only fails a run that hangs.
+- **An edit made by a script is read back in the diff before the commit** — a string
+  replacement that matches nothing changes nothing and says nothing, so the session reads
+  `git diff` for every edit it meant before it commits and before a message names the edit.
+  After `cargo fmt` rewrapped the lines, several replacements of #243 did not apply, and its
+  commit messages named tests that were not there until review round 3 found them missing.
