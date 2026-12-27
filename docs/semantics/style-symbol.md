@@ -184,10 +184,15 @@ multipoint is the point shape of its parts: one for a GeoJSON or a shapefile mul
   negative one. A line whose `d` lies above 0 but below a floor is buffered by the floor, where GEOS
   keeps the thinner buffer: the larger of 2^-24 of the size of its parts' joint bounds, the larger
   of their width and height, and 2^-40 of their reach, the largest magnitude of their coordinates.
-  i_overlay 4.5.2, under geo, may walk a thinner stroke without end or return no polygon. A point or
-  a line buffered by a `d` not above 0, and a polygon shrunk until nothing is left, is GEOS's empty
-  polygon, which `msGEOSGeometry2Shape` turns into one ring without points. The shape keeps GEOS's
-  geometry, so `buffer` or `simplify` after it returns it empty, as `msGEOSBuffer` and
+  i_overlay 4.5.2, under geo, may walk a thinner stroke without end or return no polygon. A
+  polygon's part is empty before geo's buffer runs, as GEOS's is, where it is shrunk by more than
+  half the width of a strip that holds each of its rings: the strips across x, across y, across
+  x + y and across x - y, the half width of the first two times 1 + 10⁻⁹, that of the others plus
+  10⁻¹² of the ring's reach. geo leaves of such a part at most a sliver of a cell of i_overlay's
+  grid, where other parts lie far from it, and takes seconds over a ring of a few hundred points. A
+  point or a line buffered by a `d` not above 0, and a polygon shrunk until nothing is left, is
+  GEOS's empty polygon, which `msGEOSGeometry2Shape` turns into one ring without points. The shape
+  keeps GEOS's geometry, so `buffer` or `simplify` after it returns it empty, as `msGEOSBuffer` and
   `msGEOSSimplify` build no geometry for a shape that has one; a function of MapServer's own after
   it fails on a ring without points. Forager knows that geometry by the shape alone, a polygon of
   one ring without points. MapServer also keeps it through a function of its own, so in

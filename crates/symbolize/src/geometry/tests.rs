@@ -1139,3 +1139,258 @@ fn a_line_s_distance_at_or_above_its_floor_is_kept() {
         libm::scalbn(1.0, -24)
     );
 }
+
+#[test]
+fn an_area_shrunk_past_its_inner_circle_is_empty_without_the_overlay() {
+    // Verifies: Q-9, GEO-own-circle-for-buffer
+    // The input of the fuzz run 52043374061: a point buffered twice by d, a ring of 241 points,
+    // shrunk by 32 d. Shrunk past the radius of the largest circle it holds, an area
+    // is empty, as geo's buffer leaves it after 1 to 4 s of i_overlay's cuts, at any scale; the
+    // buffer returns it empty without running geo's.
+    let d = 1.463_472_315_200_932_3e15;
+    let circle = buffer(
+        Buffered::Points(&[c(0.0, 0.0)]),
+        d,
+        &mut Recorder::default(),
+    )
+    .unwrap();
+    let twice = buffer(Buffered::Areas(&circle), d, &mut Recorder::default()).unwrap();
+    assert_eq!(count(&twice), 241);
+    let mut recorder = Recorder::default();
+    let shrunk = buffer(Buffered::Areas(&twice), -32.0 * d, &mut recorder).unwrap();
+    assert!(shrunk.is_empty(), "{shrunk:?}");
+    // The charge after a buffer that ran is not made: geo's buffer did not run.
+    assert_eq!(recorder.added.len(), 1, "{:?}", recorder.added);
+    // Three such rings apart, whose joint bounds and hull hold a circle far wider than 32 d,
+    // vanish each, as i_overlay shrinks each path alone.
+    let apart: Vec<Area> = [(0.0, 0.0), (1000.0, 0.0), (500.0, 866.0)]
+        .iter()
+        .map(|&(x, y)| Area {
+            shell: twice[0]
+                .shell
+                .iter()
+                .map(|p| c(p.x + x * d, p.y + y * d))
+                .collect(),
+            holes: Vec::new(),
+        })
+        .collect();
+    let mut recorder = Recorder::default();
+    let shrunk = buffer(Buffered::Areas(&apart), -32.0 * d, &mut recorder).unwrap();
+    assert!(shrunk.is_empty(), "{shrunk:?}");
+    assert_eq!(recorder.added.len(), 1, "{:?}", recorder.added);
+}
+
+fn geo_s_shrink(areas: &[Area], distance: f64) -> Vec<Area> {
+    let style = BufferStyle::new(distance)
+        .line_join(LineJoin::Round(SEGMENT_ANGLE))
+        .line_cap(LineCap::Round(SEGMENT_ANGLE));
+    MultiPolygon(areas.iter().map(to_polygon).collect())
+        .buffer_with_style(style)
+        .0
+        .iter()
+        .map(from_polygon)
+        .collect()
+}
+
+fn square(x: f64, y: f64, side: f64) -> Area {
+    area(
+        &[
+            (x, y),
+            (x, y + side),
+            (x + side, y + side),
+            (x + side, y),
+            (x, y),
+        ],
+        &[],
+    )
+}
+
+#[test]
+fn an_area_shrunk_short_of_its_inner_circle_keeps_geo_s_result() {
+    // Verifies: GEO-own-circle-for-buffer
+    // A pin: a square of side 10 shrunk by 4.9 keeps geo's square of side 0.2, and a point's
+    // circle of 121 points shrunk by 0.9 of its radius keeps geo's ring, near the origin and far
+    // from it; each by geo's buffer as it stands. Shrunk by 5.01, past half its side, the square
+    // is empty without geo's buffer.
+    let shrunk = buffer(
+        Buffered::Areas(&[square(0.0, 0.0, 10.0)]),
+        -4.9,
+        &mut Recorder::default(),
+    )
+    .unwrap();
+    assert!(!shrunk.is_empty());
+    assert_eq!(shrunk, geo_s_shrink(&[square(0.0, 0.0, 10.0)], -4.9));
+    let mut recorder = Recorder::default();
+    let past = buffer(
+        Buffered::Areas(&[square(0.0, 0.0, 10.0)]),
+        -5.01,
+        &mut recorder,
+    )
+    .unwrap();
+    assert!(past.is_empty(), "{past:?}");
+    assert_eq!(recorder.added.len(), 1, "{:?}", recorder.added);
+    for radius in [1.0, 1e155, 1e160] {
+        let circle = buffer(
+            Buffered::Points(&[c(0.0, 0.0)]),
+            radius,
+            &mut Recorder::default(),
+        )
+        .unwrap();
+        let distance = -0.9 * radius;
+        let shrunk = buffer(Buffered::Areas(&circle), distance, &mut Recorder::default()).unwrap();
+        assert!(!shrunk.is_empty(), "{radius:e}");
+        assert_eq!(shrunk, geo_s_shrink(&circle, distance), "{radius:e}");
+    }
+    // A holed square whose shell is kept, its hole alone vanishing, is buffered by geo.
+    let holed = [holed_square()];
+    let mut recorder = Recorder::default();
+    let shrunk = buffer(Buffered::Areas(&holed), -1.5, &mut recorder).unwrap();
+    assert!(!shrunk.is_empty());
+    assert_eq!(shrunk, geo_s_shrink(&holed, -1.5));
+    assert_eq!(recorder.added.len(), 2, "{:?}", recorder.added);
+}
+
+/// A square of side 10 with a hole of side 2 at its middle.
+fn holed_square() -> Area {
+    area(
+        &[
+            (0.0, 0.0),
+            (0.0, 10.0),
+            (10.0, 10.0),
+            (10.0, 0.0),
+            (0.0, 0.0),
+        ],
+        &[&[(4.0, 4.0), (6.0, 4.0), (6.0, 6.0), (4.0, 6.0), (4.0, 4.0)]],
+    )
+}
+
+/// An ellipse about (x, y), its axes `long` and `short`, turned by 45°: the circle of a point's
+/// buffer by 1, stretched and turned.
+fn turned_ellipse(x: f64, y: f64, long: f64, short: f64) -> Area {
+    let circle = buffer(
+        Buffered::Points(&[c(0.0, 0.0)]),
+        1.0,
+        &mut Recorder::default(),
+    )
+    .unwrap();
+    let s = std::f64::consts::FRAC_1_SQRT_2;
+    Area {
+        shell: circle[0]
+            .shell
+            .iter()
+            .map(|p| {
+                let (u, v) = (long * p.x, short * p.y);
+                c(x + s * (u - v), y + s * (u + v))
+            })
+            .collect(),
+        holes: Vec::new(),
+    }
+}
+
+#[test]
+fn a_holed_or_diagonal_area_shrunk_past_its_inner_circle_is_empty_without_the_overlay() {
+    // Verifies: Q-9, GEO-own-circle-for-buffer
+    // A holed area whose rings all vanish is empty, as geo's is: its shell shrinks away and its
+    // hole grows, which adds nothing. A ring of 241 points with a hole took geo 2 s.
+    let holed = [holed_square()];
+    let mut recorder = Recorder::default();
+    let shrunk = buffer(Buffered::Areas(&holed), -6.0, &mut recorder).unwrap();
+    assert!(shrunk.is_empty(), "{shrunk:?}");
+    assert_eq!(geo_s_shrink(&holed, -6.0), Vec::new());
+    assert_eq!(recorder.added.len(), 1, "{:?}", recorder.added);
+    // A thin ellipse turned by 45°, whose bounds hold a circle of radius 700, but which holds
+    // none of 100, vanishes by its diagonal strip; geo's is empty too.
+    for (x, y) in [(0.0, 0.0), (1e12, 1e12)] {
+        let thin = [turned_ellipse(x, y, 1000.0, 100.0)];
+        let mut recorder = Recorder::default();
+        let shrunk = buffer(Buffered::Areas(&thin), -300.0, &mut recorder).unwrap();
+        assert!(shrunk.is_empty(), "{shrunk:?}");
+        assert_eq!(geo_s_shrink(&thin, -300.0), Vec::new());
+        assert_eq!(recorder.added.len(), 1, "{:?}", recorder.added);
+        // Shrunk short of its inner circle, it keeps geo's result, far from the origin too.
+        let shrunk = buffer(Buffered::Areas(&thin), -90.0, &mut Recorder::default()).unwrap();
+        assert!(!shrunk.is_empty(), "{x}");
+        assert_eq!(shrunk, geo_s_shrink(&thin, -90.0), "{x}");
+    }
+}
+
+#[test]
+fn a_diagonal_strip_far_from_the_origin_takes_the_rounding_of_its_sums() {
+    // Verifies: GEO-own-circle-for-buffer
+    // A thin parallelogram along x - y at 10¹⁵, 0.125 wide across x + y, holds a circle of
+    // radius 0.125 / (2√2) ≈ 0.044. Its sums x + y round to one value, a width of 0: shrunk by
+    // 0.04 it does not vanish, by the margin of 10⁻¹² of its reach.
+    let x = 1e15;
+    let ring = [
+        c(x, x),
+        c(x + 1000.0, x - 1000.0),
+        c(x + 1000.125, x - 1000.0),
+        c(x + 0.125, x),
+        c(x, x),
+    ];
+    assert_eq!((x + 0.125) + x, x + x);
+    assert!(strip_bounds(&ring, 0.04).is_none());
+    // Near the origin the same shape vanishes by its diagonal strip past its half width.
+    let near: Vec<Coord> = ring.iter().map(|p| c(p.x - x, p.y - x)).collect();
+    assert!(strip_bounds(&near, 0.04).is_none());
+    assert!(strip_bounds(&near, 0.045).is_some());
+}
+
+#[test]
+fn a_vanishing_holed_area_beside_a_kept_one_keeps_its_holes() {
+    // Verifies: GEO-own-circle-for-buffer
+    // geo joins the offset of each path, and a grown hole takes from the areas it meets: a holed
+    // area that vanishes beside one that is kept loses its shell to a ring of no area on its
+    // bounds, and keeps its holes. The result is geo's of both, and not that without the holes.
+    let both = [holed_square(), square(5.0, -20.0, 30.0)];
+    let mut recorder = Recorder::default();
+    let shrunk = buffer(Buffered::Areas(&both), -6.0, &mut recorder).unwrap();
+    assert!(!shrunk.is_empty());
+    assert_eq!(shrunk, geo_s_shrink(&both, -6.0));
+    assert_eq!(recorder.added.len(), 2, "{:?}", recorder.added);
+    let ring = [
+        area(&[(0.0, 0.0), (10.0, 10.0), (0.0, 0.0), (0.0, 0.0)], &[]),
+        both[1].clone(),
+    ];
+    assert_ne!(shrunk, geo_s_shrink(&ring, -6.0));
+}
+
+#[test]
+fn a_hole_whose_area_runs_counterclockwise_is_checked_as_a_shell() {
+    // Verifies: GEO-own-circle-for-buffer
+    // geo turns a hole clockwise by the turn at its extreme vertex, i_overlay shrinks a path
+    // whose area runs counterclockwise as a shell. This hole crosses itself, and its larger loop
+    // is shrunk as a shell: the area does not vanish with its shell, and keeps geo's result.
+    let crossed = [area(
+        &[(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0), (0.0, 0.0)],
+        &[&[
+            (-100.0, 0.0),
+            (-90.0, 1.0),
+            (100.0, -50.0),
+            (100.0, 50.0),
+            (-90.0, -1.0),
+            (-100.0, 0.0),
+        ]],
+    )];
+    let shrunk = buffer(Buffered::Areas(&crossed), -2.0, &mut Recorder::default()).unwrap();
+    assert!(!shrunk.is_empty());
+    assert_eq!(shrunk, geo_s_shrink(&crossed, -2.0));
+}
+
+#[test]
+fn a_vanishing_area_beside_a_kept_one_still_sets_the_overlay_s_grid() {
+    // Verifies: GEO-own-circle-for-buffer
+    // i_overlay snaps every path to one grid, set by the bounds of all of them: an area that
+    // vanishes beside one that is kept is replaced by a ring of no area on its bounds, not left
+    // out. The result is geo's of both areas, which differs from geo's of the kept one alone, in
+    // its coordinates or in whether anything is left.
+    for (both, distance) in [
+        ([square(0.0, 0.0, 10.0), square(1e9, 0.0, 1.0)], -4.9),
+        ([square(0.3, 0.7, 10.0), square(1e6, 1e6, 1.0)], -1.0),
+        ([square(5.0, 5.0, 0.05), square(1e8, 1e8, 0.01)], -0.01),
+    ] {
+        let shrunk = buffer(Buffered::Areas(&both), distance, &mut Recorder::default()).unwrap();
+        assert_eq!(shrunk, geo_s_shrink(&both, distance), "{distance}");
+        assert_ne!(shrunk, geo_s_shrink(&both[..1], distance), "{distance}");
+    }
+}
