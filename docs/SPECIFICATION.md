@@ -150,6 +150,10 @@ from the threats below.
   reading each once (100,000,000); the points the horizon search of one layer's reprojection adds
   to the shapes of its features (1,000,000); the labels one render's label cache holds (100,000).
 
+  *Work a library does on the points it is given,* such as the cuts of geo's overlay, is not
+  charged. The fuzz targets of Q-3 hold it: an input that runs past their limit of 10 s on the
+  weekly run's runner is a defect.
+
   *Expressions:* nesting (24 levels); the length of a text an expression reads or computes
   (16 MiB); a regular expression's length (64 KiB) and size.
 
@@ -236,7 +240,7 @@ exist for an agent. One a test can decide is restated as a `Q-n`, so that it is 
   credentials, to a client (Q-7).
 - The system shall never resolve a resource path outside the base context the host gives it
   (Q-8).
-- The system shall never let one input exhaust memory or time without bound (Q-9).
+- The system shall never let one input exhaust memory or time without bound (Q-9, Q-3).
 
 ## Assumptions
 
