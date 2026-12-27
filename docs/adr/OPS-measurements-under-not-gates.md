@@ -16,11 +16,11 @@ minutes to hours, and a push that waited for one would wait for a measurement, n
 
 OPS-measurements-are-no-gate decided this in 2026-11 against the runner `scripts/check-all.sh`.
 It named such a workflow on a `# Not a gate:` line of the runner, and a script only it runs on an
-`# On instruction:` line. It extended a clause of NUC-checks-are-bash that had the runner and CI run
-every check.
+`# On instruction:` line. It extended a clause of `NUC-checks-are-bash` that had the runner and CI
+run every check.
 
 The take-up of NUC v0.15.0 removed the runner, and `not_gates` of `nuc.toml` took the place of the
-first line. Since then no check holds the second. NUC v0.16.0 supersedes NUC-checks-are-bash by
+first line. Since then no check holds the second. NUC v0.16.0 supersedes `NUC-checks-are-bash` by
 NUC-checks-run-by-nuc. Its map moves the clause the old ADR extended to
 [NUC-checks-run-by-nuc §3](NUC-checks-run-by-nuc.md), without the runner. So
 the old ADR rests on what the new clause does not carry, and the take-up of v0.16.0 supersedes it
