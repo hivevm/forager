@@ -1142,7 +1142,7 @@ fn a_line_s_distance_at_or_above_its_floor_is_kept() {
 
 #[test]
 fn an_area_shrunk_past_its_inner_circle_is_empty_without_the_overlay() {
-    // Verifies: Q-9, GEO-own-circle-for-buffer
+    // Verifies: Q-9, GEO-own-circle-for-buffer, ARCH-third-party-failures-guarded
     // The input of the fuzz run 52043374061: a point buffered twice by d, a ring of 241 points,
     // shrunk by 32 d. Shrunk past the radius of the largest circle it holds, an area
     // is empty, as geo's buffer leaves it after 1 to 4 s of i_overlay's cuts, at any scale; the
@@ -1207,7 +1207,7 @@ fn square(x: f64, y: f64, side: f64) -> Area {
 
 #[test]
 fn an_area_shrunk_short_of_its_inner_circle_keeps_geo_s_result() {
-    // Verifies: GEO-own-circle-for-buffer
+    // Verifies: GEO-own-circle-for-buffer, ARCH-third-party-failures-guarded
     // A pin: a square of side 10 shrunk by 4.9 keeps geo's square of side 0.2, and a point's
     // circle of 121 points shrunk by 0.9 of its radius keeps geo's ring, near the origin and far
     // from it; each by geo's buffer as it stands. Shrunk by 5.01, past half its side, the square
@@ -1334,6 +1334,36 @@ fn a_diagonal_strip_far_from_the_origin_takes_the_rounding_of_its_sums() {
     let near: Vec<Coord> = ring.iter().map(|p| c(p.x - x, p.y - x)).collect();
     assert!(strip_bounds(&near, 0.04).is_none());
     assert!(strip_bounds(&near, 0.045).is_some());
+}
+
+#[test]
+fn a_strip_s_margin_and_its_bound_keep_a_ring_the_shrink_only_reaches() {
+    // Verifies: ARCH-third-party-failures-guarded
+    // The half width of a straight strip takes a margin of 10⁻⁹ above it, and a ring vanishes only
+    // past that: a square of side 10 shrunk by 5, by 5 and half the margin, and by the half width
+    // with its margin is kept; shrunk past it, it vanishes.
+    let ring = &square(0.0, 0.0, 10.0).shell;
+    let bound = 10.0 / 2.0 * (1.0 + 1e-9);
+    for shrink in [5.0, 5.0 * (1.0 + 0.5e-9), bound] {
+        assert!(strip_bounds(ring, shrink).is_none(), "{shrink}");
+    }
+    assert!(strip_bounds(ring, 5.0 * (1.0 + 2e-9)).is_some());
+}
+
+#[test]
+fn a_ring_with_one_coordinate_that_is_no_number_is_kept() {
+    // Verifies: ARCH-third-party-failures-guarded
+    // A point whose x or whose y alone is no finite number keeps the ring, whatever the shrink.
+    for bad in [
+        c(f64::NAN, 0.5),
+        c(0.5, f64::NAN),
+        c(f64::INFINITY, 0.5),
+        c(0.5, f64::INFINITY),
+    ] {
+        let mut ring = square(0.0, 0.0, 1.0).shell;
+        ring.insert(2, bad);
+        assert!(strip_bounds(&ring, 10.0).is_none(), "{bad:?}");
+    }
 }
 
 #[test]
