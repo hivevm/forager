@@ -93,7 +93,8 @@ run = [
 # inside another script, install-tools.sh, install-shellcheck.sh, and install-jscpd.sh in the Dev
 # Container and the CI job, and the host's report-scheduled-runs.sh on instruction.
 
-# The diagnostics untested sensor of Forager's own, and the self-test of the mutation sensor.
+# The diagnostics untested and hand-off tests sensors of Forager's own, and the self-test of the
+# mutation sensor.
 
 [[check]]
 label = "Diagnostics untested sensor self-test"
@@ -102,6 +103,14 @@ run = ["bash", "scripts/test-report-diagnostics-untested.sh"]
 [[check]]
 label = "Diagnostics untested sensor"
 run = ["bash", "scripts/report-diagnostics-untested.sh"]
+
+[[check]]
+label = "Hand-off tests sensor self-test"
+run = ["bash", "scripts/test-report-handoff-tests.sh"]
+
+[[check]]
+label = "Hand-off tests sensor"
+run = ["bash", "scripts/report-handoff-tests.sh"]
 
 [[check]]
 label = "Mutation sensor self-test"
