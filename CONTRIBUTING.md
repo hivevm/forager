@@ -76,10 +76,10 @@ scripts/check-*.sh    # Forager's checks, each a [[check]] of nuc.toml: each fai
                       # a rule; check-toolchain.sh runs the Rust build, test, lint, and browser test
 scripts/report-*.sh   # Forager's sensors, named report-: they report for the reviewer
 scripts/test-*.sh     # self-tests of Forager's checks, sensors, and scripts run by hand
-scripts/lib/          # what Forager's scripts share beside .agents/lib/: check.sh the findings,
-                      # expect.sh the project's self-tests' expect, verdict, and the fixtures'
-                      # commit, install.sh the install of a pinned release binary,
-                      # notice.sh the notices, package.sh the artefacts
+scripts/lib/          # what Forager's scripts share beside .agents/lib/: expect.sh the project's
+                      # self-tests' expect, verdict, and the fixtures' commit, install.sh the
+                      # install of a pinned release binary, notice.sh the notices, package.sh the
+                      # artefacts
 scripts/*.sh          # the project's tools, run by hand or by another script: install-tools.sh,
                       # build-web.sh, fuzz.sh, mutants.sh, and the like
 .agents/lib/          # what the scripts of the skills and Forager's share: bash.sh the bash floor,

@@ -24,7 +24,7 @@
 # target draws what it builds no check decides; that each seed builds the path it was made for,
 # fuzz/tests/render_seeds.rs decides.
 #
-# Pure bash + grep, sed, and awk, and _contains of scripts/lib/check.sh. Usage:
+# Pure bash + grep, sed, and awk. Usage:
 #     scripts/check-fuzz-variants.sh [--root <dir>]
 # The root defaults to this repository; scripts/test-check-fuzz-variants.sh passes fixtures.
 # Exit code 0 when the target names every variant the allow-list leaves out, 1 otherwise, 2 on an
@@ -35,14 +35,20 @@ set -uo pipefail
 # shellcheck source-path=SCRIPTDIR source=../.agents/lib/bash.sh
 source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/bash.sh"
 
-# shellcheck source-path=SCRIPTDIR source=lib/check.sh
-source "$(dirname "${BASH_SOURCE[0]}")/lib/check.sh"
-
 # shellcheck source-path=SCRIPTDIR source=../.agents/lib/root.sh
 source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/root.sh"
 usage="scripts/check-fuzz-variants.sh [--root <dir>]"
 enter_root "${BASH_SOURCE[0]}" "$usage" "$@"
 rest_args "${BASH_SOURCE[0]}" "$usage" 0 "${ARGS[@]}"
+
+# _contains <needle> <item...> — whether the needle is one of the items.
+_contains() {
+  local needle="$1"; shift
+  local item
+  for item in "$@"; do [[ "$item" == "$needle" ]] && return 0; done
+  return 1
+}
+
 TARGET=fuzz/fuzz_targets/render_input.rs
 
 # '<file> <enum>': each enum whose variants the target must name, and the file that declares it.

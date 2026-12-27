@@ -193,7 +193,7 @@ REJECT="does not declare" expect_check \
 dir="$(repo unlisted)"
 awk '{ print } /^ALLOWED=\($/ { print "  \"Unlisted::Variant a reason\"" }' "$CHECK" \
   > "$dir/check.sh"
-mkdir -p "$dir/scripts/lib" "$dir/.agents/lib" && cp "$ROOT/scripts/lib/check.sh" "$dir/scripts/lib/"
+mkdir -p "$dir/scripts" "$dir/.agents/lib"
 cp "$ROOT/.agents/lib/bash.sh" "$ROOT/.agents/lib/root.sh" "$dir/.agents/lib/"
 mv "$dir/check.sh" "$dir/scripts/check-fuzz-variants.sh"
 expect "an allowed variant of an enum the check does not list fails" 1 \
