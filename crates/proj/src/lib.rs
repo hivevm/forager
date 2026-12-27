@@ -38,7 +38,7 @@
 
 //! The reprojection of the core: its own port of PROJ's formulas, every transcendental function
 //! taken from `libm`, so that a coordinate reprojects to the same bits on every target
-//! (GEO-proj-ported-with-libm, Q-2). It reads a projection as the proj4 string of the style IR and
+//! (GEO-proj-ported-on-libm, Q-2). It reads a projection as the proj4 string of the style IR and
 //! implements only what a case in scope or a ticket needs: the projections longitude and latitude,
 //! `lcc`, `merc`, `tmerc` with `utm`, and `ortho`, the parameter `+over`, and a datum's shift by
 //! `+towgs84`. Anything else is an [`Error`] naming it, and a point that does not transform is

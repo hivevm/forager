@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Builds map2img of the reference release of MapServer, the instrument of the noise measurement
-# of G-6 (TST-noise-measured-against-mapserver): from the commit scripts/fetch-msautotest.sh pins,
+# of G-6 (TST-noise-measured-on-mapserver-build): from the commit scripts/fetch-msautotest.sh pins,
 # which this script reads and never names itself, with MapServer's default build options, SVG
 # symbols through librsvg, and curl, as MapServer's own CI builds the references, and the Ubuntu
 # archive's packages below, into target/mapserver/<commit>/. It then compiles the reader of
 # MapServer's label cache, crates/cli/tests/conformance/mapserver_labels.c, against that build's
 # unmodified library and headers, outside the cached build, into target/mapserver-labels/<commit>/
-# (TST-noise-measured-against-mapserver), and the reader of MapServer's reprojection,
+# (TST-noise-measured-on-mapserver-build), and the reader of MapServer's reprojection,
 # crates/cli/tests/conformance/mapserver_proj.c, the same way into target/mapserver-proj/<commit>/
 # (TST-proj-references-from-mapserver), and prints the path of map2img and, on a second and a third
 # line, those of the two readers. It adds no apt source. It runs on a GitHub-hosted runner only,
@@ -40,7 +40,7 @@ enter_root "${BASH_SOURCE[0]}" "$usage" "$@"
 rest_args "${BASH_SOURCE[0]}" "$usage" 0 "${ARGS[@]}"
 
 if [[ "${GITHUB_ACTIONS:-}" != "true" ]]; then
-  echo "build-mapserver: runs on a GitHub-hosted runner only, never in the dev container (TST-noise-measured-against-mapserver)" >&2
+  echo "build-mapserver: runs on a GitHub-hosted runner only, never in the dev container (TST-noise-measured-on-mapserver-build)" >&2
   exit 2
 fi
 

@@ -369,7 +369,7 @@ mod tests {
 
     #[test]
     fn a_ring_through_a_point_that_does_not_reproject_is_cut_at_the_horizon() {
-        // Verifies: GEO-proj-ported-with-libm
+        // Verifies: GEO-proj-ported-on-libm
         // The conic has no place for the south pole: msProjectShapeLine halves the sides to it
         // down to the horizon, and the ring keeps its place, its hole after it.
         let mut features = vec![polygon(vec![
@@ -416,7 +416,7 @@ mod tests {
 
     #[test]
     fn a_line_that_leaves_the_projection_is_cut_into_parts() {
-        // Verifies: GEO-proj-ported-with-libm
+        // Verifies: GEO-proj-ported-on-libm
         let line = |points: &[(f64, f64)]| Feature {
             id: 0,
             geometry: Geometry::LineString(ring(points)),
@@ -564,7 +564,7 @@ mod tests {
 
     #[test]
     fn a_ring_moved_after_a_short_run_stays_with_its_own_polygon() {
-        // Verifies: GEO-proj-ported-with-libm
+        // Verifies: GEO-proj-ported-on-libm
         let through_the_pole = ring(&[
             (-64.0, 45.0),
             (-62.0, 45.0),
@@ -598,7 +598,7 @@ mod tests {
 
     #[test]
     fn a_polar_layer_into_longitude_and_latitude_is_one_mapserver_cuts_with_geos() {
-        // Verifies: GEO-proj-ported-with-libm
+        // Verifies: GEO-proj-ported-on-libm
         let way = |layer: &str| {
             let map = Map {
                 projection: Some("+proj=longlat +datum=WGS84".into()),
@@ -644,7 +644,7 @@ mod tests {
 
     #[test]
     fn a_reprojected_polygon_keeps_its_rings_beside_another_polygon() {
-        // Verifies: GEO-proj-ported-with-libm
+        // Verifies: GEO-proj-ported-on-libm
         // The engine fills each polygon of a multipolygon apart, so the rings MapServer moves after
         // a shape's others stay with the polygon they came from: each polygon of the reference
         // shapes, beside a ring that reprojects whole, keeps the rings proj's shape gives it.

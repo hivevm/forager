@@ -1,4 +1,4 @@
-//! The noise measurement of G-6 and G-13 (TST-noise-measured-against-mapserver): MapServer at the
+//! The noise measurement of G-6 and G-13 (TST-noise-measured-on-mapserver-build): MapServer at the
 //! pinned release renders the cases in scope, and the harness compares its renderings with the
 //! references and the labels of its label cache with the records beside the list, and its
 //! reprojection of G-11's reference points with the record beside the test of `proj`
@@ -23,14 +23,14 @@ mod tests;
 const NOISE_THRESHOLDS: &[u8] = &[0, 1, 2, 4, 8, 16, 32, 64, 128];
 
 /// The noise of G-6 and G-13: MapServer at the pinned release, which `.github/workflows/noise.yml`
-/// builds (TST-noise-measured-against-mapserver), renders every case the list puts in scope, of
+/// builds (TST-noise-measured-on-mapserver-build), renders every case the list puts in scope, of
 /// every category, as msautotest's test library runs it, and each rendering is compared with its
 /// reference at each of [`NOISE_THRESHOLDS`]. The report, a table of the share per case and
 /// threshold and its maximum over each category, goes to standard output and to the job summary; it
 /// names apart each case MapServer does not reproduce: `map2img` fails, writes no PNG, writes one
 /// of another size, or differs beyond its category's tolerance at every threshold of the set. The
 /// list moves such a case out of scope, so the test fails when one is in scope. For each text case
-/// the reader of MapServer's label cache (TST-noise-measured-against-mapserver) renders it beside
+/// the reader of MapServer's label cache (TST-noise-measured-on-mapserver-build) renders it beside
 /// `map2img`, its image byte for byte the same, and its labels must hold the record beside the
 /// list, each box within [`labels::NOISE`] and every other field exactly; the test fails on a
 /// record that differs or is missing, and the reader's labels stay in `noise/labels/` to take the
@@ -42,7 +42,7 @@ const NOISE_THRESHOLDS: &[u8] = &[0, 1, 2, 4, 8, 16, 32, 64, 128];
 #[ignore = "needs MapServer; .github/workflows/noise.yml builds it and runs this test, and \
             without it the test skips itself"]
 fn mapserver_renders_the_cases_in_scope_within_its_noise() {
-    // Verifies: TST-noise-measured-against-mapserver
+    // Verifies: TST-noise-measured-on-mapserver-build
     // Verifies: TST-proj-references-from-mapserver
     let mapserver = mapserver(
         std::env::var_os("FORAGER_MAP2IMG"),
@@ -284,7 +284,7 @@ fn record_differences(record: &str, output: &str) -> Vec<String> {
 #[derive(Debug, PartialEq)]
 struct MapServer {
     map2img: PathBuf,
-    /// The reader of the label cache (TST-noise-measured-against-mapserver).
+    /// The reader of the label cache (TST-noise-measured-on-mapserver-build).
     labels: PathBuf,
     /// The reader of the reprojection (TST-proj-references-from-mapserver).
     proj: PathBuf,

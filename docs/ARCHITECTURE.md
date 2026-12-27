@@ -67,17 +67,17 @@ golden path and the test pattern an agent copies from are named here.
   label cache and a layer's transform call, `msStringSplit`, `msComputeBounds`, `msGetSymbolIndex`'s
   match of a symbol's name with the key the frontend's map of names takes, and the alpha
   `MS_NINT(opacity * 2.55)` of a style's or a layer's opacity, kept in a byte as AGG keeps it
-  ([IR-c-ports-in-style-ir](adr/IR-c-ports-in-style-ir.md)). `engine`, `symbolize`, and `label` deny
-  clippy's `cast_possible_truncation`, so that such a cast is not written as `as`. `style-ir` holds
-  the geometry of a feature (`geometry.rs`), which the ports deliver and `symbolize` draws, the one
-  crate both may depend on. It holds the marker a label's `labelpoint` style gives, a symbol's
-  default anchor point, and the anchor arithmetic (`marker.rs`): a computed value, not part of the
-  style document, shared by `symbolize`, which sizes and places the marker, and `label`, which
-  bounds it; it lives here because ARCH-crates-as-ports-and-adapters gives `symbolize` no edge to
-  `label`. It holds a map's fonts, `Fonts`, which finds a name without case as MapServer's font set
-  does and leaves a style document's name that matches one written before it out with a warning, and
-  the one reader of a label's font list, `font_list`, which the frontend checks a label's fonts with
-  and `label` takes its steps from (`font.rs`); it lives here because
+  ([IR-c-ports-in-one-crate](adr/IR-c-ports-in-one-crate.md)). `engine`, `symbolize`, and `label`
+  deny clippy's `cast_possible_truncation`, so that such a cast is not written as `as`. `style-ir`
+  holds the geometry of a feature (`geometry.rs`), which the ports deliver and `symbolize` draws,
+  the one crate both may depend on. It holds the marker a label's `labelpoint` style gives, a
+  symbol's default anchor point, and the anchor arithmetic (`marker.rs`): a computed value, not part
+  of the style document, shared by `symbolize`, which sizes and places the marker, and `label`,
+  which bounds it; it lives here because ARCH-crates-as-ports-and-adapters gives `symbolize` no edge
+  to `label`. It holds a map's fonts, `Fonts`, which finds a name without case as MapServer's font
+  set does and leaves a style document's name that matches one written before it out with a warning,
+  and the one reader of a label's font list, `font_list`, which the frontend checks a label's fonts
+  with and `label` takes its steps from (`font.rs`); it lives here because
   ARCH-crates-as-ports-and-adapters keeps `mapfile` from `label`. It depends on no other crate of
   the workspace.
 - **`ports`** — the port traits — the resource loader, the feature source with the projection
@@ -126,7 +126,7 @@ golden path and the test pattern an agent copies from are named here.
   label's bound values. Synchronous, without I/O; the only crate that uses `regex`.
 - **`proj`** — the reprojection: its own port of PROJ 9.4.0's formulas, the version the pinned
   MapServer build links, every transcendental function from `libm`, so that a point reprojects to
-  the same bits on every target (GEO-proj-ported-with-libm, Q-2). It reads a projection as the style
+  the same bits on every target (GEO-proj-ported-on-libm, Q-2). It reads a projection as the style
   IR's proj4 string, parameters and tables as PROJ's `pj_init` reads them (`params.rs`), implements
   longitude and latitude, `lcc`, `merc`, `tmerc` with `utm` by PROJ's Poder/Engsager algorithm, and
   `ortho`, with `+over` (`lcc.rs`, `merc.rs`, `tmerc.rs`, `ortho.rs`, their shared functions in
@@ -410,7 +410,7 @@ golden path and the test pattern an agent copies from are named here.
   places a label beside a tile's edge as the neighbouring tile does; its labels use the font
   DejaVu Sans, which the page hands in beside the mapfile. Leaflet and the font are vendored
   copies that `scripts/check-vendor.sh` checks by checksum
-  ([SEC-third-party-files-vendored](adr/SEC-third-party-files-vendored.md)).
+  ([SEC-third-party-files-summed](adr/SEC-third-party-files-summed.md)).
   The sample's GeoJSON is a synthetic landscape of 4000 × 2500 map units that
   `scripts/generate-example.sh` writes from a fixed seed in bash and awk;
   `scripts/test-generate-example.sh` holds two runs of it to each other and to the checked-in
@@ -439,7 +439,7 @@ golden path and the test pattern an agent copies from are named here.
   and `max` of `f64` and `f32` added, and refuses one in any other crate, and a `.clippy.toml`
   anywhere under `crates/`. `tests/c_numbers.rs` refuses a definition of one of `c.rs`'s ports, or
   one named `lrint_…` or `ms_nint_…`, outside `style-ir`'s `c.rs`, and a `PI / 180` in code
-  (IR-c-ports-in-style-ir). `tests/symbolize_modules.rs` refuses an import between the modules of
+  (IR-c-ports-in-one-crate). `tests/symbolize_modules.rs` refuses an import between the modules of
   `symbolize`, outside its tests, against the direction its `lib.rs` states, and a module of the
   crate its table has no row for; `tests/engine_modules.rs` refuses the same of the engine's
   modules, and an item of its root taken by one, both reading the imports by
@@ -492,14 +492,14 @@ and symbol images the cases of `misc` and `renderers` read, and the non-cairo PN
 those two directories, cached in CI, never in the repository. `scripts/check-rust.sh` loads every
 mapfile of it through the CLI on every push (G-1), with the suite's directory as the base context
 and the suite's own EPSG table `wxs/data/epsg2`, with a stand-in in longitude and latitude for each
-code it lacks (GEO-proj-ported-with-libm), and round-trips the style IR of each through YAML and
+code it lacks (GEO-proj-ported-on-libm), and round-trips the style IR of each through YAML and
 JSON (G-3); `crates/cli/tests/msautotest.rs` names the files it skips with a reason each, and loads
 the one mapfile that names the suite's init file bare in-process with a stand-in for it. Its module
 `metric/` compares a rendering with a reference image as RGBA buffers, decoding the reference by the
 `png` crate whatever its colour type, and writes the rendering and a difference image when a case
 fails. Beside them, `.github/workflows/noise.yml` measures MapServer's own noise against the same
 references: `scripts/build-mapserver.sh` builds `map2img` from the pinned commit on the runner
-([TST-noise-measured-against-mapserver](adr/TST-noise-measured-against-mapserver.md)), and the
+([TST-noise-measured-on-mapserver-build](adr/TST-noise-measured-on-mapserver-build.md)), and the
 harness's module `conformance/noise/` runs it over the cases in scope and reports the share of
 differing pixels per case at each threshold of a set, and its maximum over each category. Its
 ignored test runs where `FORAGER_MAP2IMG` and `FORAGER_MAPSERVER_LABELS` name MapServer's build and
@@ -525,7 +525,7 @@ on every push without the suite holds the records under `conformance/labels/` an
 scope of the list equal, naming each record no such case reads and each such case without its
 record. The noise measurement runs, for each text case, the C reader
 `conformance/mapserver_labels.c` beside `map2img`, which `scripts/build-mapserver.sh` compiles
-against the pinned build (TST-noise-measured-against-mapserver); it holds the reader's image byte
+against the pinned build (TST-noise-measured-on-mapserver-build); it holds the reader's image byte
 for byte equal to `map2img`'s and fails when the labels the reader takes from MapServer's label
 cache differ from the record, and keeps them in the run's artifact, from which a record is taken
 again. The same run builds the C reader `conformance/mapserver_proj.c` against the pinned build,

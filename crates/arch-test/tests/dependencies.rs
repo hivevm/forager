@@ -362,7 +362,7 @@ fn the_dev_server_s_tests_depend_on_the_bindings_and_serde_json_alone() {
 
 #[test]
 fn proj_depends_on_style_ir_and_libm_alone() {
-    // Verifies: GEO-proj-ported-with-libm
+    // Verifies: GEO-proj-ported-on-libm
     // The reprojection is the core's own port of PROJ's formulas: no crate that ports them, nor
     // any other, comes in beside the IR and the mathematics that round alike on every target.
     let ws = workspace();
@@ -379,7 +379,7 @@ fn proj_depends_on_style_ir_and_libm_alone() {
 }
 
 /// The methods of `f64` and `f32` that call the platform's libm, which the output path takes from
-/// the `libm` crate instead (GEO-proj-ported-with-libm, Q-2).
+/// the `libm` crate instead (GEO-proj-ported-on-libm, Q-2).
 const LIBM_METHODS: &[&str] = &[
     "sin", "cos", "tan", "asin", "acos", "atan", "atan2", "exp", "ln", "powf", "sinh", "cosh",
     "tanh", "atanh", "cbrt", "hypot",
@@ -387,7 +387,7 @@ const LIBM_METHODS: &[&str] = &[
 
 #[test]
 fn the_output_path_takes_its_transcendental_functions_from_libm() {
-    // Verifies: GEO-proj-ported-with-libm, Q-2
+    // Verifies: GEO-proj-ported-on-libm, Q-2
     // The workspace's clippy.toml bans each, for f64 and f32, with the reason Q-2; the copies of
     // the three crates that port MapServer's drawing are held equal to it by the test below.
     let text = std::fs::read_to_string(manifest_dir().join("../../clippy.toml")).unwrap();
@@ -631,7 +631,7 @@ const NAN_BANS: [&str; 4] = [
 
 #[test]
 fn the_crates_that_port_mapservers_drawing_ban_what_the_workspace_bans() {
-    // Verifies: Q-2, OPS-toolchain-gated-by-nuc, GEO-proj-ported-with-libm
+    // Verifies: Q-2, OPS-toolchain-gated-by-nuc, GEO-proj-ported-on-libm
     // Clippy reads the clippy.toml nearest a crate's manifest in place of the workspace's, so a
     // crate's own file would lift every ban it leaves out. The three crates that port MapServer's
     // drawing carry the workspace's lists with the bans of NAN_BANS added; no other crate, nor

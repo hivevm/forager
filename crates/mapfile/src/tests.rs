@@ -266,7 +266,7 @@ fn invalid_values_are_errors() {
 
 #[test]
 fn a_map_size_is_checked_from_1_and_cast_as_load_map_casts_it() {
-    // Verifies: IR-c-ports-in-style-ir
+    // Verifies: IR-c-ports-in-one-crate
     // loadMap (src/mapfile.c:6824-6829): getInteger checks each number against 1 and MAXSIZE, an
     // `int`, before its `(int)` cast (src/mapfile.c:276-290, 312-317), so a fraction is cut and a
     // number below 1 or above INT_MAX, 2147483647.5 among them, fails the load.

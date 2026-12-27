@@ -41,7 +41,7 @@ polar map is asked for every longitude about the pole; Forager asks each such la
 asks the first. A
 projection the core does not implement leaves its layer undrawn with a warning. The core implements
 longitude and latitude, `lcc`, `merc`, `tmerc` with `utm`, and `ortho`, a datum's shift by
-`+towgs84`, and the datums WGS84 and NAD83, as PROJ 9.4.0 computes them (GEO-proj-ported-with-libm).
+`+towgs84`, and the datums WGS84 and NAD83, as PROJ 9.4.0 computes them (GEO-proj-ported-on-libm).
 
 **A rotated map.** On a map with an [`ANGLE`](angle.md), `msMapSetFakedExtent` puts the map's
 geotransform on the map's projection, and `msProjectionsDiffer` finds every layer where both sides

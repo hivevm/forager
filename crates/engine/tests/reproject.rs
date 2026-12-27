@@ -1,6 +1,6 @@
 //! A layer in another projection than the map's, drawn in the map's: its features reprojected after
 //! its source delivers them, and its source asked for the map's extent in its own coordinates
-//! (GEO-proj-ported-with-libm). On a map with an `ANGLE`, each layer with a projection reprojected
+//! (GEO-proj-ported-on-libm). On a map with an `ANGLE`, each layer with a projection reprojected
 //! through the map's geotransform into the frame of the image, its source asked for the rotated
 //! view, its scale factors from msGetGeoCellSize's cellsize (GEO-map-rotation-in-reprojection); the
 //! expected numbers are those the C's formulas give at the pin for `misc/rot_out.map`.
@@ -170,7 +170,7 @@ fn assert_square_drawn(rendered: &Rendered) {
 
 #[test]
 fn a_layer_in_another_projection_is_drawn_in_the_maps() {
-    // Verifies: GEO-proj-ported-with-libm
+    // Verifies: GEO-proj-ported-on-libm
     let source = Recording::new(vec![Geometry::Polygon(vec![square_in(LCC)])]);
     let (rendered, _) = render_from(&map(LONGLAT, MAP_EXTENT, Some(LCC)), source);
     assert!(
@@ -183,7 +183,7 @@ fn a_layer_in_another_projection_is_drawn_in_the_maps() {
 
 #[test]
 fn a_layer_without_a_projection_or_in_the_maps_is_not_reprojected() {
-    // Verifies: GEO-proj-ported-with-libm
+    // Verifies: GEO-proj-ported-on-libm
     let in_longlat = || Recording::new(vec![Geometry::Polygon(vec![square_in(LONGLAT)])]);
     for layer_projection in [None, Some(LONGLAT)] {
         let (rendered, asked) =
@@ -322,7 +322,7 @@ fn a_layer_of_auto_whose_source_declares_nothing_is_in_the_longitude_and_latitud
 
 #[test]
 fn lines_mapserver_cuts_with_geos_are_drawn_uncut_with_a_warning() {
-    // Verifies: GEO-proj-ported-with-libm
+    // Verifies: GEO-proj-ported-on-libm
     let polar = "+proj=ortho +lat_0=90 +lon_0=0 +datum=WGS84";
     let mut map = map(
         LONGLAT,
@@ -371,7 +371,7 @@ fn lines_mapserver_cuts_with_geos_are_drawn_uncut_with_a_warning() {
 
 #[test]
 fn the_source_is_asked_for_the_maps_extent_in_its_own_coordinates() {
-    // Verifies: GEO-proj-ported-with-libm
+    // Verifies: GEO-proj-ported-on-libm
     let source = Recording::new(Vec::new());
     let (_, asked) = render_from(&map(LONGLAT, MAP_EXTENT, Some(LCC)), source);
     let [asked] = asked[..] else {
@@ -405,7 +405,7 @@ fn the_source_is_asked_for_the_maps_extent_in_its_own_coordinates() {
 
 #[test]
 fn a_map_around_a_pole_asks_its_source_for_every_longitude_as_mapserver_asks_its_first() {
-    // Verifies: GEO-proj-ported-with-libm
+    // Verifies: GEO-proj-ported-on-libm
     // A conic whose origin is the north pole, as msProjectRect detects polar stereographic: the
     // pole lies in the map's extent, so the source is asked for all longitudes up to the pole.
     // MapServer does so for the first layer of a render only, as it then remembers the map's
@@ -434,7 +434,7 @@ fn a_map_around_a_pole_asks_its_source_for_every_longitude_as_mapserver_asks_its
 
 #[test]
 fn a_point_that_does_not_reproject_is_left_out_with_a_warning_naming_the_layer() {
-    // Verifies: GEO-proj-ported-with-libm, Q-3
+    // Verifies: GEO-proj-ported-on-libm, Q-3
     // A map in the conic, a layer in longitude and latitude: the south pole, which the conic
     // opens away from, has no place on it.
     let extent = way(LONGLAT, LCC).extent(&MAP_EXTENT).unwrap();
@@ -483,7 +483,7 @@ fn a_layer_whose_projection_the_map_s_extent_misses_is_not_drawn_with_a_warning(
 
 #[test]
 fn a_projection_not_supported_leaves_its_layer_undrawn_with_a_warning() {
-    // Verifies: GEO-proj-ported-with-libm
+    // Verifies: GEO-proj-ported-on-libm
     let source = Recording::new(vec![Geometry::Polygon(vec![square_in(LONGLAT)])]);
     let (rendered, asked) = render_from(
         &map(
@@ -509,7 +509,7 @@ fn a_projection_not_supported_leaves_its_layer_undrawn_with_a_warning() {
 
 #[test]
 fn inline_features_in_another_projection_are_reprojected() {
-    // Verifies: GEO-proj-ported-with-libm, IR-inline-features-in-layer
+    // Verifies: GEO-proj-ported-on-libm, IR-inline-features-in-layer
     let mut inline_map = map(LONGLAT, MAP_EXTENT, Some(LCC));
     inline_map.layers[0].features = vec![InlineFeature {
         shape_type: ShapeType::Polygon,

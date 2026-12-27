@@ -1,8 +1,8 @@
 name: Noise
 
 # The noise measurement of G-6 and of G-13 for the category text, and the records of G-11's
-# reference. MapServer at the pinned release, built as TST-noise-measured-against-mapserver decides,
-# renders the cases the list crates/cli/tests/conformance/cases.txt puts in scope, of every
+# reference. MapServer at the pinned release, built as TST-noise-measured-on-mapserver-build
+# decides, renders the cases the list crates/cli/tests/conformance/cases.txt puts in scope, of every
 # category, as the testing decisions of the point-label spec ask, and the harness compares its
 # renderings with the references by its metric at each threshold of a small set, the maximum over
 # each category apart. The same build's reprojection reader reprojects G-11's lists of points,
