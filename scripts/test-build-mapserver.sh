@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Self-test of how MapServer runs on CI.
-# Verifies: TST-noise-measured-against-mapserver, TST-proj-references-from-mapserver
+# Verifies: TST-noise-measured-on-mapserver-build, TST-proj-references-from-mapserver
 #
 # The rules hold scripts/build-mapserver.sh and .github/workflows/noise.yml: the build script
 # reads the pin from scripts/fetch-msautotest.sh and names no tag or commit of its own, refuses to

@@ -1,4 +1,4 @@
-//! MapServer's label cache as the reader of TST-noise-measured-against-mapserver,
+//! MapServer's label cache as the reader of TST-noise-measured-on-mapserver-build,
 //! `mapserver_labels.c`, writes it, the record of it the list keeps for each text case under
 //! `labels/`, and the comparison of Forager's labels with it that G-10 asks for.
 
@@ -15,7 +15,7 @@ pub const TOLERANCE: f64 = 1.0;
 
 /// How far each edge of a box the reader writes may lie from the record's, in pixels: far below a
 /// pixel, so that an update of the unpinned text libraries that moves no label holds
-/// (TST-noise-measured-against-mapserver).
+/// (TST-noise-measured-on-mapserver-build).
 pub const NOISE: f64 = 1e-6;
 
 /// A label of MapServer's cache, one line of the reader's output.
@@ -175,7 +175,7 @@ fn unescape(field: &str) -> String {
 }
 
 /// What differs between Forager's labels and MapServer's, one line per label, as
-/// TST-noise-measured-against-mapserver pairs them: by priority, layer, class, and text, the n-th
+/// TST-noise-measured-on-mapserver-build pairs them: by priority, layer, class, and text, the n-th
 /// of a key in Forager's walk with the n-th in MapServer's. A pair matches when both are drawn with
 /// each edge finite and within [`TOLERANCE`], or when both are discarded; a label without a partner
 /// does not match. Empty when every label matches.
@@ -251,7 +251,7 @@ pub fn compare(forager: &[CachedLabel], mapserver: &[Recorded]) -> Vec<String> {
 
 /// What differs between MapServer's labels as the record holds them, `record`, and as the reader
 /// writes them in the noise measurement, `output`, one line each, named by its line:
-/// TST-noise-measured-against-mapserver holds the priority, the layer's index and name, the class,
+/// TST-noise-measured-on-mapserver-build holds the priority, the layer's index and name, the class,
 /// the drawn state, the texts, and the order exactly, and each edge of each box finite and within
 /// [`NOISE`]. Empty when the output holds the record.
 pub fn beyond_noise(record: &[Recorded], output: &[Recorded]) -> Vec<String> {

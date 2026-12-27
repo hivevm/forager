@@ -193,7 +193,8 @@ fn literal_arithmetic_folds_and_map_cellsize_is_kept() {
         // `%` of the operands cut to C's `int`s: 7.9 % 4.2 is 7 % 4, -7.5 % 2 is -7 % 2.
         ("7.9 % 4.2", 3.0),
         ("-7.5 % 2", -1.0),
-        // An operand past an `int` is INT_MIN, as the (int) cast gives it (IR-c-ports-in-style-ir).
+        // An operand past an `int` is INT_MIN, as the (int) cast gives it
+        // (IR-c-ports-in-one-crate).
         ("3e9 % 7", -2.0),
     ] {
         assert_eq!(tolerance(text), num(value), "{text}");

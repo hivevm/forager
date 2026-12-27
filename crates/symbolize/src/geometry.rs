@@ -190,6 +190,10 @@ pub(crate) enum Buffered<'a> {
 /// and those and the ends of their offset segments, two for each point on each side, as visited.
 /// After it, the points of the result beyond those of `shape` and those arcs are charged as
 /// added.
+///
+/// Where every area [`vanishes`] by a negative distance, the result is empty before geo's buffer
+/// runs. Where some do, the shell of each is replaced by a ring of no area on its bounds, and its
+/// holes are kept, since geo's union takes its grown holes from the areas around them.
 pub(crate) fn buffer<C: Charge>(
     shape: Buffered<'_>,
     distance: f64,
@@ -204,6 +208,27 @@ pub(crate) fn buffer<C: Charge>(
     charge.add(arcs)?;
     charge.visit(given.saturating_mul(2 * sides).saturating_add(arcs))?;
     let distance = floored(shape, distance);
+    let kept: Vec<Area>;
+    let shape = match shape {
+        Buffered::Areas(areas) if distance < 0.0 => {
+            let rings: Vec<Option<Area>> =
+                areas.iter().map(|area| vanishes(area, distance)).collect();
+            if rings.iter().all(Option::is_some) {
+                return Ok(Vec::new());
+            }
+            if rings.iter().all(Option::is_none) {
+                shape
+            } else {
+                kept = rings
+                    .into_iter()
+                    .zip(areas)
+                    .map(|(ring, area)| ring.unwrap_or_else(|| area.clone()))
+                    .collect();
+                Buffered::Areas(&kept)
+            }
+        }
+        shape => shape,
+    };
     let n = magnification(shape, distance);
     let result = if n == 0 {
         buffer_with_style(shape, distance)
@@ -309,6 +334,97 @@ const FLOOR: i32 = -24;
 /// within some 2^-47 of the reach, a few ulps of its coordinates, walks or vanishes as one of a few
 /// grid steps does, however large the line. At 2^-40 it holds.
 const REACH_FLOOR: i32 = -40;
+
+// Guard: geo 0.33.1
+// Guard: i_overlay 4.5.2
+// Guard: i_float 1.16.0
+/// The area that stands for `area` shrunk by `distance`, where that is surely empty: its holes,
+/// and a shell of no area on the bounds of its own, from their lower corner to their upper one and
+/// back. It is surely empty where every ring of it, the shell and each hole, lies in a strip
+/// narrower than twice the shrink, a bound above the radius of every circle the ring holds,
+/// whatever its winding. The strips are those of the ring's bounds, across x and across y, and
+/// those across x + y and x - y, which catch a thin ring that runs diagonally. The half width of a
+/// strip of the bounds takes a margin of 10⁻⁹ for the rounding of its one subtraction; that of a
+/// diagonal strip, whose sums round by the size of the coordinates and not of the strip, takes
+/// 10⁻¹² of the ring's reach, the largest magnitude of its coordinates. A distance not below 0, or
+/// a coordinate or a width that is no finite number, keeps the area.
+///
+/// A bounded change (ARCH-third-party-failures-guarded), its bound that half width, read from geo
+/// 0.33.1, i_overlay 4.5.2 and the i_float 1.16.0 it takes. The area is empty, as GEOS's is; geo
+/// leaves of it at most a sliver of a cell of the grid, where other areas lie far from it, as
+/// `docs/semantics/style-symbol.md` says under `buffer`. geo passes every ring of every polygon to
+/// one outline (geo's `algorithm/buffer.rs:402-409`), which offsets each path alone and joins what
+/// each leaves (`mesh/outline/offset.rs:281-313`). It skips a path whose area on its grid is 1 or
+/// less (`offset.rs:283`), so the shell of no area adds nothing. A path whose area runs
+/// counterclockwise is shrunk and its positive winding kept, one that runs clockwise grown and its
+/// negative winding kept (`offset.rs:291-309`). A ring in such a strip leaves no positive winding
+/// either way: a hole that geo turns clockwise by its extreme vertex (`orient.rs:100-121`,
+/// `winding_order.rs:125-176`) but whose area runs counterclockwise is shrunk as a shell, and is
+/// checked as one. The holes kept grow and take from the areas around them as they did. The grid
+/// is set by the bounds of every path (`offset.rs:241-244`, i_float's `adapter.rs:37-41`), which
+/// the shell of no area keeps, so the areas kept are offset on the grid they were. The cuts of a
+/// vanishing path's offset curves (`split/solver.rs`, `cross_solver.rs`) take seconds where the
+/// shrink exceeds the ring, for a ring of a few hundred points and at any scale, holes or not. The
+/// fuzz run 52043374061 of 2026-12-27 found one, a point buffered twice and shrunk by 32 times
+/// the distance.
+fn vanishes(area: &Area, distance: f64) -> Option<Area> {
+    let shrink = -distance;
+    let (min, max) = strip_bounds(&area.shell, shrink)?;
+    for hole in &area.holes {
+        strip_bounds(hole, shrink)?;
+    }
+    Some(Area {
+        shell: vec![min, max, min, min],
+        holes: area.holes.clone(),
+    })
+}
+
+/// The bounds of `ring`, where it lies in a strip narrower than twice `shrink`, as [`vanishes`]
+/// says.
+fn strip_bounds(ring: &[Coord], shrink: f64) -> Option<(Coord, Coord)> {
+    let &first = ring.first()?;
+    let turn = |p: Coord| Coord {
+        x: p.x + p.y,
+        y: p.x - p.y,
+    };
+    let (mut min, mut max) = (first, first);
+    let (mut low, mut high) = (turn(first), turn(first));
+    let mut reach = 0.0_f64;
+    for &p in ring {
+        if !(p.x.is_finite() && p.y.is_finite()) {
+            return None;
+        }
+        let t = turn(p);
+        (min, max) = (lower(min, p), upper(max, p));
+        (low, high) = (lower(low, t), upper(high, t));
+        reach = ms_max(reach, ms_max(p.x.abs(), p.y.abs()));
+    }
+    let straight = ms_min(max.x - min.x, max.y - min.y) / 2.0 * (1.0 + 1e-9);
+    let turned = ms_min(high.x - low.x, high.y - low.y) * (std::f64::consts::FRAC_1_SQRT_2 / 2.0)
+        + reach * 1e-12;
+    let half = if turned.is_finite() {
+        ms_min(straight, turned)
+    } else {
+        straight
+    };
+    (half.is_finite() && shrink > half).then_some((min, max))
+}
+
+/// The lower corner of the bounds of `a` and `b`.
+fn lower(a: Coord, b: Coord) -> Coord {
+    Coord {
+        x: ms_min(a.x, b.x),
+        y: ms_min(a.y, b.y),
+    }
+}
+
+/// The upper corner of the bounds of `a` and `b`.
+fn upper(a: Coord, b: Coord) -> Coord {
+    Coord {
+        x: ms_max(a.x, b.x),
+        y: ms_max(a.y, b.y),
+    }
+}
 
 // Guard: i_overlay 4.5.2
 // Guard: i_float 1.16.0

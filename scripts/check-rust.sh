@@ -76,7 +76,7 @@ suite="$(bash scripts/fetch-msautotest.sh)"
 fidelity="$ROOT/target/fidelity-counts.txt"
 rm -f "$fidelity"
 # The noise measurement needs MapServer, which only .github/workflows/noise.yml builds
-# (TST-noise-measured-against-mapserver); without FORAGER_MAP2IMG and FORAGER_MAPSERVER_LABELS it
+# (TST-noise-measured-on-mapserver-build); without FORAGER_MAP2IMG and FORAGER_MAPSERVER_LABELS it
 # skips itself.
 FORAGER_MSAUTOTEST="$suite" FORAGER_FIDELITY="$fidelity" \
   FORAGER_CONFORMANCE_WASM="$ROOT/target/conformance/web/forager_bindings_wasm_bg.wasm" \

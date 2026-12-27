@@ -1,6 +1,6 @@
 # SEC-third-party-files-vendored: The browser example loads every third-party file, its scripts, stylesheets, and fonts, only from copies vendored in the tree and checked by checksum
 
-- **Status:** 🟢 accepted
+- **Status:** ⚪ superseded by SEC-third-party-files-summed
 - **Date:** 2026-11-10
 - **Deciders:** Markus Brigl
 - **Applies to:** `examples/web/`, its `vendor/` directory, every third-party script, stylesheet, and font the example loads, and `scripts/check-vendor.sh`

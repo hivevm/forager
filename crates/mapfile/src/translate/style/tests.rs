@@ -337,7 +337,7 @@ fn angle_auto_is_the_bare_keyword_only() {
 
 #[test]
 fn opacity_is_truncated_toward_zero_then_clamped() {
-    // Verifies: IR-c-ports-in-style-ir
+    // Verifies: IR-c-ports-in-one-crate
     // MS_MAX(MS_MIN((int)msyynumber, 100), 0) (src/mapfile.c:2903-2904): the cast truncates
     // toward zero, and past an `int` is INT_MIN, which the clamp makes 0.
     assert_eq!(style_of("OPACITY 100.4").opacity, Some(Bound::Value(100.0)));
@@ -594,7 +594,7 @@ fn value(r: u8, g: u8, b: u8, a: u8) -> Option<Bound<Rgba>> {
 
 #[test]
 fn each_colour_channel_is_checked_by_load_color_before_it_is_truncated() {
-    // Verifies: IR-c-ports-in-style-ir
+    // Verifies: IR-c-ports-in-one-crate
     // loadColor checks the first channel's msyynumber, and getInteger the others' through
     // msCheckNumber, each before the cast to `int`.
     for body in [

@@ -119,7 +119,7 @@ use; edit the mapfile or the GeoJSON and press **Render**. At the top of the pag
 [Leaflet](https://leafletjs.com/) map pans and zooms over the same map, from zoom 0, one map unit
 a pixel, with streets and houses a few levels in, each tile rendered by Forager for its extent;
 Leaflet and the font DejaVu Sans are checked copies under `examples/web/vendor/`
-([SEC-third-party-files-vendored](docs/adr/SEC-third-party-files-vendored.md)).
+([SEC-third-party-files-summed](docs/adr/SEC-third-party-files-summed.md)).
 
 ```console
 $ bash scripts/build-web.sh
