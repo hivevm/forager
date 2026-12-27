@@ -11,7 +11,6 @@
 # Usage:
 #     scripts/test-check-toolchain.sh
 # Exit code 0 when every case passes, 1 otherwise.
-# Inputs: scripts/check-toolchain.sh scripts/lib/
 #
 # Verifies: OPS-toolchain-gated-by-nuc
 

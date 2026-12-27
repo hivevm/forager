@@ -8,7 +8,6 @@
 # Usage:
 #     scripts/test-check-guards.sh
 # Exit code 0 when every case passes, 1 otherwise.
-# Inputs: scripts/check-guards.sh scripts/lib/
 
 set -uo pipefail
 

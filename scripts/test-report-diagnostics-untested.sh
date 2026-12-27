@@ -11,8 +11,6 @@
 # hold what is no code or no test: a code passed as a variable, a code a test module writes, a
 # test that names a longer code, the source after a test module, and a root that does not exist.
 #
-# Inputs: scripts/report-diagnostics-untested.sh scripts/lib/
-#
 # Usage:
 #     scripts/test-report-diagnostics-untested.sh
 # Exit code 0 when every case passes, 1 otherwise.
