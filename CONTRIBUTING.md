@@ -83,8 +83,7 @@ scripts/lib/          # what Forager's scripts share beside .agents/lib/: expect
 scripts/*.sh          # the project's tools, run by hand or by another script: install-tools.sh,
                       # build-web.sh, fuzz.sh, mutants.sh, and the like
 .agents/lib/          # what the scripts of the skills and Forager's share: bash.sh the bash floor,
-                      # pin.sh the pinned hooks, root.sh the root a script reads, selftest.sh the
-                      # self-tests
+                      # root.sh the root a script reads, selftest.sh the self-tests
 .githooks/            # git hooks, the pinned shims of nuc: nothing lands on main locally; checks
                       # before a commit, a merge, and a push; their blob list nuc.blobs
 nuc.toml              # the minimum nuc the hooks need, the rules it runs: the hook/ rules and
