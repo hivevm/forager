@@ -41,7 +41,9 @@ jobs:
           path: |
             ~/.cargo/bin
             ~/.cargo/registry
-          key: rust-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock', 'scripts/install-tools.sh') }}
+          key: >-
+            rust-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock',
+            'scripts/install-tools.sh') }}
       - uses: actions/cache@v6
         with:
           path: target/msautotest
@@ -50,7 +52,8 @@ jobs:
       - uses: actions/cache@v6
         with:
           path: target/mapserver
-          key: mapserver-${{ hashFiles('scripts/build-mapserver.sh', 'scripts/fetch-msautotest.sh') }}
+          key: >-
+            mapserver-${{ hashFiles('scripts/build-mapserver.sh', 'scripts/fetch-msautotest.sh') }}
       - name: Build MapServer at the pinned release
         id: mapserver
         # Assigned first, so that a failing build fails the step; an echo would hide its status.

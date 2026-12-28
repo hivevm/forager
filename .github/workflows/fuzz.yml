@@ -26,7 +26,9 @@ jobs:
           path: |
             ~/.cargo/bin
             ~/.cargo/registry
-          key: fuzz-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock', 'scripts/install-tools.sh', 'scripts/fuzz.sh', 'fuzz/Cargo.lock') }}
+          key: >-
+            fuzz-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock',
+            'scripts/install-tools.sh', 'scripts/fuzz.sh', 'fuzz/Cargo.lock') }}
       # The corpus grows from run to run: each run saves under its own key and restores the last.
       - uses: actions/cache@v6
         with:
