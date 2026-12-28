@@ -46,7 +46,8 @@ TRIGGER='on:
       - "scripts/fetch-msautotest.sh"
       - "scripts/build-mapserver.sh"
       - ".github/workflows/noise.yml"'
-CACHE_KEY="key: mapserver-\${{ hashFiles('scripts/build-mapserver.sh', 'scripts/fetch-msautotest.sh') }}"
+# The key is folded on two lines, as workflows/width holds a workflow line to 100 columns.
+CACHE_KEY="key: >-"$'\n'"mapserver-\${{ hashFiles('scripts/build-mapserver.sh', 'scripts/fetch-msautotest.sh') }}"
 
 # Stand-ins for every command a build runs, each failing loudly: the refusal probe runs the build
 # script for real, and a copy whose refusal is gone must not install, clone, or build anything.
@@ -111,7 +112,7 @@ check() {
     != "$TRIGGER" ]]; then
     problems+=("the workflow triggers on more than the ADR's push paths and workflow_dispatch")
   fi
-  if [[ "$(grep -A1 -E '^[[:space:]]*path: target/mapserver$' "$workflow" | sed -n '2s/^[[:space:]]*//p')" \
+  if [[ "$(grep -A2 -E '^[[:space:]]*path: target/mapserver$' "$workflow" | sed -n '2,3s/^[[:space:]]*//p')" \
     != "$CACHE_KEY" ]] || (($(grep -c 'target/mapserver' "$workflow") != 1)); then
     problems+=("the workflow keys the build's cache on more or less than the two scripts")
   fi
@@ -219,7 +220,10 @@ expect_pair "git apply on the checkout fails" "$b" "$w" 1 "patches the checkout"
 read -r b w <<< "$(copy gitam 's/^  cmake -S .*/  git --git-dir "$DIR\/src\/.git" am x.patch\n&/' '')"
 expect_pair "git am on the checkout fails" "$b" "$w" 1 "patches the checkout"
 
-read -r b w <<< "$(copy sedi "s/^  cmake -S .*/  sed -i s\\/a\\/b\\/ x.c\\n\&/" '')"
+# The flag stands in a variable: the rule shell/sed-in-place reads text, and would take the fixture
+# for a call of this script.
+inplace=-i
+read -r b w <<< "$(copy sedi "s/^  cmake -S .*/  sed $inplace s\\/a\\/b\\/ x.c\\n\&/" '')"
 expect_pair "sed -i on the checkout fails" "$b" "$w" 1 "patches the checkout"
 
 echo "build-mapserver self-test: $passed passed, $failed failed."

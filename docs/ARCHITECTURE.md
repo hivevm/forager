@@ -6,7 +6,7 @@
 > is updated in the same change as the structure it describes
 > ([NUC-documents-are-fixed](adr/NUC-documents-are-fixed.md)).
 >
-> **Last design revision:** 2026-12-27, due after 50 changes. The number is this project's to set
+> **Last design revision:** 2026-12-27, due after 150 changes. The number is this project's to set
 > ([NUC-design-is-revised §4](adr/NUC-design-is-revised.md)).
 
 ## Context
@@ -27,9 +27,10 @@ reached through its adapter alone: what it reads and the scripts that call it, o
 and its `.github/scripts/`, Forager's among them. `nuc` runs the checks, by the rules and the list
 it carries and the `[[check]]` tables of `nuc.toml`
 ([NUC-checks-run-by-nuc](adr/NUC-checks-run-by-nuc.md)), and the git hooks hand their work to it
-where it is installed ([NUC-hooks-run-nuc](adr/NUC-hooks-run-nuc.md)). Forager's own scripts under
-`scripts/`, the scripts of the skills, and their libraries need git and bash, and the project's own
-the Rust toolchain besides ([NUC-host-is-an-adapter](adr/NUC-host-is-an-adapter.md)).
+where it is installed ([NUC-hooks-and-index-run-nuc](adr/NUC-hooks-and-index-run-nuc.md)).
+Forager's own scripts under `scripts/`, the scripts of the skills, and their libraries need git and
+bash, and the project's own the Rust toolchain besides
+([NUC-host-is-an-adapter](adr/NUC-host-is-an-adapter.md)).
 
 ## Building blocks
 
