@@ -3,7 +3,7 @@
 - **Status:** 🟡 proposed
 - **Date:** 2026-12-31
 - **Deciders:** Markus Brigl
-- **Applies to:** the repository, its workflows, their `secrets.*` and `github.token` references, and the repository's Actions secrets
+- **Applies to:** the repository, its workflows, their `secrets.*` and `github.token` references, and the repository's Actions, Dependabot, and Codespaces secrets and its environments
 - **Supersedes:** [SEC-no-secrets-held](SEC-no-secrets-held.md)
 
 ## Context
@@ -30,8 +30,8 @@ enabled. No workflow references `secrets.*`, so a secret of the organization rea
 
 ## Decision
 
-We will store no secret in the repository, its workflows, or its Actions secrets, and rely on
-GitHub secret scanning with push protection.
+We will store no secret in the repository, its workflows, its secrets, or its environments, and
+rely on GitHub secret scanning with push protection.
 
 1. **No stored secret.** No workflow may reference `secrets.*`. The repository's Actions,
    Dependabot, and Codespaces secrets must stay empty, and so must its environments.
