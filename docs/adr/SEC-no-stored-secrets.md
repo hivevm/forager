@@ -17,23 +17,24 @@ SEC-no-secrets-of-its-own decided this on 2026-10-24, and SEC-no-secrets-held re
   reads it enabled.
 - Its *Out of scope* left "a token for publishing" until a release is automated.
   OPS-releases-built-from-tags automated the release. Its workflow creates the GitHub release
-  with the token GitHub issues to each run, `github.token`, with `contents: write`. That token
-  ends with the run, and the repository stores it nowhere.
+  with the token GitHub issues to each job, `github.token`, with `contents: write` and
+  `actions: read`. That token expires when its job finishes, and the repository stores it nowhere.
 
 A decided ADR changes only by a supersession (NUC-decisions-are-proposed-then-accepted §6). This
 ADR restates the old one with the sensor of today and decides the token of the release.
 
 The specification names credentials as an asset, but they are the users': the connection strings
-of mapfiles at runtime, which Q-7 protects by tests. On 2026-12-31 the repository holds no Actions
-secret, and secret scanning with push protection is enabled.
+of mapfiles at runtime, which Q-7 protects by tests. On 2026-12-31 the repository holds no Actions,
+Dependabot, or Codespaces secret and no environment, and secret scanning with push protection is
+enabled. No workflow references `secrets.*`, so a secret of the organization reaches none.
 
 ## Decision
 
 We will store no secret in the repository, its workflows, or its Actions secrets, and rely on
 GitHub secret scanning with push protection.
 
-1. **No stored secret.** No workflow may reference `secrets.*`. The repository's Actions secrets
-   must stay empty.
+1. **No stored secret.** No workflow may reference `secrets.*`. The repository's Actions,
+   Dependabot, and Codespaces secrets must stay empty, and so must its environments.
 2. **The release's token.** A workflow that writes to the repository must use `github.token`,
    with the narrowest `permissions:` it needs.
 3. **Push protection.** Secret scanning with push protection must stay enabled in the repository
@@ -42,8 +43,8 @@ GitHub secret scanning with push protection.
 **Out of scope:**
 
 - the credentials in users' `CONNECTION` strings (Q-7);
-- a publication outside GitHub, such as to crates.io or npm, which `publish = false` keeps out and
-  which would need a token GitHub does not issue.
+- a publication outside GitHub, such as to crates.io, which `publish = false` keeps out, or to
+  npm, which would need a token GitHub does not issue.
 
 ## Alternatives considered
 
@@ -65,15 +66,17 @@ GitHub secret scanning with push protection.
 
 ## Consequences
 
-- Positive: nothing in the repository or its settings can leak a credential that outlives a run.
+- Positive: nothing in the repository or its settings can leak a credential that outlives its job.
 - Positive: the release needs no rotation of a token.
 - Negative: an automation that needs more than `github.token` grants, such as a publication outside
   GitHub, needs a decision of its own first.
 
 ## Enforcement
 
-**Not mechanically decidable:** clauses 1 and 3 hold settings and references that no check of
-Forager's own reads. `nuc sense repo-settings`, run on a human's instruction, reports push
-protection unless it reads it enabled. The review of a change to a workflow holds that it
-references no `secrets.*` and writes only with `github.token`. A credential of an unknown shape is
-recognized only in review.
+**Not mechanically decidable:** the repository's secrets and its push protection are settings
+outside the tree (clauses 1 and 3). No check of Forager's own reads GitHub.
+`nuc sense repo-settings`, run on a human's instruction, reports push protection unless it reads
+it enabled. A search of `.github/workflows/` decides whether a workflow references `secrets.*`.
+Forager runs no such search as a check, and the review of a change to a workflow holds it. The
+same review holds that the workflow writes only with `github.token` and the narrowest
+`permissions:` it needs (clause 2). A credential of an unknown shape is recognized only in review.
