@@ -192,7 +192,7 @@ run = ["bash", "scripts/report-duplication.sh"]
 # needs nothing beyond bash and the base tools (NUC-checks-run-by-nuc §6), but the host's CLI where
 # it runs on instruction (§5), and nuc is neither.
 # nuc's tests hold the sensor; this table holds the form.
-# Verifies: OPS-actions-on-major-tags
+# Verifies: OPS-major-tags-with-write-token
 
 [[check]]
 label = "github: action references on major tags"
