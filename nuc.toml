@@ -1,7 +1,8 @@
 # The nuc the git hooks hand their work to (NUC-hooks-and-index-run-nuc §3): the minimum release,
 # at least the one the shims under .githooks/ come from, and the rules it runs: every hook/ rule of
-# it, none of which a project removes, and each rule of the list nuc carries for the template
-# release.
+# it, none of which a project removes, each rule of the list nuc carries for the template release,
+# and the rules shell/grep-q-pipefail and shell/sed-in-place, which that list leaves off until
+# nuc.toml names them.
 minimum = "0.16.12"
 rules = [
   "boundary/core",
@@ -81,20 +82,8 @@ not_gates = [
 routine = [".devcontainer/devcontainer-lock.json"]
 risky = []
 
-# The checks the list does not carry, which nuc gate runs beside it: the self-tests of the scripts
-# under .agents/ and .github/scripts/, and ShellCheck on those scripts.
-
-[[check]]
-label = "Repository settings sensor self-test (adapter)"
-run = ["bash", ".github/scripts/test-sensor-repo-settings.sh"]
-
-[[check]]
-label = "ShellCheck"
-run = [
-  "shellcheck", "-x",
-  ".agents/lib/bash.sh", ".agents/lib/root.sh", ".agents/lib/selftest.sh",
-  ".github/scripts/sensor-repo-settings.sh", ".github/scripts/test-sensor-repo-settings.sh",
-]
+# The checks the list does not carry go in [[check]] tables, which nuc gate runs beside it. The
+# template declares none, since nuc carries each of its former scripts as a command.
 
 # Forager's own checks, sensors, and self-tests, which nuc gate runs beside the list. A script of
 # Forager's that runs inside another one or by hand is declared by no table; each names who runs

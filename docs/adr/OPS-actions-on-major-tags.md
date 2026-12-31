@@ -35,7 +35,8 @@ runs in the gate. So the check is a `[[check]]` table that runs the sensor, with
 own.
 
 Since NUC v0.13.3 the workflow runs one action outside `actions/*`. `hivevm/nuc-tools@v0` installs
-`nuc` for the git hooks ([NUC-hooks-run-nuc §4](NUC-hooks-run-nuc.md)). Whoever can move that tag
+`nuc` for the git hooks ([NUC-hooks-and-index-run-nuc §4](NUC-hooks-and-index-run-nuc.md)).
+Whoever can move that tag
 changes the code the required job runs. On 2026-12-19 one maintainer administers both that
 repository and this one, so the tag gives no new party access. The job's token only reads the
 contents. An action of any other owner raises the question again.
@@ -59,7 +60,8 @@ None.
 - **A commit SHA for `hivevm/nuc-tools`, tags for `actions/*`.** A moved tag would not reach CI
   unseen. But the sensor knows no list of owners, so a check of the mixed rule has to be written.
   A tool that moves the pin also moves it to a release's source commit, which carries no checksums
-  and installs nothing (the *Latitude* of [NUC-hooks-run-nuc](NUC-hooks-run-nuc.md)). The way
+  and installs nothing (the *Latitude* of
+  [NUC-hooks-and-index-run-nuc](NUC-hooks-and-index-run-nuc.md)). The way
   without a tag is the installer of a `nuc` release.
 - **Keep the script under `scripts/host/github/`.** nuc 0.13.0's rule `boundary/core` reads only
   `scripts/*.sh`, so it would pass. But
