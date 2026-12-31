@@ -1,6 +1,6 @@
 # SEC-no-stored-secrets: The project stores no secrets, its release writes with the workflow's own token, and secret scanning with push protection is the only control
 
-- **Status:** 🟡 proposed
+- **Status:** 🟢 accepted
 - **Date:** 2026-12-31
 - **Deciders:** Markus Brigl
 - **Applies to:** the repository, its workflows, their `secrets.*` and `github.token` references, and the repository's Actions, Dependabot, and Codespaces secrets and its environments
