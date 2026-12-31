@@ -31,7 +31,8 @@ name: Checks
 # sensor reads the hand-off commit at the head (AGENTS.md, section 5) and reports for the reviewer.
 # Forager's own sensors, which a table declares, read their default range. A push to main, the
 # weekly run, and a run started by hand name no pull request, and nuc gate reads as it does
-# locally. The scripts that run on a human's instruction run here only as their self-tests
+# locally. Forager's scripts that run on a human's instruction run here only as their self-tests,
+# and the commands 'nuc sense repo-settings' and 'nuc setup' do not run here
 # (NUC-checks-run-by-nuc §5).
 #
 # A project sets its toolchain up as steps of this job, before the gate step, and adds no job of its
