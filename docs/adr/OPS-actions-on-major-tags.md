@@ -1,7 +1,7 @@
 # OPS-actions-on-major-tags: Workflows reference actions by major version tag, held by a `[[check]]` table of the GitHub adapter that runs nuc's action references sensor
 
-- **Status:** 🟢 accepted
-- **Date:** 2026-12-26
+- **Status:** ⚪ superseded by OPS-major-tags-with-write-token
+- **Date:** 2026-12-31
 - **Deciders:** Markus Brigl
 - **Applies to:** every `uses:` line under `.github/workflows/`, `.github/dependabot.yml`, and the `[[check]]` table of `nuc.toml` that runs `nuc sense action-refs --require major-tag`
 - **Supersedes:** [OPS-actions-tagged-in-adapter](OPS-actions-tagged-in-adapter.md)

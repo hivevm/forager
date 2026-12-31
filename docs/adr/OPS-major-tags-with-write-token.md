@@ -1,6 +1,6 @@
 # OPS-major-tags-with-write-token: Workflows reference actions by major version tag, the release job's write token included, held by a `[[check]]` table that runs nuc's action references sensor
 
-- **Status:** 🟡 proposed
+- **Status:** 🟢 accepted
 - **Date:** 2026-12-31
 - **Deciders:** Markus Brigl
 - **Applies to:** every `uses:` line under `.github/workflows/`, `.github/dependabot.yml`, the `permissions:` and the caches of each workflow and job that runs an action, and the `[[check]]` table of `nuc.toml` that runs `nuc sense action-refs --require major-tag`
