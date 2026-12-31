@@ -11,8 +11,9 @@ name: Release
 # names the version of Cargo.toml, and fidelity.txt holds the tag's line (clause 3).
 # scripts/package.sh builds and checks the archives (clause 4); the job adds no build of its own.
 #
-# The token may write the repository's releases, and only the last step uses it. The checkout runs
-# with 'persist-credentials: false', as in checks.yml.
+# The token may write the repository's releases. The step of the preconditions reads the checks'
+# runs with it, and only the last step writes. The checkout runs with 'persist-credentials: false',
+# as in checks.yml.
 
 on:
   push:
@@ -36,7 +37,8 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      # The checkout of a tag may leave it lightweight; the annotation is read from the tag object.
+      # The checkout of a tag may leave it lightweight, even with the whole history fetched; the
+      # tag is fetched again, so the annotation the notes come from is read from the tag object.
       - name: Refuse a tag that does not hold the release's preconditions
         env:
           TAG: ${{ github.ref_name }}
@@ -44,13 +46,12 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          git fetch --force --no-tags origin "+refs/tags/$TAG:refs/tags/$TAG" \
-            "+refs/heads/main:refs/remotes/origin/main"
+          git fetch --force --no-tags origin "+refs/tags/$TAG:refs/tags/$TAG"
           fail() { echo "::error::$*"; exit 1; }
           [[ "$(git cat-file -t "refs/tags/$TAG")" == tag ]] || fail "$TAG is no annotated tag"
           sha="$(git rev-parse "$TAG^{commit}")"
           git merge-base --is-ancestor "$sha" origin/main || fail "$TAG does not stand on main"
-          runs="repos/$REPO/actions/workflows/checks.yml/runs?head_sha=$sha&status=success"
+          runs="repos/$REPO/actions/workflows/checks.yml/runs?head_sha=$sha&event=push&branch=main&status=success"
           passed="$(gh api "$runs" --jq .total_count)"
           ((passed > 0)) || fail "the checks workflow has not passed on $sha"
           version="$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' Cargo.toml)"

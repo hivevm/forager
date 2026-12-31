@@ -3,8 +3,8 @@
 # Packages the three artefacts of Forager under target/package/, and holds each to the
 # notices it must carry: W. Randolph Franklin's pnpoly licence asks in its second condition that a
 # redistribution in binary form reproduces his notice, and THIRD-PARTY-NOTICES.md holds it with
-# MapServer's. It runs on a human's instruction, before a binary is distributed; its self-test is
-# a check of nuc.toml.
+# MapServer's. It runs on a human's instruction and in the host's workflow of a release tag; its
+# self-test is a check of nuc.toml.
 #
 # - The CLI's archive, forager-<version>-<host>.tar.gz: the release build of the binary
 #   `forager` for the host's target.

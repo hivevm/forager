@@ -373,6 +373,31 @@ tickets, as the `plan-feature` skill says. Each step waits for a human's instruc
    `origin/main` lacks, takes up the remote's `main`, and deletes the local branch; then the
    `git push origin --delete feat/<topic>` it names.
 
+## Releasing Forager
+
+A Forager release is a tag `vX.Y.Z` of this repository, and the release workflow
+`.github/workflows/release.yml` builds it
+([OPS-releases-built-from-tags](docs/adr/OPS-releases-built-from-tags.md)). The section after this
+one is the template's procedure for a release of NUC. Forager's release does not move the
+`Template release` line of the README, which moves only when a NUC release is taken up.
+
+1. Open a pull request into `main` that sets `version` of `[workspace.package]` in `Cargo.toml` to
+   `X.Y.Z` and adds the line `vX.Y.Z <passing>/<in-scope>` to
+   `crates/cli/tests/conformance/fidelity.txt`. `scripts/check-rust.sh` prints that line as
+   `Record line for a release`.
+2. Once it has merged, wait until the Checks run of the push to `main` has passed on the merge
+   commit. The workflow refuses a tag whose commit that run has not passed.
+3. Write the notes from what changed, and from `nuc sense release-notes` on `main` after
+   `git fetch --tags origin`.
+4. Tag the merge commit with those notes as its annotation:
+   `git tag -a vX.Y.Z -F .scratch/<notes>.md <merge>`, then `git push origin vX.Y.Z`.
+5. The workflow checks the tag, builds the three archives by `scripts/package.sh`, and creates the
+   GitHub release with the annotation as its notes. Do not create the release by hand: the
+   workflow then fails, as the release exists. A refused run may be re-run once its cause is
+   fixed.
+6. Start the deploy workflow of the web site, `hivevm/hivevm.github.io`, by hand. Its build
+   fetches the demo archive of the latest release.
+
 ## Cutting a release
 
 A human cuts a release

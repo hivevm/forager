@@ -98,10 +98,11 @@ run = [
 
 # Forager's own checks, sensors, and self-tests, which nuc gate runs beside the list. A script of
 # Forager's that runs inside another one or by hand is declared by no table; each names who runs
-# it in its header: fuzz.sh, mutants.sh, build-mapserver.sh, and package.sh on a human's
-# instruction, build-web.sh, check-fidelity.sh, fetch-msautotest.sh, and generate-example.sh
-# inside another script, install-tools.sh, install-shellcheck.sh, and install-jscpd.sh in the Dev
-# Container and the CI job, and the host's report-scheduled-runs.sh on instruction.
+# it in its header: fuzz.sh, mutants.sh, and build-mapserver.sh on a human's instruction,
+# package.sh on a human's instruction and in the release workflow, build-web.sh,
+# check-fidelity.sh, fetch-msautotest.sh, and generate-example.sh inside another script,
+# install-tools.sh, install-shellcheck.sh, and install-jscpd.sh in the Dev Container, the CI job,
+# and the release workflow, and the host's report-scheduled-runs.sh on instruction.
 
 # The diagnostics untested and hand-off tests sensors of Forager's own, and the self-test of the
 # mutation sensor.

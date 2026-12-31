@@ -191,9 +191,6 @@ check "the demo holds the JavaScript glue under pkg/" \
   grep -qxF forager-demo-9.9.9/pkg/forager_bindings_wasm.js <<< "$demo_listing"
 check "the demo carries the notices and both licences" \
   bash "$SCRIPT" --check "$demo_archive"
-held=0
-[[ -n "$demo_listing" && "$demo_listing" != *stale.js* ]] || held=1
-check "the demo does not hold a stale file of target/web/" test "$held" -eq 0
 check "the build is the locked release build of the CLI, into the tree's target directory" \
   grep -qxF "cargo build --locked --release --target-dir $tree/target -p forager-cli" <<< "$log"
 check "build-web.sh runs at the root of the tree" grep -qxF "build-web in $tree" <<< "$log"

@@ -113,13 +113,14 @@ the CLI, the browser bindings' package, and the demo to the host's release.
 
 ## Enforcement
 
-`scripts/test-package.sh` checks that `scripts/package.sh` writes the three archives of clause 5
-by those names. It checks that each carries the notices and the licences, and that the demo holds
-the page and the bundle under `pkg/`. Its comment cites this ADR with `Verifies:`. The rule
-`github/check-lists` of `nuc` fails on a workflow that runs its own commands and is not named
-under `not_gates` (clause 6).
+`scripts/test-package.sh` checks that `scripts/package.sh` writes the three archives of clause 5,
+named by the version and, for the CLI, by the host's target. It checks that each carries the
+notices and the licences, and that the demo holds the page and the bundle under `pkg/`. Its
+comment cites this ADR with `Verifies:`. The rule `github/check-lists` of `nuc` fails on a
+workflow that runs its own commands and is not named under `not_gates` (clause 6).
 
-**Not mechanically decidable:** clauses 1, 2, 3, 4, and 7. The workflow runs only on a pushed
-tag, so no check runs it before the release. The review of the release pull request holds that
-the workflow refuses each tag of clause 3 and builds by `scripts/package.sh` alone. The review
-holds that the version and the line of `fidelity.txt` match the tag.
+**Not mechanically decidable:** clauses 1, 2, 3, 4, and 7, and the target
+`x86_64-unknown-linux-gnu` of clause 5, which the runner of the workflow decides. The workflow
+runs only on a pushed tag, so no check runs it before the release. The review of the release pull
+request holds that the workflow refuses each tag of clause 3 and builds by `scripts/package.sh`
+alone. The review holds that the version and the line of `fidelity.txt` match the tag.
