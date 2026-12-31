@@ -484,10 +484,15 @@ each comment line of the code, which rustfmt on the stable toolchain does not wr
 scripts, the hooks, the workflows, the TOML files, and `devcontainer.json` to 100 columns, but a
 line that cannot break. `scripts/mutants.sh` runs cargo-mutants every week through
 `.github/workflows/mutants.yml` over the Rust code the week changed on main, in 16 shards, and
-reports the edits no test notices. `scripts/package.sh` packs the CLI's archive and the browser
-bindings' package under `target/package/`, each with `THIRD-PARTY-NOTICES.md` and the two licences,
-and reads each archive back for them, by the check of the notices that `scripts/check-notice.sh`
-shares (`scripts/lib/notice.sh`); nothing is published.
+reports the edits no test notices. `scripts/package.sh` packs the CLI's archive, the browser
+bindings' package, and the demo, the page of `examples/web/` with the bundle under `pkg/`, under
+`target/package/`, each with `THIRD-PARTY-NOTICES.md` and the two licences, and reads each archive
+back for them, by the check of the notices that `scripts/check-notice.sh` shares
+(`scripts/lib/notice.sh`). An annotated tag `v<semver>` on main starts
+`.github/workflows/release.yml`, no gate, which refuses a tag whose commit the checks did not pass
+or whose version or fidelity line is missing, runs `scripts/package.sh`, and attaches the three
+archives to the GitHub release (OPS-releases-built-from-tags); the project's web site fetches the
+demo from there.
 
 The conformance suite is msautotest at the MapServer release that `scripts/fetch-msautotest.sh`
 pins, by tag and commit: a sparse checkout into `target/` of its mapfiles, the shapefiles, fonts,
@@ -520,8 +525,8 @@ rendering by the metric of its category, geometry and symbols or text, and holds
 leaving the renderings of failing cases under Cargo's `target/tmp/msautotest/`. It counts the cases
 in scope and those that pass, the blank ones apart, and `scripts/check-fidelity.sh` holds the share
 of passing cases without a blank reference against that of the last release tag `v<semver>` in the
-record `crates/cli/tests/conformance/fidelity.txt`, to which each release adds its line (Q-4); no
-release is recorded yet, and until one is the check passes. For each text case it compares the
+record `crates/cli/tests/conformance/fidelity.txt`, to which each release adds its line (Q-4); the
+first is v0.1.0. For each text case it compares the
 labels the engine reports in its `Rendered` with MapServer's, recorded under `conformance/labels/`,
 and holds the list's mark `labels-hold` of the cases whose labels all match (G-10). A test that runs
 on every push without the suite holds the records under `conformance/labels/` and the text cases in

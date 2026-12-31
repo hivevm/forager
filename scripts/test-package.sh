@@ -10,8 +10,10 @@
 #   goes on.
 # - The build path: `scripts/package.sh` without arguments runs on a fixture tree, with cargo and
 #   rustc stubbed on PATH and scripts/build-web.sh stubbed in the tree, since the real build takes
-#   minutes. The cases assert both archives and what they hold, the release build's arguments,
-#   and that a stale file of target/web/ is not packed.
+#   minutes. The cases assert the three archives and what they hold, the release build's
+#   arguments, and that a stale file of target/web/ is not packed. The three names and the demo's
+#   layout, the page beside the bundle under pkg/, are those the release attaches
+#   (OPS-releases-built-from-tags).
 #
 # Usage:
 #     scripts/test-package.sh
@@ -125,7 +127,11 @@ check "check_archives, sourced, returns non-zero on a missing file and the shell
 # with cargo and rustc stubbed on PATH and scripts/build-web.sh stubbed in the tree: each stub
 # writes what the real one would, and records how it was called.
 tree="$work/tree"
-mkdir -p "$tree/scripts/lib" "$tree/.agents/lib" "$tree/stubs" "$tree/target/web"
+mkdir -p "$tree/scripts/lib" "$tree/.agents/lib" "$tree/stubs" "$tree/target/web" \
+  "$tree/examples/web/vendor"
+printf '<!doctype html>\n' > "$tree/examples/web/index.html"
+printf 'MAP\nEND\n' > "$tree/examples/web/sample.map"
+printf 'vendored\n' > "$tree/examples/web/vendor/leaflet.js"
 cp "$ROOT/scripts/package.sh" "$tree/scripts/"
 cp "$ROOT/scripts/lib/notice.sh" "$ROOT/scripts/lib/package.sh" "$tree/scripts/lib/"
 cp "$ROOT/.agents/lib/bash.sh" "$ROOT/.agents/lib/root.sh" "$tree/.agents/lib/"
@@ -159,12 +165,15 @@ built="$(cd "$work" && STUB_LOG="$tree/stubs.log" PATH="$tree/stubs:$PATH" \
 built_rc=$?
 cli_archive="$tree/target/package/forager-9.9.9-stub-host.tar.gz"
 web_archive="$tree/target/package/forager-web-9.9.9.tar.gz"
+demo_archive="$tree/target/package/forager-demo-9.9.9.tar.gz"
 cli_listing="$(tar -tzf "$cli_archive" 2>/dev/null)"
 web_listing="$(tar -tzf "$web_archive" 2>/dev/null)"
+demo_listing="$(tar -tzf "$demo_archive" 2>/dev/null)"
 log="$(cat "$tree/stubs.log" 2>/dev/null)"
 held=0
-((built_rc == 0)) && [[ "$built" == *"Package check passed (2 artefact(s)"* ]] || held=1
-check "the build, without arguments, writes both archives and the check passes over them" \
+((built_rc == 0)) && [[ "$built" == *"Package check passed (3 artefact(s)"* ]] || held=1
+# Verifies: OPS-releases-built-from-tags
+check "the build, without arguments, writes the three archives and the check passes over them" \
   test "$held" -eq 0
 check "the CLI's archive holds the binary the release build writes, beside the notices" \
   grep -qxF forager-9.9.9-stub-host/forager <<< "$cli_listing"
@@ -172,6 +181,19 @@ check "the browser bindings' package holds the wasm build-web.sh writes" \
   grep -qxF forager-web-9.9.9/forager_bindings_wasm_bg.wasm <<< "$web_listing"
 check "the browser bindings' package holds the JavaScript glue build-web.sh writes" \
   grep -qxF forager-web-9.9.9/forager_bindings_wasm.js <<< "$web_listing"
+check "the demo holds the page of examples/web/" \
+  grep -qxF forager-demo-9.9.9/index.html <<< "$demo_listing"
+check "the demo holds the page's files, the vendored ones among them" \
+  grep -qxF forager-demo-9.9.9/vendor/leaflet.js <<< "$demo_listing"
+check "the demo holds the wasm under pkg/, where the page imports it" \
+  grep -qxF forager-demo-9.9.9/pkg/forager_bindings_wasm_bg.wasm <<< "$demo_listing"
+check "the demo holds the JavaScript glue under pkg/" \
+  grep -qxF forager-demo-9.9.9/pkg/forager_bindings_wasm.js <<< "$demo_listing"
+check "the demo carries the notices and both licences" \
+  bash "$SCRIPT" --check "$demo_archive"
+held=0
+[[ -n "$demo_listing" && "$demo_listing" != *stale.js* ]] || held=1
+check "the demo does not hold a stale file of target/web/" test "$held" -eq 0
 check "the build is the locked release build of the CLI, into the tree's target directory" \
   grep -qxF "cargo build --locked --release --target-dir $tree/target -p forager-cli" <<< "$log"
 check "build-web.sh runs at the root of the tree" grep -qxF "build-web in $tree" <<< "$log"

@@ -1,0 +1,79 @@
+name: Release
+
+# Builds a release of Forager when a human pushes an annotated tag v<semver> on main, and attaches
+# its three archives to the host's release (OPS-releases-built-from-tags): the CLI, the browser
+# bindings' package, and the demo, which the project's web site fetches and serves. The tag's
+# annotation becomes the release's notes.
+#
+# The workflow is no gate: nuc.toml names it under not_gates, so github/check-lists lets it run
+# its own commands. It runs the checks no second time. It refuses the tag before it builds, unless
+# the tag is annotated, its commit is on main, the checks workflow passed on that commit, the tag
+# names the version of Cargo.toml, and fidelity.txt holds the tag's line (clause 3).
+# scripts/package.sh builds and checks the archives (clause 4); the job adds no build of its own.
+#
+# The token may write the repository's releases, and only the last step uses it. The checkout runs
+# with 'persist-credentials: false', as in checks.yml.
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    # On a cold cache the cargo tools compile first, then the release build and the bundle.
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      # The checkout of a tag may leave it lightweight; the annotation is read from the tag object.
+      - name: Refuse a tag that does not hold the release's preconditions
+        env:
+          TAG: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          git fetch --force --no-tags origin "+refs/tags/$TAG:refs/tags/$TAG" \
+            "+refs/heads/main:refs/remotes/origin/main"
+          fail() { echo "::error::$*"; exit 1; }
+          [[ "$(git cat-file -t "refs/tags/$TAG")" == tag ]] || fail "$TAG is no annotated tag"
+          sha="$(git rev-parse "$TAG^{commit}")"
+          git merge-base --is-ancestor "$sha" origin/main || fail "$TAG does not stand on main"
+          runs="repos/$REPO/actions/workflows/checks.yml/runs?head_sha=$sha&status=success"
+          passed="$(gh api "$runs" --jq .total_count)"
+          ((passed > 0)) || fail "the checks workflow has not passed on $sha"
+          version="$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' Cargo.toml)"
+          [[ "$TAG" == "v$version" ]] || fail "$TAG does not name Cargo.toml's version $version"
+          grep -qE "^$TAG [0-9]+/[0-9]+$" crates/cli/tests/conformance/fidelity.txt \
+            || fail "crates/cli/tests/conformance/fidelity.txt holds no line for $TAG"
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/bin
+            ~/.cargo/registry
+          key: >-
+            rust-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock',
+            'scripts/install-tools.sh') }}
+      # Run by their paths, not by 'bash', as fuzz.yml says why.
+      - name: Install the toolchain and the cargo tools
+        run: scripts/install-tools.sh
+      - name: Build and check the CLI, the browser bindings' package, and the demo
+        run: scripts/package.sh
+      - name: Attach the archives to the release, its notes the tag's annotation
+        env:
+          TAG: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$TAG" --verify-tag --notes-from-tag --title "Forager $TAG" \
+            target/package/*.tar.gz

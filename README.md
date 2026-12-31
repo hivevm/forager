@@ -65,9 +65,14 @@ it after creation (OPS-toolchain-gated-by-nuc, OPS-dev-container-adds-rust).
   in headless Chrome, compared with the native render (G-14); it needs Chrome and ChromeDriver,
   which the Dev Container lacks, so it runs in CI's job, and without the variable it
   returns at once
-- **Package:** `bash scripts/package.sh` — the CLI's archive and the browser bindings' package
-  under `target/package/`, each carrying `THIRD-PARTY-NOTICES.md`, `LICENSE`, and
-  `LICENSE-APACHE`, and checked for them; nothing is published
+- **Package:** `bash scripts/package.sh` — the CLI's archive, the browser bindings' package, and
+  the demo of `examples/web/` with the bundle under `target/package/`, each carrying
+  `THIRD-PARTY-NOTICES.md`, `LICENSE`, and `LICENSE-APACHE`, and checked for them; locally
+  nothing is published
+- **Release:** a human pushes an annotated tag `v<version>` on `main`, after a pull request that
+  sets the version in `Cargo.toml` and adds the tag's line to
+  `crates/cli/tests/conformance/fidelity.txt`; `.github/workflows/release.yml` then builds the
+  three archives and attaches them to the GitHub release (OPS-releases-built-from-tags)
 - **Fuzz:** `bash scripts/fuzz.sh [seconds per target [target]]` — the weekly fuzz run of Q-3,
   locally, of every target or the one named; it installs its nightly toolchain and cargo-fuzz.
   `bash scripts/fuzz.sh --replay <target> <input>` runs the target once on one input, such as a

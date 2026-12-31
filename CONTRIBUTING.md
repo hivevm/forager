@@ -90,7 +90,8 @@ nuc.toml              # the minimum nuc the hooks need, the rules it runs: the h
                       # the list of the template release; the workflows that are no gate; and the
                       # checks the list does not carry, Forager's own among them
 .github/workflows/    # checks.yml: one job that runs the checks by nuc gate --ci;
-                      # fuzz.yml, mutants.yml, and noise.yml run weekly
+                      # fuzz.yml, mutants.yml, and noise.yml run weekly; release.yml builds a
+                      # release on its tag
 .github/              # Dependabot, issue & pull request templates, code owners
 .github/scripts/      # the adapter's scripts: the template's sensor of the repository settings
                       # and Forager's report-scheduled-runs.sh, both run by hand, with their
