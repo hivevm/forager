@@ -28,8 +28,8 @@ and its `.github/scripts/`, Forager's among them. `nuc` runs the checks, by the 
 it carries and the `[[check]]` tables of `nuc.toml`
 ([NUC-checks-run-by-nuc](adr/NUC-checks-run-by-nuc.md)), and the git hooks hand their work to it
 where it is installed ([NUC-hooks-and-index-run-nuc](adr/NUC-hooks-and-index-run-nuc.md)).
-Forager's own scripts under `scripts/`, the scripts of the skills, and their libraries need git and
-bash, and the project's own the Rust toolchain besides
+Forager's own scripts under `scripts/` and `.github/scripts/`, and the library `.agents/lib/` they
+share, need git and bash, and the project's own the Rust toolchain besides
 ([NUC-host-is-an-adapter](adr/NUC-host-is-an-adapter.md)).
 
 ## Building blocks

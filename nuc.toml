@@ -172,8 +172,7 @@ run = ["bash", "scripts/test-check-fidelity.sh"]
 # nuc gate starts every table side by side, so their order stands in that script
 # (OPS-toolchain-gated-by-nuc §3). It runs install-tools.sh, the shell lint of every tracked
 # script with the ShellCheck that scripts/install-shellcheck.sh pins (§4), test-fuzz.sh,
-# test-report-duplication.sh, check-rust.sh, and check-browser.sh. The table ShellCheck above is
-# the template's, which lints the template's scripts a second time.
+# test-report-duplication.sh, check-rust.sh, and check-browser.sh.
 
 [[check]]
 label = "Toolchain check self-test"
