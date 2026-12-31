@@ -11,9 +11,13 @@ name: Release
 # names the version of Cargo.toml, and fidelity.txt holds the tag's line (clause 3).
 # scripts/package.sh builds and checks the archives (clause 4); the job adds no build of its own.
 #
-# The token may write the repository's releases. The step of the preconditions reads the checks'
-# runs with it, and only the last step writes. The checkout runs with 'persist-credentials: false',
-# as in checks.yml.
+# The job restores no cache. The checks job on main saves ~/.cargo/bin after it ran an action of
+# another owner than GitHub, and a tag run can restore the caches of main; a tool planted there
+# would build the published archives (OPS-major-tags-with-write-token).
+#
+# The token may write the repository's contents, its releases among them. The step of the
+# preconditions reads the checks' runs with it, and only the last step writes. The checkout runs
+# with 'persist-credentials: false', as in checks.yml.
 
 on:
   push:
@@ -30,7 +34,7 @@ concurrency:
 jobs:
   release:
     runs-on: ubuntu-latest
-    # On a cold cache the cargo tools compile first, then the release build and the bundle.
+    # The cargo tools compile first, with no cache, then the release build and the bundle.
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
@@ -59,14 +63,6 @@ jobs:
           [[ "$TAG" == "v$version" ]] || fail "$TAG does not name Cargo.toml's version $version"
           grep -qE "^$TAG [0-9]+/[0-9]+$" crates/cli/tests/conformance/fidelity.txt \
             || fail "crates/cli/tests/conformance/fidelity.txt holds no line for $TAG"
-      - uses: actions/cache@v6
-        with:
-          path: |
-            ~/.cargo/bin
-            ~/.cargo/registry
-          key: >-
-            rust-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock',
-            'scripts/install-tools.sh') }}
       # Run by their paths, not by 'bash', as fuzz.yml says why.
       - name: Install the toolchain and the cargo tools
         run: scripts/install-tools.sh
