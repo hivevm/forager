@@ -1,6 +1,6 @@
 # OPS-releases-built-from-tags: A release tag on main builds the CLI, the bundle, and the demo in a workflow, which attaches them to the host's release
 
-- **Status:** 🟡 proposed
+- **Status:** 🟢 accepted
 - **Date:** 2026-12-31
 - **Deciders:** Markus Brigl
 - **Applies to:** `.github/workflows/release.yml`, `not_gates` of `nuc.toml`, `scripts/package.sh` and its self-test `scripts/test-package.sh`, the names of the release's assets, and the line of each release in `crates/cli/tests/conformance/fidelity.txt`
