@@ -393,10 +393,11 @@ one is the template's procedure for a release of NUC. Forager's release does not
    `git tag -a vX.Y.Z -F .scratch/<notes>.md <merge>`, then `git push origin vX.Y.Z`.
 5. The workflow checks the tag, builds the three archives by `scripts/package.sh`, and creates the
    GitHub release with the annotation as its notes. Do not create the release by hand: the
-   workflow then fails, as the release exists. A refused run may be re-run once its cause is
-   fixed.
-6. Start the deploy workflow of the web site, `hivevm/hivevm.github.io`, by hand. Its build
-   fetches the demo archive of the latest release.
+   workflow then fails, as the release exists. A run refused because the checks had not passed
+   yet may be re-run once they pass. A tag refused for its content needs a new release pull
+   request and a new tag.
+6. Start the deploy workflow of the web site, `hivevm/hivevm.github.io`, by hand, once its build
+   fetches the demo archive of the latest release. The site's repository decides that build.
 
 ## Cutting a release
 
