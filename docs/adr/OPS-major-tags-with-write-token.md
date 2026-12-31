@@ -3,7 +3,7 @@
 - **Status:** 🟡 proposed
 - **Date:** 2026-12-31
 - **Deciders:** Markus Brigl
-- **Applies to:** every `uses:` line under `.github/workflows/`, `.github/dependabot.yml`, the `permissions:` of a job that runs an action, and the `[[check]]` table of `nuc.toml` that runs `nuc sense action-refs --require major-tag`
+- **Applies to:** every `uses:` line under `.github/workflows/`, `.github/dependabot.yml`, the `permissions:` and the caches of each workflow and job that runs an action, and the `[[check]]` table of `nuc.toml` that runs `nuc sense action-refs --require major-tag`
 - **Supersedes:** [OPS-actions-on-major-tags](OPS-actions-on-major-tags.md)
 
 ## Context
@@ -17,10 +17,10 @@ Two facts that ADR rested on changed on 2026-12-31:
 
 - **A write token.** OPS-actions-on-major-tags weighed the risk of a moved tag against a job token
   that only reads the contents. Since OPS-releases-built-from-tags, the job of
-  `.github/workflows/release.yml` holds `contents: write`, and it runs `actions/checkout` and
-  `actions/cache` by tag. A repointed tag of either could write the repository's releases. The
-  catalogue entry *Action references* names a release pipeline and a write token as the case for
-  commit SHAs.
+  `.github/workflows/release.yml` holds `contents: write`, and it runs `actions/checkout` by tag.
+  A repointed tag could write the repository's contents: its releases and their assets, its tags,
+  and every branch outside the protection of main. The catalogue entry *Action references* names
+  a release pipeline and a write token as the case for commit SHAs.
 - **The SHA pin of nuc's Action.** OPS-actions-on-major-tags rejected a SHA pin of
   `hivevm/nuc-tools` in part because a tool that moves the pin would move it to a source commit
   without checksums. The take-up of NUC v0.19.0 moved that citation to the *Latitude* of
@@ -32,9 +32,16 @@ A take-up may move a citation only where the cited section keeps its meaning
 (NUC-decisions-are-proposed-then-accepted §6). So this ADR supersedes the old one and weighs the
 form again.
 
-The workflows run five actions. Four are GitHub's own, under `actions/*`: `checkout`, `cache`,
-and `upload-artifact`. The fifth, `hivevm/nuc-tools@v0`, installs `nuc` in the gate job; one
-maintainer administers both that repository and this one. The release job runs only `actions/*`.
+The workflows run four actions. Three are GitHub's own, under `actions/*`: `checkout`, `cache`,
+and `upload-artifact`. The fourth, `hivevm/nuc-tools@v0`, installs `nuc` in the gate job. On
+2026-12-19 one maintainer administered both that repository and this one.
+
+An action reaches a job by a cache too. The gate job runs `hivevm/nuc-tools@v0` and then saves
+`~/.cargo/bin` on main. The release job restored the same cache, and a tag run may restore the
+caches of the default branch. A tool planted in that cache by a repointed tag of `nuc-tools`
+would have built the published archives, and `scripts/install-tools.sh` keeps a tool whose
+`--version` names the pinned version. Since this ADR, the release job restores no cache and runs
+only `actions/checkout`.
 
 `nuc sense action-refs` decides one form for every workflow, by `--require major-tag` or
 `--require sha`. It knows no list of owners and no rule per workflow or per job.
@@ -47,8 +54,9 @@ We will keep referencing every action by its major version tag, the release job'
    included.
 2. **Updates.** Dependabot must raise the major versions, by the `github-actions` entry of
    `.github/dependabot.yml`.
-3. **Write token.** A job whose token may write must run only actions of `actions/*`. An action
-   of another owner in such a job needs a decision of its own.
+3. **Write token.** A job whose token may write must run only actions of `actions/*`. It must
+   restore no cache that a job running an action of another owner saves. An action of another
+   owner in such a job needs a decision of its own.
 
 **Out of scope:** nothing beyond the clauses above.
 
@@ -61,12 +69,15 @@ None.
 - **Commit SHAs everywhere, with Dependabot updating the pins.** Every change of the code that
   runs would be a reviewed diff, and `--require sha` would decide it. The release job's write
   token would run no code a tag can move. It costs a pull request for every release of each
-  action, and every workflow is rewritten. The actions are GitHub's own, and the human weighed
-  that cost above the risk of a repointed tag of `actions/*`.
+  action, and every workflow is rewritten. Three of the four actions are GitHub's own and the
+  fourth is the maintainer's, and the human weighed that cost above the risk of a repointed tag.
 - **A commit SHA for `hivevm/nuc-tools`, tags for `actions/*`.** Since nuc 0.16.1 a moved pin
   installs `nuc`, so the old reason against it has gone. The sensor knows no list of owners, so a
-  check of the mixed rule has to be written. One maintainer administers both repositories, so the
-  tag gives no new party access, and the gate job's token only reads the contents.
+  check of the mixed rule has to be written. One maintainer administered both repositories on
+  2026-12-19, so the tag gave no new party access.
+- **Keep the shared cache and record the path.** The release would stay a few minutes faster. A
+  repointed tag of `nuc-tools` would reach the published archives through the cache, outside the
+  bound of clause 3.
 - **Tags, with the write token in a job that runs no action.** The release splits into a build
   job with a read token and a publish job that runs only the `gh` CLI. No action could reach the
   write token. No sensor decides the rule, and the release workflow grows by a job and a hand-over
@@ -88,9 +99,10 @@ None.
 
 - Positive: a fix within a major version reaches CI without a pull request.
 - Positive: the check stays one table, with no script or self-test of Forager's own.
-- Negative: a moved tag of `actions/checkout` or `actions/cache` runs in the release job with a
-  token that may write releases, before anyone sees a diff. Clause 3 keeps that exposure to
-  GitHub's own actions.
+- Negative: a moved tag of `actions/checkout` runs in the release job with a token that may write
+  the repository's contents, before anyone sees a diff. Clause 3 keeps that exposure to GitHub's
+  own actions.
+- Negative: the release job compiles its cargo tools on every run, without a cache.
 - Negative: a moved tag of `hivevm/nuc-tools` runs in the gate job before anyone sees a diff.
 - Follow-ups: an action of another owner in a job that may write, or a second maintainer of
   `hivevm/nuc-tools`, reopens the decision.
@@ -104,6 +116,6 @@ locally and in CI, and the rule `checks/declared` holds that the CI job runs it.
 the table cites this ADR with `Verifies:`. nuc's own tests decide that the sensor refuses another
 form.
 
-**Not mechanically decidable:** clause 3. The sensor reads no `permissions:` and no owner per job.
-The review of a change to a workflow holds that a job whose token may write runs only actions of
-`actions/*`.
+**Not mechanically decidable:** clause 3, for now. No check of Forager's own reads the
+`permissions:` or the caches of a workflow, and nuc's sensor reads no owner per job. The review of
+a change to a workflow holds both parts of clause 3 for each job whose token may write.
