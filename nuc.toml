@@ -64,11 +64,13 @@ rules = [
 # and a push cannot wait for them: the fuzz run of Q-3, the mutation testing of
 # OPS-toolchain-gated-by-nuc, and the noise measurement of G-6. github/check-lists holds none of
 # their jobs to the gate. Their scripts run on a human's instruction locally, and their self-tests
-# run below.
+# run below. The release workflow is no gate either (OPS-releases-built-from-tags): it runs once
+# per release tag, on a commit whose checks ran on its push to main.
 not_gates = [
   ".github/workflows/fuzz.yml",
   ".github/workflows/mutants.yml",
   ".github/workflows/noise.yml",
+  ".github/workflows/release.yml",
 ]
 
 # The lanes of a change by its paths (NUC-changes-take-three-lanes §1): a change of routine paths
@@ -96,10 +98,11 @@ run = [
 
 # Forager's own checks, sensors, and self-tests, which nuc gate runs beside the list. A script of
 # Forager's that runs inside another one or by hand is declared by no table; each names who runs
-# it in its header: fuzz.sh, mutants.sh, build-mapserver.sh, and package.sh on a human's
-# instruction, build-web.sh, check-fidelity.sh, fetch-msautotest.sh, and generate-example.sh
-# inside another script, install-tools.sh, install-shellcheck.sh, and install-jscpd.sh in the Dev
-# Container and the CI job, and the host's report-scheduled-runs.sh on instruction.
+# it in its header: fuzz.sh, mutants.sh, and build-mapserver.sh on a human's instruction,
+# package.sh on a human's instruction and in the release workflow, build-web.sh,
+# check-fidelity.sh, fetch-msautotest.sh, and generate-example.sh inside another script,
+# install-tools.sh, install-shellcheck.sh, and install-jscpd.sh in the Dev Container, the CI job,
+# and the release workflow, and the host's report-scheduled-runs.sh on instruction.
 
 # The diagnostics untested and hand-off tests sensors of Forager's own, and the self-test of the
 # mutation sensor.

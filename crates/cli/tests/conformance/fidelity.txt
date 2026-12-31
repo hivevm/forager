@@ -7,3 +7,5 @@
 #
 # Both counts leave out the cases whose reference the list cases.txt marks blank: a blank
 # reference passes against nearly any rendering of one colour, so it would inflate the share.
+
+v0.1.0 64/64

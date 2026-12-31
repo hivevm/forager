@@ -1,15 +1,17 @@
 #!/usr/bin/env bash
 #
-# Packages the two binary artefacts of Forager under target/package/, and holds each to the
+# Packages the three artefacts of Forager under target/package/, and holds each to the
 # notices it must carry: W. Randolph Franklin's pnpoly licence asks in its second condition that a
 # redistribution in binary form reproduces his notice, and THIRD-PARTY-NOTICES.md holds it with
-# MapServer's. It runs on a human's instruction, before a binary is distributed; its self-test is
-# a check of nuc.toml.
+# MapServer's. It runs on a human's instruction and in the host's workflow of a release tag; its
+# self-test is a check of nuc.toml.
 #
 # - The CLI's archive, forager-<version>-<host>.tar.gz: the release build of the binary
 #   `forager` for the host's target.
 # - The browser bindings' package, forager-web-<version>.tar.gz: the bundle scripts/build-web.sh
 #   writes to target/web/, the wasm and its JavaScript glue.
+# - The demo, forager-demo-<version>.tar.gz: the page of examples/web/ with its files, and the same
+#   bundle under pkg/, where the page imports it. A web site serves the directory as it stands.
 #
 # Each archive holds one directory named as the archive, without .tar.gz. That directory holds
 # THIRD-PARTY-NOTICES.md, LICENSE, and LICENSE-APACHE beside the build's files. The check then
@@ -17,11 +19,11 @@
 # THIRD-PARTY-NOTICES.md lacks Franklin's notice or MapServer's copyright line
 # (scripts/lib/notice.sh, which scripts/check-notice.sh shares), fails, named.
 #
-# Nothing is published and nothing leaves the machine: the workspace keeps `publish = false`, and
-# no workflow builds a release. A distribution of a binary starts from these archives.
+# The script publishes nothing, and the workspace keeps `publish = false`. The host's workflow of a
+# release tag runs it and attaches the archives to the release (OPS-releases-built-from-tags).
 #
 # Usage:
-#     scripts/package.sh [--root <dir>]          build both artefacts, then check them
+#     scripts/package.sh [--root <dir>]          build the three artefacts, then check them
 #     scripts/package.sh --check <archive>...    check the archives only
 # The root, this repository unless --root names another, is the workspace built and the one whose
 # notices are packed; an archive to check is read from where the script is called.
@@ -72,7 +74,8 @@ mkdir -p "$out"
 
 cargo build --locked --release --target-dir "$ROOT/target" -p forager-cli || exit 1
 bin="$(mktemp -d)"
-trap 'rm -rf "$bin"' EXIT
+demo="$(mktemp -d)"
+trap 'rm -rf "$bin" "$demo"' EXIT
 cp target/release/forager "$bin/" || exit 1
 cli="$out/forager-$version-$host.tar.gz"
 pack "$bin" "$cli" || { echo "package: the CLI's archive could not be written" >&2; exit 1; }
@@ -83,4 +86,8 @@ bash scripts/build-web.sh || exit 1
 web="$out/forager-web-$version.tar.gz"
 pack target/web "$web" || { echo "package: the browser bindings' package could not be written" >&2; exit 1; }
 
-check_archives "$cli" "$web"
+cp -R examples/web/. "$demo/" && mkdir -p "$demo/pkg" && cp -R target/web/. "$demo/pkg/" || exit 1
+site="$out/forager-demo-$version.tar.gz"
+pack "$demo" "$site" || { echo "package: the demo could not be written" >&2; exit 1; }
+
+check_archives "$cli" "$web" "$site"
