@@ -1,7 +1,7 @@
 # SEC-no-secrets-held: The project holds no secrets of its own, and secret scanning with push protection is the only control
 
-- **Status:** 🟢 accepted
-- **Date:** 2026-12-27
+- **Status:** ⚪ superseded by SEC-no-stored-secrets
+- **Date:** 2026-12-31
 - **Deciders:** Markus Brigl
 - **Applies to:** the repository, its workflows, and their `secrets.*` references
 - **Supersedes:** [SEC-no-secrets-of-its-own](SEC-no-secrets-of-its-own.md)
