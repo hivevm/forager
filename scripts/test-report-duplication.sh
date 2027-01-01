@@ -11,7 +11,7 @@
 # another format left out, and the five ways the sensor measures nothing: no .jscpd.json, no pin
 # beside it, no jscpd, a jscpd of another version, and a jscpd that fails.
 #
-# Needs jscpd at the version scripts/install-jscpd.sh pins, which that script installs.
+# Needs jscpd at the version scripts/install-tools.sh pins, which that script installs.
 #
 # Usage:
 #     scripts/test-report-duplication.sh
@@ -28,10 +28,10 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib/selftest.sh"
 # shellcheck source-path=SCRIPTDIR source=lib/expect.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/expect.sh"
 SENSOR="$ROOT/scripts/report-duplication.sh"
-pinned="$(sed -n 's/^JSCPD_VERSION="\(.*\)"$/\1/p' "$ROOT/scripts/install-jscpd.sh")"
+pinned="$(sed -n 's/^JSCPD_VERSION="\(.*\)"$/\1/p' "$ROOT/scripts/install-tools.sh")"
 
 if [[ "$(jscpd --version 2>/dev/null)" != "jscpd $pinned" ]]; then
-  echo "Duplication sensor self-test: needs jscpd $pinned on PATH — scripts/install-jscpd.sh installs it." >&2
+  echo "Duplication sensor self-test: needs jscpd $pinned on PATH — scripts/install-tools.sh installs it." >&2
   exit 1
 fi
 
@@ -163,7 +163,7 @@ check "no pinned version beside the sensor measures nothing and says so" \
 
 out="$(JSCPD="$work/no-such-jscpd" bash "$SENSOR" --root "$d" 2>&1)"; rc=$?
 check "no jscpd measures nothing and names the installer" \
-  test "$rc" -eq 1 -a -n "$(grep -F 'scripts/install-jscpd.sh installs it' <<< "$out")"
+  test "$rc" -eq 1 -a -n "$(grep -F 'scripts/install-tools.sh installs it' <<< "$out")"
 
 mkdir -p "$work/bin"
 printf '#!/usr/bin/env bash\necho "jscpd 4.0.0"\n' > "$work/bin/jscpd-old"
@@ -183,21 +183,6 @@ out="$(JSCPD="$work/bin/jscpd-failing" bash "$SENSOR" --root "$d" 2>&1)"; rc=$?
 check "a jscpd that fails fails the sensor with its output" \
   test "$rc" -eq 1 -a -n "$(grep -F 'jscpd exited 3 without a count of clones' <<< "$out")" \
   -a -n "$(grep -Fx 'boom' <<< "$out")"
-
-# Without a jscpd the caller names, the sensor runs the installer beside it first, and fails where
-# that fails. A copy of the sensor beside a stand-in of the installer that notes its call.
-mkdir -p "$work/own/lib"
-cp "$SENSOR" "$work/own/report-duplication.sh"
-cp "$ROOT/scripts/lib/bash.sh" "$ROOT/scripts/lib/root.sh" "$work/own/lib/"
-printf 'JSCPD_VERSION="%s"\ntouch "%s/installed"\n' "$pinned" "$work" > "$work/own/install-jscpd.sh"
-out="$(bash "$work/own/report-duplication.sh" --root "$d" 2>&1)"; rc=$?
-check "without JSCPD the sensor installs the pinned jscpd first" test -e "$work/installed"
-check "after the installation the sensor measures" \
-  test "$rc" -eq 0 -a -n "$(grep -F 'Duplication sensor: 0 clones in' <<< "$out")"
-echo "exit 1" >> "$work/own/install-jscpd.sh"
-out="$(bash "$work/own/report-duplication.sh" --root "$d" 2>&1)"; rc=$?
-check "a failed installation fails the sensor and says so" \
-  test "$rc" -eq 1 -a -n "$(grep -F 'did not install the pinned jscpd' <<< "$out")"
 
 # --- summary ---------------------------------------------------------------------------------
 

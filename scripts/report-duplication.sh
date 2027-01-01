@@ -12,11 +12,11 @@
 # clone of the tree, those that predate the change among them.
 #
 # It reports and never fails on the count. It fails when it measures nothing: without
-# .jscpd.json, outside a git repository, without the pin of scripts/install-jscpd.sh, without
+# .jscpd.json, outside a git repository, without the pin of scripts/install-tools.sh, without
 # jscpd, with a jscpd of another version than that pin, or when jscpd fails or prints no count.
 #
-# Needs jscpd, which scripts/install-jscpd.sh installs; JSCPD names another binary, for the
-# self-test. Usage:
+# Needs jscpd at that pin, which scripts/install-tools.sh installs before nuc gate runs; JSCPD names
+# another binary, for the self-test. Usage:
 #     scripts/report-duplication.sh [--root <dir>]
 # The root defaults to this repository; scripts/test-report-duplication.sh passes fixtures.
 # Exit code 0 when jscpd ran and counted, 2 on an argument it does not read or a root that is no
@@ -31,16 +31,15 @@ unset $(git rev-parse --local-env-vars)
 # shellcheck source-path=SCRIPTDIR source=lib/bash.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/bash.sh"
 
-# The version scripts/install-jscpd.sh pins, beside this script, not under the root it reads:
+# The version scripts/install-tools.sh pins, beside this script, not under the root it reads:
 # found before enter_root changes the directory.
-installer="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/install-jscpd.sh"
+installer="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/install-tools.sh"
 
 # shellcheck source-path=SCRIPTDIR source=lib/root.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/root.sh"
 usage="scripts/report-duplication.sh [--root <dir>]"
 enter_root "${BASH_SOURCE[0]}" "$usage" "$@"
 rest_args "${BASH_SOURCE[0]}" "$usage" 0 "${ARGS[@]}"
-named_jscpd="${JSCPD:-}"
 JSCPD="${JSCPD:-jscpd}"
 
 if [[ ! -f "$ROOT/.jscpd.json" ]]; then
@@ -53,20 +52,13 @@ if [[ -z "$pinned" ]]; then
   echo "Duplication sensor: no pinned version found — $installer names none on a JSCPD_VERSION=\"…\" line." >&2
   exit 1
 fi
-# Without a jscpd the caller names, the sensor installs the pinned one first, which the installer
-# skips where it is already at its version: the hooks start this line beside
-# scripts/check-toolchain.sh, whose installation would otherwise race it (NUC-checks-run-by-nuc §3).
-if [[ -z "$named_jscpd" ]] && ! bash "$installer" > /dev/null; then
-  echo "Duplication sensor: scripts/install-jscpd.sh did not install the pinned jscpd." >&2
-  exit 1
-fi
 if ! running="$("$JSCPD" --version 2>/dev/null)"; then
-  echo "Duplication sensor: no jscpd found as '$JSCPD' — scripts/install-jscpd.sh installs it." >&2
+  echo "Duplication sensor: no jscpd found as '$JSCPD' — scripts/install-tools.sh installs it." >&2
   exit 1
 fi
 if [[ "$running" != "jscpd $pinned" ]]; then
   echo "Duplication sensor: ${running:-a jscpd of no version} runs, where jscpd $pinned is pinned" \
-    "(scripts/install-jscpd.sh installs it)." >&2
+    "(scripts/install-tools.sh installs it)." >&2
   exit 1
 fi
 

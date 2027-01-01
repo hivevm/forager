@@ -12,9 +12,8 @@ name: Checks
 # the reviewer. Each rule's 'nuc explain' text, or each script's header, says what it checks.
 #
 # The job sets the toolchain up before the gate step: the pinned Rust toolchain and cargo tools,
-# with ShellCheck and jscpd at the versions scripts/install-shellcheck.sh and
-# scripts/install-jscpd.sh pin, all through scripts/install-tools.sh
-# (OPS-toolchain-gated-by-nuc), which scripts/check-toolchain.sh, a check of nuc.toml, runs too.
+# with ShellCheck and jscpd at the versions it pins, all through scripts/install-tools.sh
+# (OPS-toolchain-gated-by-nuc), which nuc gate does not run.
 # ~/.cargo/bin and the registry are cached, keyed on the files that decide their content, and so is
 # the msautotest suite check-rust.sh fetches, keyed on the script that holds its pin. The runner
 # image ships Google Chrome and ChromeDriver, which CHROMEWEBDRIVER names; the job sets
@@ -111,11 +110,12 @@ jobs:
         with:
           path: target/msautotest
           key: msautotest-${{ hashFiles('scripts/fetch-msautotest.sh') }}
-      # Before the gate step, whose checks start side by side: the check ShellCheck needs
-      # the pinned ShellCheck on the PATH from the start.
+      # Before the gate step, whose checks start side by side and install nothing: the shell
+      # lint needs the pinned ShellCheck on the PATH from the start, and each other check its tool.
+      # Run by its path, not by 'bash', as fuzz.yml says why.
       - name: Install the toolchain, the cargo tools, ShellCheck, and jscpd
         run: |
-          bash scripts/install-tools.sh
+          scripts/install-tools.sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       # The checkout of a pull request is the merge of its head into the target, which the
       # sensors read as their head; the review binding sensor and the fixups check read the

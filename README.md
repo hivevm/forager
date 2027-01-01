@@ -53,8 +53,8 @@ it after creation (OPS-toolchain-gated-by-nuc, OPS-dev-container-adds-rust).
 - **Test:** `cargo test --workspace`
 - **Lint:** `bash scripts/check-rust.sh` — formatting, clippy, tests, the `wasm32-unknown-unknown`
   build, the WebAssembly bundle and its size, and `cargo deny`; `nuc gate` runs it with the
-  repository's other checks, through the check `scripts/check-toolchain.sh` of
-  [`nuc.toml`](nuc.toml)
+  repository's other checks, each a check of [`nuc.toml`](nuc.toml), once
+  `scripts/install-tools.sh` has installed the tools
 - **Duplication:** `bash scripts/report-duplication.sh` — jscpd's report of the clones in the
   Rust and bash files, each with its two places; it fails on no count, and `nuc gate` runs it
 - **Run:** `cargo run -p forager-cli -- read <mapfile>`, or

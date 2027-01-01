@@ -28,10 +28,11 @@ Authority runs **specification → accepted ADRs → task**
    ([§5](AGENTS.md#5-quality-bar--definition-of-done)). It runs the same checks CI runs on every
    pull request, and where `nuc` is installed, the repository's git hooks run its list for you
    ([Git hooks](#git-hooks)). Its declared self-tests need bash 4.4 or later and coreutils, already
-   in the Dev Container. The shell lint of `scripts/check-toolchain.sh` additionally needs
-   [ShellCheck](https://www.shellcheck.net), at the version `scripts/install-shellcheck.sh` pins
-   and installs, as the Dev Container and CI do; elsewhere it fails until ShellCheck is installed.
-   The lint runs ShellCheck alone over every shell script git tracks. On macOS, whose bash is 3.2,
+   in the Dev Container. The checks of the toolchain need the tools `scripts/install-tools.sh`
+   pins and installs, as the Dev Container and CI do before the gate; `nuc gate` installs none.
+   Run it again after a pin moves. The shell lint runs
+   [ShellCheck](https://www.shellcheck.net) alone over every shell script git lists, and fails
+   until ShellCheck is installed. On macOS, whose bash is 3.2,
    install a current one, such as Homebrew's. On Windows, work in Git Bash in a clone made with
    `git clone -c core.symlinks=true`, so that `.claude/skills/` holds links and not copies; links
    need the Developer Mode of Windows. `ln -s` makes a link there under
@@ -72,7 +73,8 @@ clippy.toml           # clippy's configuration for the workspace
 deny.toml             # cargo-deny: licences, advisories, sources (SEC-crates-locked-and-denied)
 .jscpd.json           # jscpd's formats, paths, and minimum clone size for report-duplication.sh
 scripts/check-*.sh    # Forager's checks, each a [[check]] of nuc.toml: each fails on what breaks
-                      # a rule; check-toolchain.sh runs the Rust build, test, lint, and browser test
+                      # a rule; check-rust.sh the Rust build, test, and lint, check-browser.sh the
+                      # browser test
 scripts/report-*.sh   # Forager's sensors, named report-: they report for the reviewer
 scripts/test-*.sh     # self-tests of Forager's checks, sensors, and scripts run by hand
 scripts/lib/          # Forager's own library, which its scripts share: bash.sh the bash floor,
@@ -117,12 +119,12 @@ The template ships no script of a skill, `.agents/skills/<name>/*.sh`, or of the
 `.github/scripts/*.sh`: `nuc` carries each as a command, such as `nuc setup` and
 `nuc sense repo-settings`. A project's own script there does what
 [NUC-checks-run-by-nuc §6](docs/adr/NUC-checks-run-by-nuc.md) asks, and the review holds the rest.
-Forager's own scripts, under `scripts/`, share the library `scripts/lib/`,
-whose `bash.sh`, `root.sh`, and `selftest.sh` Forager keeps as its own since the template dropped
-them. A script sources the bash floor `bash.sh` first, a self-test through `selftest.sh`. It reads
-its own repository, or another one only as `--root <dir>`, and a script other than a self-test
-refuses an argument it does not read; `enter_root` and `rest_args` of `root.sh` do both. The shell
-lint of `scripts/check-toolchain.sh` lints each. nuc's rule `shell/mode`, which `nuc.toml` turns on,
+Forager's own scripts, under `scripts/`, share the library `scripts/lib/`, whose `bash.sh`,
+`root.sh`, and `selftest.sh` Forager keeps as its own since the template dropped them. A script
+sources the bash floor `bash.sh` first, a self-test through `selftest.sh`. It reads its own
+repository, or another one only as `--root <dir>`, and a script other than a self-test refuses an
+argument it does not read; `enter_root` and `rest_args` of `root.sh` do both. The shell lint, a
+`[[check]]` table of `nuc.toml`, lints each. nuc's rule `shell/mode`, which `nuc.toml` turns on,
 fails on a tracked script `scripts/*.sh`, `.agents/skills/<name>/*.sh`, or `.github/scripts/*.sh`
 whose mode in the index is not 100755, and `boundary/core` still holds those under `scripts/`.
 
