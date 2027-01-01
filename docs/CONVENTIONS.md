@@ -114,12 +114,12 @@ none. Few entries that hold beat many that are skimmed; which go is
   b1f2c29, and a shapefile that did not read left both sides of G-9 empty until f3a9c8f.
 - **A port cuts a value where C's declared type cuts it** — a value MapServer keeps in an `int`, a
   label's `SIZE`, its `MAXLENGTH`, a line's pen, is cut, narrowed, or bounded at the step C does, an
-  implicit assignment to an `int` field included, and an overflow that IR-c-ports-in-one-crate and
+  implicit assignment to an `int` field included, and an overflow that IR-style-ir-holds-c-ports and
   IR-expressions-evaluated-as-mapserver do not decide is decided and named beside the code. No check
   sees such a step in a port that writes no cast: `msComputeTextPath` assigns `glyph_size`, an `int`
   (`mapserver.h:2385`), three times (`maplabel.c:71-75`), and the work of ef639d7 first rounded it
   once, so `SIZE 23` at a scale factor of 0.5 drew at 12 where MapServer draws at 11, until its
-  review found it. [IR-c-ports-in-one-crate](adr/IR-c-ports-in-one-crate.md) decides how a port
+  review found it. [IR-style-ir-holds-c-ports](adr/IR-style-ir-holds-c-ports.md) decides how a port
   carries out a C cast, a C assignment of a `double` to an `int`, and C's rounding, with the
   `INT_MIN` of the `(int)` cast and the low 32 bits of `MS_NINT`;
   [IR-expressions-evaluated-as-mapserver](adr/IR-expressions-evaluated-as-mapserver.md) decides the

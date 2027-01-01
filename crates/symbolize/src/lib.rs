@@ -21,7 +21,7 @@
 
 // The crate's own clippy.toml adds bans to Q-2's; its header says which.
 #![warn(clippy::disallowed_types, clippy::disallowed_methods)]
-// C's `(int)` cast is `forager_style_ir::c::int_cast`, never `as` (IR-c-ports-in-one-crate).
+// C's `(int)` cast is `forager_style_ir::c::int_cast`, never `as` (IR-style-ir-holds-c-ports).
 #![deny(clippy::cast_possible_truncation)]
 
 mod bounds;
