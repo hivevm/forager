@@ -82,7 +82,8 @@ We will build, test, and lint with the pinned tools `scripts/install-tools.sh` i
    - the script downloads the `linux-x64-musl` or `linux-arm64-musl` archive from the
      `kucherenko/jscpd` release on GitHub, through `scripts/lib/install.sh`;
    - the script refuses the download unless its SHA-256 matches the digest it pins per platform,
-     checked by `scripts/lib/install.sh`.
+     checked by `scripts/lib/install.sh`;
+   - the sensor installs nothing. It fails on a jscpd of another version than the pin.
 6. **Commands.** `scripts/check-rust.sh` runs every build, test, and lint command of the workspace.
    It must run these in this order:
    1. `cargo fmt --all --check`;
@@ -179,8 +180,9 @@ None.
   does not ignore among them.
 - Negative / trade-offs: the gate no longer installs a moved pin. In a container created before
   the move, the gate runs the old tool until someone runs `scripts/install-tools.sh`. rustup
-  installs a moved Rust toolchain by itself, and CI installs every pin before its gate. A moved
-  ShellCheck, jscpd, or cargo-deny pin can so pass locally and fail in CI.
+  installs a moved Rust toolchain by itself, and CI installs every pin before its gate. The
+  duplication sensor fails on a jscpd of another version and names the installer. A moved
+  ShellCheck or cargo-deny pin can pass locally and fail in CI.
 - Negative / trade-offs: the browser check runs with nothing beside it, and adds its whole time to
   the gate's. In the Dev Container it returns at once. In CI it builds the bundle first.
 - Negative / trade-offs: a ShellCheck of another version on `PATH` lints without a word, as
@@ -203,7 +205,8 @@ None.
 - `scripts/install-tools.sh` fails on a digest of ShellCheck or jscpd that does not match, through
   the `sha256sum --check` of `scripts/lib/install.sh`.
 - `scripts/test-report-duplication.sh` decides that the sensor names both places of a clone in a
-  fixture of Rust and of bash, and exits 0 with clones found. It cites this ADR with `Verifies:`.
+  fixture of Rust and of bash, and exits 0 with clones found. It also decides that the sensor
+  fails on a jscpd of another version than the pin. It cites this ADR with `Verifies:`.
 - `the_crates_that_port_mapservers_drawing_ban_what_the_workspace_bans` in
   `crates/arch-test/tests/dependencies.rs` decides that the `clippy.toml` of `engine`, `label`, and
   `symbolize` holds the workspace's lists with the min and max bans added, and that no other
