@@ -748,7 +748,7 @@ fn a_nested_smoothsia_charges_each_pass_its_points_by_its_window() {
 
 #[test]
 fn a_size_or_iterations_past_an_int_is_int_min_and_clamped() {
-    // The (int) cast gives INT_MIN for a double past an `int` (IR-c-ports-in-one-crate), which
+    // The (int) cast gives INT_MIN for a double past an `int` (IR-style-ir-holds-c-ports), which
     // msSmoothShapeSIA raises to 3 and 1.
     let zigzag = line(&[(0.0, 0.0), (4.0, 0.0), (4.0, 4.0), (8.0, 4.0)]);
     let once = line(&[(0.0, 0.0), (3.0, 1.0), (5.0, 3.0), (8.0, 4.0)]);

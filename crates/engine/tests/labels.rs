@@ -2209,7 +2209,7 @@ fn a_labelpoly_style_fills_the_text_box_grown_by_a_pixel_under_the_text() {
 
 #[test]
 fn a_label_styles_opacity_past_an_int_is_rounded_as_a_class_styles_is() {
-    // Verifies: IR-c-ports-in-one-crate
+    // Verifies: IR-style-ir-holds-c-ports
     // bindStyle rounds a label's style as it rounds a class's: MS_NINT(atof("3e9")) in an int is
     // -1294967296, and the alpha MS_NINT(-1294967296 × 2.55) keeps 179 in a byte.
     let style = Style {
@@ -4606,7 +4606,7 @@ fn the_maps_label_cache_edge_buffer_keeps_a_cached_label_from_the_edge() {
 
 #[test]
 fn a_label_offset_past_an_int_is_cast_as_c_casts_it() {
-    // Verifies: IR-c-ports-in-one-crate
+    // Verifies: IR-style-ir-holds-c-ports
     // `(int)` of an `OFFSET` past an `int` gives INT_MIN on x86-64, both where the label binds it
     // and where its offset is scaled: the label stands 2^31 pixels left of the point, where `as`
     // would saturate it to the right. Partial, so that the cache keeps it off the image.

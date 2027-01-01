@@ -10,7 +10,7 @@ publish.workspace = true
 
 [dependencies]
 forager-render.workspace = true
-# C's small ports, the `(int)` cast among them (IR-c-ports-in-one-crate).
+# C's small ports, the `(int)` cast among them (IR-style-ir-holds-c-ports).
 forager-style-ir.workspace = true
 libm.workspace = true
 # The one crate that reads fonts (REN-label-glyphs-from-skrifa); without its default autohinter

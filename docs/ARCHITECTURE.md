@@ -68,7 +68,8 @@ golden path and the test pattern an agent copies from are named here.
   label cache and a layer's transform call, `msStringSplit`, `msComputeBounds`, `msGetSymbolIndex`'s
   match of a symbol's name with the key the frontend's map of names takes, and the alpha
   `MS_NINT(opacity * 2.55)` of a style's or a layer's opacity, kept in a byte as AGG keeps it
-  ([IR-c-ports-in-one-crate](adr/IR-c-ports-in-one-crate.md)). `engine`, `symbolize`, and `label`
+  ([IR-style-ir-holds-c-ports](adr/IR-style-ir-holds-c-ports.md)).
+  `engine`, `symbolize`, and `label`
   deny clippy's `cast_possible_truncation`, so that such a cast is not written as `as`. `style-ir`
   holds the geometry of a feature (`geometry.rs`), which the ports deliver and `symbolize` draws,
   the one crate both may depend on. It holds the marker a label's `labelpoint` style gives, a
@@ -442,7 +443,7 @@ golden path and the test pattern an agent copies from are named here.
   and `max` of `f64` and `f32` added, and refuses one in any other crate, and a `.clippy.toml`
   anywhere under `crates/`. `tests/c_numbers.rs` refuses a definition of one of `c.rs`'s ports, or
   one named `lrint_…` or `ms_nint_…`, outside `style-ir`'s `c.rs`, and a `PI / 180` in code
-  (IR-c-ports-in-one-crate). `tests/symbolize_modules.rs` refuses an import between the modules of
+  (IR-style-ir-holds-c-ports). `tests/symbolize_modules.rs` refuses an import between the modules of
   `symbolize`, outside its tests, against the direction its `lib.rs` states, and a module of the
   crate its table has no row for; `tests/engine_modules.rs` refuses the same of the engine's
   modules, and an item of its root taken by one, both reading the imports by
