@@ -213,8 +213,8 @@ impl Buffers {
 /// is the only weight of 1, since every other one is halved from it once or more. Which of two
 /// NaNs an addition keeps follows the order the compiler gives its operands, which a change of
 /// this loop can move, and so can the build's profile: debug and release builds of the same code
-/// differ in 15,487 NaN signs of the probe's cases. `crates/symbolize/smoothsia-bits.sh` therefore
-/// compares the bits with a commit's within one profile, the release one.
+/// differ in 15,487 NaN signs of the probe's cases. A comparison of the example `smoothsia_bits`
+/// with a commit's therefore runs both within one profile, the release one.
 fn weighed(points: &[Coord], coeff: &[f64], total: f64) -> Coord {
     let (mut sum_x, mut sum_y) = (0.0, 0.0);
     for (q, &c) in points.iter().zip(coeff) {

@@ -1,6 +1,6 @@
 name: Mutants
 
-# The mutation testing of OPS-toolchain-gated-by-nuc, a sensor: the surviving mutants are
+# The mutation testing of OPS-toolchain-steps-as-check-tables, a sensor: the surviving mutants are
 # reported in the job summary and kept as an artifact; the run fails only when it breaks. Once a
 # week, scripts/mutants.sh mutates the Rust code changed on main since main as it stood seven days
 # before the run, so that each week's code is mutated once. A week's code held thousands of
@@ -55,8 +55,8 @@ jobs:
             mutants-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock',
             'scripts/install-tools.sh', 'scripts/mutants.sh') }}
       # Run by its path, not by 'bash': github/check-lists of nuc 0.14.0 fails a step
-      # 'run: bash scripts/….sh' of a script no [[check]] table runs, and install-tools.sh runs in
-      # the gate inside scripts/check-toolchain.sh, which the rule does not read.
+      # 'run: bash scripts/….sh' of a script no [[check]] table runs, and install-tools.sh runs
+      # before a gate, in no [[check]] table.
       - name: Install the toolchain and the cargo tools
         run: scripts/install-tools.sh
       # `shell: bash` runs with pipefail, so a broken run is not hidden behind tee.

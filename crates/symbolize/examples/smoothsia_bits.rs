@@ -4,7 +4,8 @@
 //! window of 1 to 45 points, over 1 to 4 iterations, with no preprocessing, `all`, or `angle`.
 //! The coordinates are ordinary, huge, tiny, repeated, or NaN or infinite. The cases come from a
 //! fixed seed, so two versions of the crate print the same cases, and their outputs compare by
-//! `cmp`. `crates/symbolize/smoothsia-bits.sh <commit>` runs it on a commit and on the tree.
+//! `cmp`: run it by `cargo run --release -p forager-symbolize --example smoothsia_bits` on a
+//! worktree of the commit, with this file copied in, and on the tree.
 //!
 //! Each line holds the case's number and the bits of every coordinate of its result, or the
 //! reason the transform drew nothing.

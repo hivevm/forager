@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Builds, tests, and lints the Rust workspace (OPS-toolchain-gated-by-nuc): formatting, clippy
+# Builds, tests, and lints the Rust workspace
+# (OPS-toolchain-steps-as-check-tables): formatting, clippy
 # with warnings as errors, the tests, the style document's JSON Schema against its checked-in file
 # (IR-schema-per-format-version), the load of the msautotest suite at the pinned MapServer release
 # (G-1, fetched once into target/ by scripts/fetch-msautotest.sh) and the conformance harness over
@@ -7,7 +8,7 @@
 # (Q-4), and which render alike natively and in the bindings' wasm32 module run in wasmi (G-9,
 # TST-wasm-renders-in-wasmi), the build of every crate that must run in the browser for
 # wasm32-unknown-unknown (Q-1), the WebAssembly bindings and their size (Q-5) once they exist, and
-# cargo deny (SEC-crates-locked-and-denied). scripts/check-toolchain.sh runs it, in CI too;
+# cargo deny (SEC-crates-locked-and-denied). A [[check]] table of nuc.toml runs it, in CI too;
 # the tools come from scripts/install-tools.sh. Two fixture workspaces show that cargo deny refuses
 # a non-permissive licence, that clippy bans hash maps, clocks, and randomness on the output
 # path, hosts and tooling free (Q-2), that it refuses a str sliced at an index it cannot see is a

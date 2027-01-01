@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Check: the browser example in a real browser (G-14, TST-browser-test-in-gate-job).
+# Check: the browser example in a real browser (G-14, TST-browser-test-alone-in-gate).
 #
 # Runs the browser test crates/dev-server/tests/browser.rs alone. It opens examples/web/ in
 # headless Chrome over ChromeDriver, served by the dev server with the bundle of

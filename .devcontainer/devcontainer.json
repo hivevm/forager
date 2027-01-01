@@ -42,8 +42,9 @@
 
   // Runs inside the container once it is created.
   "postCreateCommand": {
-    // The pinned toolchain, cargo-deny, the wasm-bindgen CLI, and ShellCheck at the version CI
-    // runs, so that the pre-push hook runs the shell lint CI runs (OPS-toolchain-gated-by-nuc,
+    // The pinned toolchain, cargo-deny, the wasm-bindgen CLI, ShellCheck, and jscpd at the
+    // versions CI runs, so that the pre-push hook runs the checks CI runs. nuc gate installs none,
+    // so a moved pin needs this script run again (OPS-toolchain-steps-as-check-tables,
     // OPS-dev-container-adds-rust).
     "tools": "bash scripts/install-tools.sh"
   },

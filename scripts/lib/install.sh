@@ -1,11 +1,10 @@
 # shellcheck shell=bash
-# The install of a pinned release binary (OPS-toolchain-gated-by-nuc): the download of a
+# The install of a pinned release binary (OPS-toolchain-steps-as-check-tables): the download of a
 # release asset, its check against the SHA-256 pinned for it, and the install of the binary it holds
-# into a directory on PATH. Sourced by scripts/install-shellcheck.sh and scripts/install-jscpd.sh,
-# the project's own installers (the template brings neither), which pin the version, the assets, and
-# their digests.
+# into a directory on PATH. Sourced by scripts/install-tools.sh, the project's own installer (the
+# template brings none), which pins the versions, the assets, and their digests.
 #
-# Usage, from scripts/install-<tool>.sh:
+# Usage, from a script under scripts/:
 #     # shellcheck source-path=SCRIPTDIR source=lib/install.sh
 #     source "$(dirname "${BASH_SOURCE[0]}")/lib/install.sh"
 
@@ -31,6 +30,8 @@ install_release() {
     mkdir -p "$bin_dir"
     install -m 0755 "$work/$member" "$bin_dir/$command"
     echo "$me: installed $command $version in $bin_dir"
+    # A later call sets the trap anew, so each call removes its own directory.
+    rm -rf "$work"
   fi
 
   local found
