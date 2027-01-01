@@ -121,13 +121,13 @@ The template ships no script of a skill, `.agents/skills/<name>/*.sh`, or of the
 `nuc sense repo-settings`. A project's own script there does what
 [NUC-checks-run-by-nuc §6](docs/adr/NUC-checks-run-by-nuc.md) asks, and the review holds the rest.
 Forager's own scripts, under `scripts/` and `.github/scripts/`, share the library `scripts/lib/`,
-which Forager keeps as its own since the template dropped it. A script sources the bash floor
-`bash.sh` first, a self-test through `selftest.sh`. It reads its own repository, or another one
-only as `--root <dir>`, and a script other than a self-test refuses an argument it does not read;
-`enter_root` and `rest_args` of `root.sh` do both. The shell lint of `scripts/check-toolchain.sh`
-lints each. nuc's rule `shell/mode`, which `nuc.toml` turns on, fails on a tracked script
-`scripts/*.sh`, `.agents/skills/<name>/*.sh`, or `.github/scripts/*.sh` whose mode in the index is
-not 100755, and `boundary/core` still holds those under `scripts/`.
+whose `bash.sh`, `root.sh`, and `selftest.sh` Forager keeps as its own since the template dropped
+them. A script sources the bash floor `bash.sh` first, a self-test through `selftest.sh`. It reads
+its own repository, or another one only as `--root <dir>`, and a script other than a self-test
+refuses an argument it does not read; `enter_root` and `rest_args` of `root.sh` do both. The shell
+lint of `scripts/check-toolchain.sh` lints each. nuc's rule `shell/mode`, which `nuc.toml` turns on,
+fails on a tracked script `scripts/*.sh`, `.agents/skills/<name>/*.sh`, or `.github/scripts/*.sh`
+whose mode in the index is not 100755, and `boundary/core` still holds those under `scripts/`.
 
 ## Dev Container
 
