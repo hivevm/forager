@@ -12,8 +12,8 @@ name: Checks
 # the reviewer. Each rule's 'nuc explain' text, or each script's header, says what it checks.
 #
 # The job sets the toolchain up before the gate step: the pinned Rust toolchain and cargo tools,
-# with ShellCheck and jscpd at the versions it pins, all through scripts/install-tools.sh
-# (OPS-toolchain-gated-by-nuc), which nuc gate does not run.
+# with ShellCheck and jscpd at the versions scripts/install-tools.sh pins, all through that script
+# (OPS-toolchain-steps-as-check-tables), which nuc gate does not run.
 # ~/.cargo/bin and the registry are cached, keyed on the files that decide their content, and so is
 # the msautotest suite check-rust.sh fetches, keyed on the script that holds its pin. The runner
 # image ships Google Chrome and ChromeDriver, which CHROMEWEBDRIVER names; the job sets

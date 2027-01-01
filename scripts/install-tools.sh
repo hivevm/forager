@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Installs the pinned tools of the checks (OPS-toolchain-gated-by-nuc): the toolchain pinned in
-# rust-toolchain.toml, cargo-deny at the version named below, and the wasm-bindgen CLI at exactly
-# the version of the wasm-bindgen crate in Cargo.lock, which the generated glue must match, for
-# scripts/check-rust.sh; ShellCheck at the version named below, for the shell lint of nuc.toml; and
-# jscpd at the version named below, for the duplication sensor. ShellCheck and jscpd are release
-# binaries for this machine's architecture, each verified against the SHA-256 pinned here, and go
-# into a directory on PATH, ~/.local/bin unless SHELLCHECK_BIN_DIR or JSCPD_BIN_DIR names another;
-# the download, the check, and the install are scripts/lib/install.sh. A tool already at its
-# version is skipped. The Dev Container runs this after creation (OPS-dev-container-adds-rust), and
-# CI before nuc gate, with ~/.cargo/bin cached; nuc gate does not run it.
+# Installs the pinned tools of the checks (OPS-toolchain-steps-as-check-tables): the toolchain
+# pinned in rust-toolchain.toml, cargo-deny at the version named below, and the wasm-bindgen CLI at
+# exactly the version of the wasm-bindgen crate in Cargo.lock, which the generated glue must match,
+# for scripts/check-rust.sh; ShellCheck at the version named below, for the shell lint of nuc.toml;
+# and jscpd at the version named below, for the duplication sensor. ShellCheck and jscpd are
+# release binaries for this machine's architecture, each verified against the SHA-256 pinned here,
+# and go into ~/.local/bin, a directory on PATH; the download, the check, and the install are
+# scripts/lib/install.sh. A tool already at its version is skipped. The Dev Container runs this
+# after creation (OPS-dev-container-adds-rust), and CI before nuc gate, with ~/.cargo/bin cached;
+# nuc gate does not run it.
 #
 # Usage: bash scripts/install-tools.sh [--root <dir>]
 # The toolchain and the wasm-bindgen version are read from the root, this repository unless --root
@@ -87,11 +87,11 @@ case "$(uname -s).$(uname -m)" in
 esac
 
 release="https://github.com/koalaman/shellcheck/releases/download/v$SHELLCHECK_VERSION"
-install_release shellcheck "$SHELLCHECK_VERSION" "${SHELLCHECK_BIN_DIR:-$HOME/.local/bin}" \
+install_release shellcheck "$SHELLCHECK_VERSION" "$HOME/.local/bin" \
   "version: $SHELLCHECK_VERSION" \
   "$release/shellcheck-v$SHELLCHECK_VERSION.$shellcheck_asset.tar.xz" "$shellcheck_sha256" \
   "shellcheck-v$SHELLCHECK_VERSION/shellcheck"
 
 release="https://github.com/kucherenko/jscpd/releases/download/v$JSCPD_VERSION"
-install_release jscpd "$JSCPD_VERSION" "${JSCPD_BIN_DIR:-$HOME/.local/bin}" "jscpd $JSCPD_VERSION" \
+install_release jscpd "$JSCPD_VERSION" "$HOME/.local/bin" "jscpd $JSCPD_VERSION" \
   "$release/jscpd-$jscpd_asset.tar.gz" "$jscpd_sha256" jscpd

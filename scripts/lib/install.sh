@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-# The install of a pinned release binary (OPS-toolchain-gated-by-nuc): the download of a
+# The install of a pinned release binary (OPS-toolchain-steps-as-check-tables): the download of a
 # release asset, its check against the SHA-256 pinned for it, and the install of the binary it holds
 # into a directory on PATH. Sourced by scripts/install-tools.sh, the project's own installer (the
 # template brings none), which pins the versions, the assets, and their digests.
