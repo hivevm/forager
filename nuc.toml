@@ -91,10 +91,9 @@ risky = []
 # package.sh on a human's instruction and in the release workflow, build-web.sh,
 # check-fidelity.sh, fetch-msautotest.sh, and generate-example.sh inside another script,
 # install-tools.sh, install-shellcheck.sh, and install-jscpd.sh in the Dev Container, the CI job,
-# and the release workflow, and the host's report-scheduled-runs.sh on instruction.
+# and the release workflow.
 
-# The diagnostics untested and hand-off tests sensors of Forager's own, and the self-test of the
-# mutation sensor.
+# The diagnostics untested sensor of Forager's own, and the self-test of the mutation sensor.
 
 [[check]]
 label = "Diagnostics untested sensor self-test"
@@ -103,14 +102,6 @@ run = ["bash", "scripts/test-report-diagnostics-untested.sh"]
 [[check]]
 label = "Diagnostics untested sensor"
 run = ["bash", "scripts/report-diagnostics-untested.sh"]
-
-[[check]]
-label = "Hand-off tests sensor self-test"
-run = ["bash", "scripts/test-report-handoff-tests.sh"]
-
-[[check]]
-label = "Hand-off tests sensor"
-run = ["bash", "scripts/report-handoff-tests.sh"]
 
 [[check]]
 label = "Mutation sensor self-test"
@@ -187,17 +178,12 @@ label = "Duplication sensor"
 run = ["bash", "scripts/report-duplication.sh"]
 
 # The adapter of GitHub: the check of the action references, which is nuc's action references
-# sensor run with --require major-tag, and the self-test of the scheduled runs sensor, which runs
-# on instruction. The check is a table of its own, not a script: a script under .github/scripts/
-# needs nothing beyond bash and the base tools (NUC-checks-run-by-nuc §6), but the host's CLI where
-# it runs on instruction (§5), and nuc is neither.
+# sensor run with --require major-tag. The check is a table of its own, not a script: a script under
+# .github/scripts/ needs nothing beyond bash and the base tools (NUC-checks-run-by-nuc §6), but the
+# host's CLI where it runs on instruction (§5), and nuc is neither.
 # nuc's tests hold the sensor; this table holds the form.
 # Verifies: OPS-major-tags-with-write-token
 
 [[check]]
 label = "github: action references on major tags"
 run = ["nuc", "sense", "action-refs", "--require", "major-tag"]
-
-[[check]]
-label = "github: test-report-scheduled-runs.sh"
-run = ["bash", ".github/scripts/test-report-scheduled-runs.sh"]

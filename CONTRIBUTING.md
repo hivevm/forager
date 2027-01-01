@@ -91,8 +91,6 @@ nuc.toml              # the minimum nuc the hooks need, the rules it runs: the h
                       # fuzz.yml, mutants.yml, and noise.yml run weekly; release.yml builds a
                       # release on its tag
 .github/              # Dependabot, issue & pull request templates, and code owners
-.github/scripts/      # the adapter's scripts: Forager's report-scheduled-runs.sh, run by hand,
-                      # with its self-test, a [[check]] of nuc.toml
 .devcontainer/        # Dev Container definition (base image + Features)
 .vscode/              # shared editor settings
 .editorconfig         # editor-neutral formatting baseline
@@ -108,10 +106,9 @@ nuc.toml              # the minimum nuc the hooks need, the rules it runs: the h
 The git hooks, the skills, and a project's own scripts under `scripts/` are the core. It needs git
 and bash, and no host or its CLI. Its hooks hand their work to `nuc` where it is installed
 ([NUC-hooks-and-index-run-nuc](docs/adr/NUC-hooks-and-index-run-nuc.md)). The host adapter is what
-the host reads and the scripts that call the host: for GitHub, `.github/`, its scripts under
-`.github/scripts/`, Forager's among them. A
-project on another host deletes that adapter and writes one CI file of its own that installs `nuc`
-and runs `nuc gate --ci`
+the host reads and the scripts that call the host: for GitHub, `.github/` and its scripts under
+`.github/scripts/`, of which Forager has none. A project on another host deletes that adapter
+and writes one CI file of its own that installs `nuc` and runs `nuc gate --ci`
 ([NUC-host-is-an-adapter](docs/adr/NUC-host-is-an-adapter.md)). The rule
 `boundary/core` fails on a core script that calls the host's CLI or
 names the adapter's directory.
@@ -120,7 +117,7 @@ The template ships no script of a skill, `.agents/skills/<name>/*.sh`, or of the
 `.github/scripts/*.sh`: `nuc` carries each as a command, such as `nuc setup` and
 `nuc sense repo-settings`. A project's own script there does what
 [NUC-checks-run-by-nuc §6](docs/adr/NUC-checks-run-by-nuc.md) asks, and the review holds the rest.
-Forager's own scripts, under `scripts/` and `.github/scripts/`, share the library `scripts/lib/`,
+Forager's own scripts, under `scripts/`, share the library `scripts/lib/`,
 whose `bash.sh`, `root.sh`, and `selftest.sh` Forager keeps as its own since the template dropped
 them. A script sources the bash floor `bash.sh` first, a self-test through `selftest.sh`. It reads
 its own repository, or another one only as `--root <dir>`, and a script other than a self-test
