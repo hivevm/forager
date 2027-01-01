@@ -55,7 +55,7 @@ The forces:
   `nuc gate --ci`, and gives a project no second one. `nuc gate` already runs the test, through a
   `[[check]]` table, so the variable on the gate step is enough to require it.
 - The bundle and its JavaScript API stay unchanged (Q-5). The page loads only vendored files
-  ([SEC-third-party-files-vendored](SEC-third-party-files-vendored.md)), and the test changes
+  ([SEC-third-party-files-summed](SEC-third-party-files-summed.md)), and the test changes
   neither.
 
 ## Decision

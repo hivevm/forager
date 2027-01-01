@@ -188,8 +188,8 @@ None.
 - Negative / trade-offs: a ShellCheck of another version on `PATH` lints without a word, as
   before. Where no ShellCheck is on `PATH`, the local gate fails.
 - Follow-ups:
-  - the other ADRs in force whose text names `scripts/check-toolchain.sh`, such as
-    IR-c-ports-in-one-crate. The hand-off of this change lists them;
+  - the other ADRs in force whose text names what this change removed, each an entry under
+    `docs/backlog/`;
   - whether the template carries the rules of the bash floor and the root again, in nuc
     (hivevm/nuc-tools#218);
   - the names `sensor-<name>.sh` again, once nuc knows NUC-checks-run-by-nuc.
@@ -197,8 +197,8 @@ None.
 ## Enforcement
 
 - The golden path's tests cite this ADR with a `Verifies:` marker.
-- The tables of `nuc.toml` that run the shell lint and the five steps cite this ADR with
-  `Verifies:`. nuc's tests hold `files` and `alone`; the tables hold the form.
+- The comment above the tables of `nuc.toml` that run the five steps of clause 3 cites this ADR
+  with `Verifies:`. nuc's tests hold `files` and `alone`; the tables hold the form.
 - The rule `github/check-lists` of nuc holds that each job of `checks.yml` runs `nuc gate --ci`
   and that the required checks of `CONTRIBUTING.md` name the job. The rule `checks/declared`
   holds that the job runs each table.
