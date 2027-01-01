@@ -422,7 +422,7 @@ golden path and the test pattern an agent copies from are named here.
   WebDriver client of its own on `std` and `serde_json`, and compares the canvas and the list of
   diagnostics with the native render of `bindings-wasm` (G-14); `scripts/check-browser.sh` runs
   it, and only where `FORAGER_BROWSER_TEST=required`, as in the job of CI, does it open a
-  browser ([TST-browser-test-in-gate-job](adr/TST-browser-test-in-gate-job.md)).
+  browser ([TST-browser-test-alone-in-gate](adr/TST-browser-test-alone-in-gate.md)).
 - **`arch-test`** — the dependency test of
   [ARCH-crates-as-ports-and-adapters](adr/ARCH-crates-as-ports-and-adapters.md): the allowed edges
   between the crates, and no C code under the IR, the core, the ports, or the frontend; it also
@@ -551,7 +551,7 @@ module's input format are written in the test and again in
 
 The crates and their allowed edges are
 [ARCH-crates-as-ports-and-adapters](adr/ARCH-crates-as-ports-and-adapters.md); the toolchain and its
-checks are [OPS-toolchain-gated-by-nuc](adr/OPS-toolchain-gated-by-nuc.md).
+checks are [OPS-toolchain-steps-as-check-tables](adr/OPS-toolchain-steps-as-check-tables.md).
 
 **Golden path:** `forager read`, from the CLI's argument through the file loader and the frontend's
 `load` to the style document — `crates/cli/src/main.rs`, `crates/cli/src/files.rs`,

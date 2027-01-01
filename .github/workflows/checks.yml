@@ -18,7 +18,7 @@ name: Checks
 # the msautotest suite check-rust.sh fetches, keyed on the script that holds its pin. The runner
 # image ships Google Chrome and ChromeDriver, which CHROMEWEBDRIVER names; the job sets
 # FORAGER_BROWSER_TEST=required, so the browser test of G-14 runs here and a missing driver,
-# browser, or bundle fails it (TST-browser-test-in-gate-job).
+# browser, or bundle fails it (TST-browser-test-alone-in-gate).
 #
 # The git hooks hand their work to nuc, and nuc gate runs the checks, so the job installs nuc first
 # by the Action of hivevm/nuc-tools, which verifies it against the checksums of its release and
