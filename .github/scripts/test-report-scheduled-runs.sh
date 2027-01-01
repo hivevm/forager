@@ -19,8 +19,8 @@
 
 set -uo pipefail
 
-# shellcheck source-path=SCRIPTDIR source=../../.agents/lib/selftest.sh
-source "$(dirname "${BASH_SOURCE[0]}")/../../.agents/lib/selftest.sh"
+# shellcheck source-path=SCRIPTDIR source=../../scripts/lib/selftest.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../../scripts/lib/selftest.sh"
 # shellcheck source-path=SCRIPTDIR source=../../scripts/lib/expect.sh
 source "$(dirname "${BASH_SOURCE[0]}")/../../scripts/lib/expect.sh"
 SENSOR="$ROOT/.github/scripts/report-scheduled-runs.sh"

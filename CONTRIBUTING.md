@@ -75,14 +75,13 @@ scripts/check-*.sh    # Forager's checks, each a [[check]] of nuc.toml: each fai
                       # a rule; check-toolchain.sh runs the Rust build, test, lint, and browser test
 scripts/report-*.sh   # Forager's sensors, named report-: they report for the reviewer
 scripts/test-*.sh     # self-tests of Forager's checks, sensors, and scripts run by hand
-scripts/lib/          # what Forager's scripts share beside .agents/lib/: expect.sh the project's
+scripts/lib/          # Forager's own library, which its scripts share: bash.sh the bash floor,
+                      # root.sh the root a script reads, selftest.sh the self-tests, expect.sh the
                       # self-tests' expect, verdict, and the fixtures' commit, install.sh the
                       # install of a pinned release binary, notice.sh the notices, package.sh the
                       # artefacts
 scripts/*.sh          # the project's tools, run by hand or by another script: install-tools.sh,
                       # build-web.sh, fuzz.sh, mutants.sh, and the like
-.agents/lib/          # Forager's own library, which its scripts share: bash.sh the bash floor,
-                      # root.sh the root a script reads, selftest.sh the self-tests
 .githooks/            # git hooks, the pinned shims of nuc: nothing lands on main locally; checks
                       # before a commit, a merge, and a push; their blob list nuc.blobs
 nuc.toml              # the minimum nuc the hooks need, the rules it runs: the hook/ rules and
@@ -121,7 +120,7 @@ The template ships no script of a skill, `.agents/skills/<name>/*.sh`, or of the
 `.github/scripts/*.sh`: `nuc` carries each as a command, such as `nuc setup` and
 `nuc sense repo-settings`. A project's own script there does what
 [NUC-checks-run-by-nuc §6](docs/adr/NUC-checks-run-by-nuc.md) asks, and the review holds the rest.
-Forager's own scripts, under `scripts/` and `.github/scripts/`, share the library `.agents/lib/`,
+Forager's own scripts, under `scripts/` and `.github/scripts/`, share the library `scripts/lib/`,
 which Forager keeps as its own since the template dropped it. A script sources the bash floor
 `bash.sh` first, a self-test through `selftest.sh`. It reads its own repository, or another one
 only as `--root <dir>`, and a script other than a self-test refuses an argument it does not read;

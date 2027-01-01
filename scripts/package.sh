@@ -34,8 +34,8 @@
 
 set -uo pipefail
 
-# shellcheck source-path=SCRIPTDIR source=../.agents/lib/bash.sh
-source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/bash.sh"
+# shellcheck source-path=SCRIPTDIR source=lib/bash.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib/bash.sh"
 
 # shellcheck source-path=SCRIPTDIR source=lib/notice.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/notice.sh"
@@ -46,8 +46,8 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib/package.sh"
 # The directory the script is called from, which an archive to check is read from: enter_root
 # changes to the root.
 caller="$PWD"
-# shellcheck source-path=SCRIPTDIR source=../.agents/lib/root.sh
-source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/root.sh"
+# shellcheck source-path=SCRIPTDIR source=lib/root.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib/root.sh"
 usage="scripts/package.sh [--root <dir>] [--check <archive>...]"
 enter_root "${BASH_SOURCE[0]}" "$usage" "$@"
 set -- "${ARGS[@]}"

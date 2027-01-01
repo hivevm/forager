@@ -23,8 +23,8 @@ set -uo pipefail
 # shellcheck disable=SC2046
 unset $(git rev-parse --local-env-vars)
 
-# shellcheck source-path=SCRIPTDIR source=../.agents/lib/selftest.sh
-source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/selftest.sh"
+# shellcheck source-path=SCRIPTDIR source=lib/selftest.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib/selftest.sh"
 # shellcheck source-path=SCRIPTDIR source=lib/expect.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/expect.sh"
 SENSOR="$ROOT/scripts/report-duplication.sh"
@@ -154,9 +154,9 @@ expect_sensor 1 "no .jscpd.json measures nothing" "$d" ".jscpd.json not found"
 
 d="$(repo tools)"
 put "$d" "crates/a/src/lib.rs" "$(rust_fn widen)"
-mkdir -p "$work/no-pin" "$work/.agents/lib"
+mkdir -p "$work/no-pin/lib"
 cp "$SENSOR" "$work/no-pin/report-duplication.sh"
-cp "$ROOT/.agents/lib/bash.sh" "$ROOT/.agents/lib/root.sh" "$work/.agents/lib/"
+cp "$ROOT/scripts/lib/bash.sh" "$ROOT/scripts/lib/root.sh" "$work/no-pin/lib/"
 out="$(bash "$work/no-pin/report-duplication.sh" --root "$d" 2>&1)"; rc=$?
 check "no pinned version beside the sensor measures nothing and says so" \
   test "$rc" -eq 1 -a -n "$(grep -F 'no pinned version found' <<< "$out")"
@@ -186,9 +186,9 @@ check "a jscpd that fails fails the sensor with its output" \
 
 # Without a jscpd the caller names, the sensor runs the installer beside it first, and fails where
 # that fails. A copy of the sensor beside a stand-in of the installer that notes its call.
-mkdir -p "$work/own" "$work/.agents/lib"
+mkdir -p "$work/own/lib"
 cp "$SENSOR" "$work/own/report-duplication.sh"
-cp "$ROOT/.agents/lib/bash.sh" "$ROOT/.agents/lib/root.sh" "$work/.agents/lib/"
+cp "$ROOT/scripts/lib/bash.sh" "$ROOT/scripts/lib/root.sh" "$work/own/lib/"
 printf 'JSCPD_VERSION="%s"\ntouch "%s/installed"\n' "$pinned" "$work" > "$work/own/install-jscpd.sh"
 out="$(bash "$work/own/report-duplication.sh" --root "$d" 2>&1)"; rc=$?
 check "without JSCPD the sensor installs the pinned jscpd first" test -e "$work/installed"
