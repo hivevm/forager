@@ -10,12 +10,12 @@
 # by hand (see .githooks/pre-push).
 #
 # Usage, from scripts/test-<script>.sh:
-#     # shellcheck source-path=SCRIPTDIR source=../.agents/lib/selftest.sh
-#     source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/selftest.sh"
+#     # shellcheck source-path=SCRIPTDIR source=lib/selftest.sh
+#     source "$(dirname "${BASH_SOURCE[0]}")/lib/selftest.sh"
 #     ...
 #     summary "<Name> self-test"
 
-# shellcheck source=.agents/lib/bash.sh
+# shellcheck source=scripts/lib/bash.sh
 source "$(dirname "${BASH_SOURCE[0]}")/bash.sh"
 
 # shellcheck disable=SC2034 # ROOT is the sourcing self-test's
