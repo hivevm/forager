@@ -63,8 +63,8 @@ rules = [
 
 # The workflows that are no gate (OPS-measurements-under-not-gates): they measure on a schedule,
 # and a push cannot wait for them: the fuzz run of Q-3, the mutation testing of
-# OPS-toolchain-steps-as-check-tables, and the noise measurement of G-6. github/check-lists holds
-# none of
+# OPS-toolchain-steps-as-check-tables, and the noise measurement of G-6.
+# github/check-lists holds none of
 # their jobs to the gate. Their scripts run on a human's instruction locally, and their self-tests
 # run below. The release workflow is no gate either (OPS-releases-built-from-tags): it runs once
 # per release tag, on a commit whose checks ran on its push to main.
